@@ -1,0 +1,20 @@
+name: encryption_poc
+description: Isolated POC-03 harness for SQLite3MultipleCiphers and AEAD encrypted backups.
+publish_to: none
+
+environment:
+  sdk: ^3.14.3
+
+dependencies:
+  cryptography: ^2.9.0
+  crypto: ^3.0.8
+  path: ^1.9.1
+  sqlite3: ^3.9.3
+
+dev_dependencies:
+  test: ^1.25.0
+
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlite3mc

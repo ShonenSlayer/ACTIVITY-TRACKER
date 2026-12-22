@@ -1,0 +1,44 @@
+# Dart & Flutter
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+dist/
+coverage/
+doc/api/
+*.iml
+*.ipr
+*.iws
+
+# Generated code (when enabled)
+# Keep checked-in decision explicit if Drift/Riverpod generated files are committed or ignored.
+
+# IDE & OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Secrets & local env
+.env
+.env.*
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+key.properties
+
+# Local databases & user data
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.bak
+*.enc
+scratch/

@@ -1,0 +1,107 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze-test-web:
+    name: Format, Analyze, Tests & Web Release (Ubuntu)
+    runs-on: ubuntu-latest
+    steps:
+      # All third-party actions pinned to independently verified commit SHAs.
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          flutter-version: '3.50.3'
+          channel: 'stable'
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Verify formatting
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      - name: Static analysis
+        run: flutter analyze --fatal-infos --fatal-warnings
+
+      - name: Architecture boundary verification
+        run: flutter test --no-pub test/unit/architecture_boundary_test.dart
+
+      - name: Run full automated test suite
+        run: flutter test --no-pub --coverage -r expanded
+
+      - name: Build Web release
+        run: flutter build web --release --no-pub
+
+      - name: Package Web release & SHA-256 checksums
+        run: |
+          mkdir -p dist/web-stage
+          cp -r build/web/* dist/web-stage/
+          cp LICENSE THIRD_PARTY_NOTICES.md RELEASE_NOTES.md dist/web-stage/
+          (cd dist/web-stage && zip -qr ../activity_learning_tracker-v1.0.0+1-web-pwa.zip .)
+          (cd dist && sha256sum activity_learning_tracker-v1.0.0+1-web-pwa.zip > WEB_SHA256SUMS.txt)
+
+      - name: Upload Web release artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: web-pwa-release-bundle
+          path: |
+            dist/activity_learning_tracker-v1.0.0+1-web-pwa.zip
+            dist/WEB_SHA256SUMS.txt
+          retention-days: 14
+
+  windows-release:
+    name: Windows x64 Release Build & Native Tests
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          flutter-version: '3.50.3'
+          channel: 'stable'
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Run native DB, backup, security & release-readiness tests
+        run: |
+          flutter test --no-pub -r expanded `
+            test/database/drift_foundation_test.dart `
+            test/unit/backup_recovery_test.dart `
+            test/unit/security_hardening_test.dart `
+            test/unit/release_readiness_test.dart `
+            test/performance/phase14_performance_benchmark_test.dart
+
+      - name: Build Windows x64 release
+        run: flutter build windows --release --no-pub
+
+      - name: Stage portable Windows x64 bundle & SHA-256 checksums
+        shell: pwsh
+        run: ./scripts/package_release.ps1 -SkipBuild -Target windows
+
+      - name: Upload Windows x64 portable artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: windows-x64-portable-bundle
+          path: |
+            dist/activity_learning_tracker-v1.0.0+1-windows-x64-portable.zip
+            dist/SHA256SUMS.txt
+          retention-days: 14

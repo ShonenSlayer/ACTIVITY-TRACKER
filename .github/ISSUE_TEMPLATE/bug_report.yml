@@ -1,0 +1,24 @@
+name: Bug Report
+description: Report a defect, data-integrity problem, or unexpected behavior
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and observed behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Platform & Version
+      placeholder: e.g., Windows 11 x64 / Chrome 131 / App v0.1.0
+    validations:
+      required: true
