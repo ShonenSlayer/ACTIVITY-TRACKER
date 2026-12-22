@@ -36,13 +36,27 @@ jobs:
         run: dart format --output=none --set-exit-if-changed lib test
 
       - name: Static analysis
-        run: flutter analyze --fatal-infos --fatal-warnings
+        run: flutter analyze --fatal-infos --fatal-warnings lib test
 
       - name: Architecture boundary verification
         run: flutter test --no-pub test/unit/architecture_boundary_test.dart
 
       - name: Run full automated test suite
         run: flutter test --no-pub --coverage -r expanded
+
+      - name: Validate encryption_poc package independently
+        working-directory: poc/encryption_poc
+        run: |
+          dart pub get --enforce-lockfile
+          dart analyze --fatal-infos --fatal-warnings
+          dart test -r expanded
+
+      - name: Validate poc_harness package independently
+        working-directory: poc/poc_harness
+        run: |
+          flutter pub get --enforce-lockfile
+          flutter analyze --fatal-infos --fatal-warnings
+          flutter test --no-pub -r expanded
 
       - name: Build Web release
         run: flutter build web --release --no-pub

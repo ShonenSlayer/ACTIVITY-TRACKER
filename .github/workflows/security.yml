@@ -34,12 +34,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - name: Run OSV-Scanner on lockfile
+      - name: Run OSV-Scanner on lockfiles
         if: hashFiles('pubspec.lock') != ''
         uses: google/osv-scanner-action/osv-scanner-action@a2b667c3c1f146327c5e3ec33cc24173895ae77e # v2.8.0
         with:
           scan-args: |-
             --lockfile=pubspec.lock
+            --lockfile=poc/encryption_poc/pubspec.lock
+            --lockfile=poc/poc_harness/pubspec.lock
 
   actions-codeql:
     name: CodeQL Analysis (GitHub Actions Workflows)
