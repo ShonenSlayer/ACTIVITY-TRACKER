@@ -1,0 +1,53 @@
+{
+  "git-and-release-safety-gate": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/pre-git-safety.ps1",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "release-archive-write-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/pre-archive-guard.ps1",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "dart-post-edit-check": {
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/post-dart-check.ps1",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  },
+  "stop-verification-gate": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/stop-verify.ps1",
+        "timeout": 15
+      }
+    ]
+  }
+}
