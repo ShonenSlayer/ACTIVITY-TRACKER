@@ -1,5 +1,7 @@
 import 'package:activity_learning_tracker/core/time/local_date.dart';
+import 'package:activity_learning_tracker/domain/entities/achievement.dart';
 import 'package:activity_learning_tracker/domain/entities/activity.dart';
+import 'package:activity_learning_tracker/domain/entities/flashcard.dart';
 import 'package:activity_learning_tracker/domain/entities/focus.dart';
 import 'package:activity_learning_tracker/domain/entities/goal.dart';
 import 'package:activity_learning_tracker/domain/entities/learning.dart';
@@ -192,6 +194,12 @@ final class LearningAnalyticsMetrics {
     required this.topicsWithEvidenceCount,
     required this.topicsNeedingReviewCount,
     required this.topicsNeedingReviewTitles,
+    this.srsDueCardsCount = 0,
+    this.srsTotalReviewsCount = 0,
+    this.srsKnownCardsCount = 0,
+    this.srsMissedOrDifficultCount = 0,
+    this.verifiedSkillsCount = 0,
+    this.achievementsUnlockedCount = 0,
   });
 
   final int totalItemsCount;
@@ -210,6 +218,12 @@ final class LearningAnalyticsMetrics {
   final int topicsWithEvidenceCount;
   final int topicsNeedingReviewCount;
   final List<String> topicsNeedingReviewTitles;
+  final int srsDueCardsCount;
+  final int srsTotalReviewsCount;
+  final int srsKnownCardsCount;
+  final int srsMissedOrDifficultCount;
+  final int verifiedSkillsCount;
+  final int achievementsUnlockedCount;
 
   bool get impliesMasteryFromTimeOnly => false;
 }
@@ -487,6 +501,9 @@ abstract final class UnifiedAnalyticsEngine {
     List<LearningItem> learningItems = const [],
     List<LearningSession> learningSessions = const [],
     List<LearningAssessmentRecord> learningAssessments = const [],
+    List<Flashcard> flashcards = const [],
+    List<FlashcardReviewEvent> flashcardReviews = const [],
+    List<AchievementUnlockEvent> achievementUnlocks = const [],
     List<Goal> goals = const [],
     List<Milestone> milestones = const [],
     List<Project> projects = const [],
@@ -524,6 +541,9 @@ abstract final class UnifiedAnalyticsEngine {
       learningItems: learningItems,
       learningSessions: learningSessions,
       learningAssessments: learningAssessments,
+      flashcards: flashcards,
+      flashcardReviews: flashcardReviews,
+      achievementUnlocks: achievementUnlocks,
       goals: goals,
       milestones: milestones,
       projects: projects,
@@ -569,6 +589,9 @@ abstract final class UnifiedAnalyticsEngine {
         learningItems: learningItems,
         learningSessions: learningSessions,
         learningAssessments: learningAssessments,
+        flashcards: flashcards,
+        flashcardReviews: flashcardReviews,
+        achievementUnlocks: achievementUnlocks,
         goals: goals,
         milestones: milestones,
         projects: projects,
@@ -644,6 +667,9 @@ abstract final class UnifiedAnalyticsEngine {
     required List<LearningItem> learningItems,
     required List<LearningSession> learningSessions,
     required List<LearningAssessmentRecord> learningAssessments,
+    required List<Flashcard> flashcards,
+    required List<FlashcardReviewEvent> flashcardReviews,
+    required List<AchievementUnlockEvent> achievementUnlocks,
     required List<Goal> goals,
     required List<Milestone> milestones,
     required List<Project> projects,
@@ -903,6 +929,30 @@ abstract final class UnifiedAnalyticsEngine {
           !i.hasMasteryEvidence;
     }).toList();
 
+    final activeCards = flashcards.where(
+      (c) =>
+          c.lifecycle.deletedAtUtc == null && c.lifecycle.archivedAtUtc == null,
+    );
+    var srsDue = 0;
+    var srsKnown = 0;
+    var srsMissedOrDiff = 0;
+    for (final c in activeCards) {
+      if (c.srsState.isDueAt(nowUtc)) srsDue++;
+      if (!c.srsState.isSuspended) {
+        if (c.srsState.difficultyStatus == FlashcardDifficultyStatus.known) {
+          srsKnown++;
+        } else if (c.srsState.isMissedOrDifficult()) {
+          srsMissedOrDiff++;
+        }
+      }
+    }
+    final srsReviewsInRange = flashcardReviews
+        .where((r) => inDateRange(_toLocalDateInTz(r.reviewedAtUtc, loc)))
+        .length;
+    final verifiedSkills = activeLearning
+        .where((i) => i.kind == LearningItemKind.skill && i.hasMasteryEvidence)
+        .length;
+
     final learnMetrics = LearningAnalyticsMetrics(
       totalItemsCount: activeLearning.length,
       completedItemsCount: completedLearningCount,
@@ -928,6 +978,12 @@ abstract final class UnifiedAnalyticsEngine {
           .take(6)
           .map((i) => i.title)
           .toList(),
+      srsDueCardsCount: srsDue,
+      srsTotalReviewsCount: srsReviewsInRange,
+      srsKnownCardsCount: srsKnown,
+      srsMissedOrDifficultCount: srsMissedOrDiff,
+      verifiedSkillsCount: verifiedSkills,
+      achievementsUnlockedCount: achievementUnlocks.length,
     );
 
     // 3. Goals, Projects & Tasks (zero double-counting by task ID!)

@@ -440,11 +440,11 @@ class BackupBundleCodec {
   const BackupBundleCodec();
 
   static const String currentBundleFormatVersion = 'alt-backup/v1';
-  static const int currentSupportedSchemaVersion = 12;
+  static const int currentSupportedSchemaVersion = 14;
   static const int maxBundleBytes = 64 * 1024 * 1024; // 64 MiB defensive limit
   static const int maxAttachmentBytes = 25 * 1024 * 1024;
 
-  /// Topological insert order for all 54 relational tables (`notes_fts` is
+  /// Topological insert order for all 64 user-data relational tables (`notes_fts` is
   /// regenerated deterministically from canonical `notes` records and never
   /// trusted verbatim from external imports; `backup_records` and
   /// `backup_preferences` store local backup bookkeeping and are excluded from
@@ -473,6 +473,10 @@ class BackupBundleCodec {
     'learning_sessions',
     'learning_resources',
     'learning_assessments',
+    'flashcard_decks',
+    'flashcards',
+    'flashcard_review_events',
+    'skill_rubric_criteria',
     // Projects & Tasks
     'projects',
     'milestones',
@@ -510,11 +514,13 @@ class BackupBundleCodec {
     // Preferences, AI/Automation Metadata & Audit History
     'dashboard_preferences',
     'appearance_preferences',
+    'achievement_preferences',
     'ai_preferences',
     'automation_rules',
     'automation_executions',
     'ai_conversations',
     'ai_messages',
+    'achievement_unlock_events',
     'change_journal_entries',
     'audit_events',
   ];
@@ -540,6 +546,10 @@ class BackupBundleCodec {
         'learning_sessions': BackupModuleCategory.learning,
         'learning_resources': BackupModuleCategory.learning,
         'learning_assessments': BackupModuleCategory.learning,
+        'flashcard_decks': BackupModuleCategory.learning,
+        'flashcards': BackupModuleCategory.learning,
+        'flashcard_review_events': BackupModuleCategory.learning,
+        'skill_rubric_criteria': BackupModuleCategory.learning,
         'goals': BackupModuleCategory.goalsAndProjects,
         'projects': BackupModuleCategory.goalsAndProjects,
         'milestones': BackupModuleCategory.goalsAndProjects,
@@ -564,6 +574,7 @@ class BackupBundleCodec {
         'calendar_preferences': BackupModuleCategory.preferences,
         'dashboard_preferences': BackupModuleCategory.preferences,
         'appearance_preferences': BackupModuleCategory.preferences,
+        'achievement_preferences': BackupModuleCategory.preferences,
         'ai_preferences': BackupModuleCategory.aiAndAutomation,
         'automation_rules': BackupModuleCategory.aiAndAutomation,
         'automation_executions': BackupModuleCategory.aiAndAutomation,
@@ -578,6 +589,7 @@ class BackupBundleCodec {
         'journal_entries': BackupModuleCategory.notesAndJournal,
         'note_links': BackupModuleCategory.notesAndJournal,
         'attachments': BackupModuleCategory.attachments,
+        'achievement_unlock_events': BackupModuleCategory.auditHistory,
         'change_journal_entries': BackupModuleCategory.auditHistory,
         'audit_events': BackupModuleCategory.auditHistory,
       };

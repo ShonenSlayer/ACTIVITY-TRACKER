@@ -4,8 +4,11 @@ import 'package:activity_learning_tracker/app/design_system/design_tokens.dart';
 import 'package:activity_learning_tracker/app/states/universal_state_widgets.dart';
 import 'package:activity_learning_tracker/application/services/domain_services.dart';
 import 'package:activity_learning_tracker/domain/entities/learning.dart';
+import 'package:activity_learning_tracker/features/learning/flashcards_view.dart';
 import 'package:activity_learning_tracker/features/learning/learning_controller.dart';
 import 'package:activity_learning_tracker/features/learning/learning_dialogs.dart';
+import 'package:activity_learning_tracker/features/learning/learning_pro_controller.dart';
+import 'package:activity_learning_tracker/features/learning/skills_matrix_view.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,6 +25,7 @@ class _LearningScreenState extends ConsumerState<LearningScreen> {
   final _quickTitleCtrl = TextEditingController();
   final _searchCtrl = TextEditingController();
   LearningItemKind _quickKind = LearningItemKind.lesson;
+  LearningWorkspaceMode _workspaceMode = LearningWorkspaceMode.itemsAndPaths;
   String? _quickError;
 
   @override
@@ -65,9 +69,13 @@ class _LearningScreenState extends ConsumerState<LearningScreen> {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final sideBySide =
-                constraints.maxWidth >= 1080 && state.selectedDetail != null;
+                _workspaceMode == LearningWorkspaceMode.itemsAndPaths &&
+                constraints.maxWidth >= 1080 &&
+                state.selectedDetail != null;
 
-            if (state.selectedDetail != null && !sideBySide) {
+            if (_workspaceMode == LearningWorkspaceMode.itemsAndPaths &&
+                state.selectedDetail != null &&
+                !sideBySide) {
               return ListView(
                 padding: EdgeInsets.all(pad),
                 children: [
@@ -94,66 +102,95 @@ class _LearningScreenState extends ConsumerState<LearningScreen> {
                 AppSectionHeader(
                   title: 'Learning Center',
                   subtitle: 'Flexible standalone lessons, paths, courses, prerequisites, resources, study/revision sessions, and verifiable mastery.',
-                  trailing: Wrap(
-                    spacing: AppSpacing.xs,
-                    runSpacing: AppSpacing.xs,
-                    children: [
-                      AppSecondaryButton(
-                        label: 'New Space',
-                        icon: Icons.folder_outlined,
-                        onPressed: () =>
-                            showCreateLearningSpaceDialog(context: context),
-                      ),
-                      AppPrimaryButton(
-                        label: 'New Learning Item',
-                        icon: Icons.add,
-                        onPressed: () =>
-                            showLearningItemDialog(context: context),
-                      ),
-                    ],
-                  ),
+                  trailing:
+                      _workspaceMode == LearningWorkspaceMode.itemsAndPaths
+                      ? Wrap(
+                          spacing: AppSpacing.xs,
+                          runSpacing: AppSpacing.xs,
+                          children: [
+                            AppSecondaryButton(
+                              label: 'New Space',
+                              icon: Icons.folder_outlined,
+                              onPressed: () => showCreateLearningSpaceDialog(
+                                context: context,
+                              ),
+                            ),
+                            AppPrimaryButton(
+                              label: 'New Learning Item',
+                              icon: Icons.add,
+                              onPressed: () =>
+                                  showLearningItemDialog(context: context),
+                            ),
+                          ],
+                        )
+                      : null,
                 ),
-                if (state.errorMessage != null) ...[
-                  SizedBox(height: pad),
-                  AppAdvisoryBanner(
-                    title: 'Learning Action Failed',
-                    message: state.errorMessage!,
-                    tone: AppSemanticTone.error,
-                    icon: Icons.error_outline,
-                    actionLabel: 'Reload',
-                    onAction: notifier.reload,
-                  ),
-                ],
-                if (state.reconciliation != null) ...[
-                  SizedBox(height: pad),
-                  _LearningProgressStrip(
-                    summary: state.reconciliation!,
-                    density: density,
-                  ),
-                ],
                 SizedBox(height: pad),
-                _buildQuickCreateBar(density, state, notifier),
-                SizedBox(height: pad),
-                _buildFilterSection(state, notifier),
-                SizedBox(height: pad),
-                if (visible.isEmpty)
-                  const AppEmptyStateView(
-                    title: 'No learning items match this view',
-                    description: 'Add a standalone lesson, course, or learning path above — no rigid hierarchy is required.',
-                    icon: Icons.menu_book_outlined,
-                  )
-                else
-                  for (final item in visible) ...[
-                    _LearningItemCard(
-                      item: item,
-                      spaces: state.spaces,
-                      openSession: state.openSessionByItemId[item.id],
-                      sessions: state.sessionsByItemId[item.id] ?? const [],
-                      density: density,
-                      isSelected: state.selectedItemId == item.id,
-                    ),
-                    const SizedBox(height: AppSpacing.sm),
+                Wrap(
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xs,
+                  children: [
+                    for (final mode in LearningWorkspaceMode.values)
+                      ChoiceChip(
+                        label: Text(mode.label),
+                        selected: _workspaceMode == mode,
+                        onSelected: (_) {
+                          setState(() => _workspaceMode = mode);
+                        },
+                      ),
                   ],
+                ),
+                if (_workspaceMode ==
+                    LearningWorkspaceMode.flashcardsAndSrs) ...[
+                  SizedBox(height: pad),
+                  const FlashcardsView(),
+                ] else if (_workspaceMode ==
+                    LearningWorkspaceMode.skillsAndRubrics) ...[
+                  SizedBox(height: pad),
+                  const SkillsMatrixView(),
+                ] else ...[
+                  if (state.errorMessage != null) ...[
+                    SizedBox(height: pad),
+                    AppAdvisoryBanner(
+                      title: 'Learning Action Failed',
+                      message: state.errorMessage!,
+                      tone: AppSemanticTone.error,
+                      icon: Icons.error_outline,
+                      actionLabel: 'Reload',
+                      onAction: notifier.reload,
+                    ),
+                  ],
+                  if (state.reconciliation != null) ...[
+                    SizedBox(height: pad),
+                    _LearningProgressStrip(
+                      summary: state.reconciliation!,
+                      density: density,
+                    ),
+                  ],
+                  SizedBox(height: pad),
+                  _buildQuickCreateBar(density, state, notifier),
+                  SizedBox(height: pad),
+                  _buildFilterSection(state, notifier),
+                  SizedBox(height: pad),
+                  if (visible.isEmpty)
+                    const AppEmptyStateView(
+                      title: 'No learning items match this view',
+                      description: 'Add a standalone lesson, course, or learning path above — no rigid hierarchy is required.',
+                      icon: Icons.menu_book_outlined,
+                    )
+                  else
+                    for (final item in visible) ...[
+                      _LearningItemCard(
+                        item: item,
+                        spaces: state.spaces,
+                        openSession: state.openSessionByItemId[item.id],
+                        sessions: state.sessionsByItemId[item.id] ?? const [],
+                        density: density,
+                        isSelected: state.selectedItemId == item.id,
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                    ],
+                ],
               ],
             );
 
@@ -207,8 +244,8 @@ class _LearningScreenState extends ConsumerState<LearningScreen> {
             runSpacing: AppSpacing.xs,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              SizedBox(
-                width: 260,
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 260),
                 child: AppTextInput(
                   label: 'Learning Title *',
                   controller: _quickTitleCtrl,
@@ -315,8 +352,8 @@ class _LearningScreenState extends ConsumerState<LearningScreen> {
           ),
         ],
         const SizedBox(height: AppSpacing.sm),
-        SizedBox(
-          width: 280,
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 280),
           child: AppTextInput(
             label: 'Search learning items',
             controller: _searchCtrl,
@@ -442,15 +479,17 @@ class _LearningItemCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    item.title,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
+              Semantics(
+                header: true,
+                headingLevel: 2,
+                child: Text(
+                  item.title,
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
               ),
               AppStatusBadge(
@@ -662,15 +701,17 @@ class _LearningDetailPanelState extends ConsumerState<_LearningDetailPanel> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    item.title,
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
+              Semantics(
+                header: true,
+                headingLevel: 1,
+                child: Text(
+                  item.title,
+                  style: Theme.of(context).textTheme.titleLarge,
                 ),
               ),
               AppSecondaryButton(
@@ -704,15 +745,17 @@ class _LearningDetailPanelState extends ConsumerState<_LearningDetailPanel> {
             onPressed: () => notifier.saveSummaryNotes(item, _notesCtrl.text),
           ),
           const Divider(height: AppSpacing.lg),
-          Row(
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    'Structure, Prerequisites & Routes',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
+              Semantics(
+                header: true,
+                headingLevel: 2,
+                child: Text(
+                  'Structure, Prerequisites & Routes',
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
               ),
               AppSecondaryButton(
@@ -781,15 +824,17 @@ class _LearningDetailPanelState extends ConsumerState<_LearningDetailPanel> {
             ),
           ],
           const Divider(height: AppSpacing.lg),
-          Row(
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    'Assessments & Mastery Evidence (${detail.assessments.length})',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
+              Semantics(
+                header: true,
+                headingLevel: 2,
+                child: Text(
+                  'Assessments & Mastery Evidence (${detail.assessments.length})',
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
               ),
               AppSecondaryButton(
@@ -811,15 +856,17 @@ class _LearningDetailPanelState extends ConsumerState<_LearningDetailPanel> {
                 '${a.evidenceNotes.isEmpty ? '' : ' — ${a.evidenceNotes}'}',
               ),
           const Divider(height: AppSpacing.lg),
-          Row(
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    'Resources (${detail.resources.length})',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
+              Semantics(
+                header: true,
+                headingLevel: 2,
+                child: Text(
+                  'Resources (${detail.resources.length})',
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
               ),
               AppSecondaryButton(
@@ -850,15 +897,17 @@ class _LearningDetailPanelState extends ConsumerState<_LearningDetailPanel> {
                 ],
               ),
           const Divider(height: AppSpacing.lg),
-          Row(
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    'Study & Revision Sessions (${detail.sessions.length})',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
+              Semantics(
+                header: true,
+                headingLevel: 2,
+                child: Text(
+                  'Study & Revision Sessions (${detail.sessions.length})',
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
               ),
               AppSecondaryButton(
@@ -874,24 +923,28 @@ class _LearningDetailPanelState extends ConsumerState<_LearningDetailPanel> {
             const Text('No study or revision sessions recorded yet.')
           else
             for (final s in detail.sessions)
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Wrap(
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
                       '• ${s.isRevision ? 'Revision' : 'Study'} (${s.status.name}): '
                       '${s.duration.inMinutes}m'
                       '${s.correctionReason == null ? '' : ' [Corrected: ${s.correctionReason}]'}',
                     ),
-                  ),
-                  AppSecondaryButton(
-                    label: 'Correct Session',
-                    onPressed: () => showLearningSessionDialog(
-                      context: context,
-                      item: item,
-                      correctingSession: s,
+                    AppSecondaryButton(
+                      label: 'Correct Session',
+                      onPressed: () => showLearningSessionDialog(
+                        context: context,
+                        item: item,
+                        correctingSession: s,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
         ],
       ),

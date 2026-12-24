@@ -309,6 +309,7 @@ class AppAdvisoryBanner extends StatelessWidget {
     required this.tone,
     required this.icon,
     this.actionLabel,
+    this.actionSemanticLabel,
     this.onAction,
     super.key,
   });
@@ -318,6 +319,7 @@ class AppAdvisoryBanner extends StatelessWidget {
   final AppSemanticTone tone;
   final IconData icon;
   final String? actionLabel;
+  final String? actionSemanticLabel;
   final VoidCallback? onAction;
 
   @override
@@ -382,7 +384,11 @@ class AppAdvisoryBanner extends StatelessWidget {
             ),
           ),
           if (actionLabel != null && onAction != null)
-            AppSecondaryButton(label: actionLabel!, onPressed: onAction),
+            AppSecondaryButton(
+              label: actionLabel!,
+              semanticLabel: actionSemanticLabel,
+              onPressed: onAction,
+            ),
         ],
       ),
     );

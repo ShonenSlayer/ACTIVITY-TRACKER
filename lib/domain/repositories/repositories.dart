@@ -1,11 +1,14 @@
+import 'package:activity_learning_tracker/domain/entities/achievement.dart';
 import 'package:activity_learning_tracker/domain/entities/activity.dart';
 import 'package:activity_learning_tracker/domain/entities/calendar_reminder.dart';
+import 'package:activity_learning_tracker/domain/entities/flashcard.dart';
 import 'package:activity_learning_tracker/domain/entities/focus.dart';
 import 'package:activity_learning_tracker/domain/entities/goal.dart';
 import 'package:activity_learning_tracker/domain/entities/learning.dart';
 import 'package:activity_learning_tracker/domain/entities/note.dart';
 import 'package:activity_learning_tracker/domain/entities/project_task.dart';
 import 'package:activity_learning_tracker/domain/entities/routine.dart';
+import 'package:activity_learning_tracker/domain/entities/skill_competency.dart';
 import 'package:activity_learning_tracker/domain/entities/system_records.dart';
 import 'package:activity_learning_tracker/domain/entities/taxonomy.dart';
 
@@ -121,6 +124,55 @@ abstract interface class LearningRepository {
   Future<List<LearningAssessmentRecord>> listAllLearningAssessments();
 
   Future<void> deleteLearningItemPermanently(String id);
+
+  Future<void> saveRubricCriterion(RubricCriterion criterion);
+  Future<List<RubricCriterion>> listRubricCriteriaForItem(
+    String learningItemId,
+  );
+  Future<List<RubricCriterion>> listAllRubricCriteria();
+  Future<void> deleteRubricCriterion(String criterionId);
+}
+
+/// Persistence contract for Flashcard decks, SM-2 cards, and immutable review history.
+abstract interface class FlashcardRepository {
+  Future<void> saveDeck(FlashcardDeck deck);
+  Future<FlashcardDeck?> findDeckById(String id);
+  Future<List<FlashcardDeck>> listDecks({
+    bool includeArchived = false,
+    bool includeDeleted = false,
+  });
+  Future<void> deleteDeckPermanently(String deckId);
+
+  Future<void> saveCard(Flashcard card);
+  Future<Flashcard?> findCardById(String id);
+  Future<List<Flashcard>> listCards({
+    String? deckId,
+    bool includeArchived = false,
+    bool includeDeleted = false,
+  });
+  Future<void> deleteCardPermanently(String cardId);
+
+  Future<FlashcardReviewEvent?> findReviewByIdempotencyKey(
+    String idempotencyKey,
+  );
+  Future<void> recordReviewInTx({
+    required Flashcard updatedCard,
+    required FlashcardReviewEvent reviewEvent,
+  });
+  Future<List<FlashcardReviewEvent>> listReviewEvents({
+    String? deckId,
+    String? cardId,
+    int limit = 200,
+  });
+}
+
+/// Persistence contract for opt-out positive achievements and unlock history.
+abstract interface class AchievementRepository {
+  Future<AchievementPreferences> loadPreferences();
+  Future<void> savePreferences(AchievementPreferences preferences);
+  Future<List<AchievementUnlockEvent>> listUnlockEvents();
+  Future<bool> recordUnlockIfAbsent(AchievementUnlockEvent event);
+  Future<void> acknowledgeUnlock(String unlockId, DateTime acknowledgedAtUtc);
 }
 
 /// Persistence contract for goals, milestones, projects, tasks, dependencies, evidence, and resources.

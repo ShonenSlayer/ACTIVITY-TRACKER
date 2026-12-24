@@ -32,17 +32,20 @@ abstract final class DriftRepositoryHelpers {
     );
   }
 
-  /// Enforces optimistic concurrency: incoming version must equal `existingVersion` or `existingVersion + 1`.
+  /// Enforces optimistic concurrency: incoming version must exceed [existingVersion]
+  /// when [requireVersionBump] is true, or be at least [existingVersion] otherwise.
   static void verifyOptimisticVersion({
     required int? existingVersion,
     required int incomingVersion,
     required String entityLabel,
+    bool requireVersionBump = false,
   }) {
     if (existingVersion == null) return;
-    if (incomingVersion < existingVersion) {
+    if (incomingVersion < existingVersion ||
+        (requireVersionBump && incomingVersion <= existingVersion)) {
       throw ConcurrencyConflictException(
         'Stale write rejected for $entityLabel: '
-        'incoming version $incomingVersion < stored $existingVersion.',
+        'incoming version $incomingVersion conflicts with stored $existingVersion.',
       );
     }
   }

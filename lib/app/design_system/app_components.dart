@@ -106,12 +106,14 @@ class AppSectionHeader extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.trailing,
+    this.headingLevel = 1,
     super.key,
   });
 
   final String title;
   final String? subtitle;
   final Widget? trailing;
+  final int headingLevel;
 
   @override
   Widget build(BuildContext context) {
@@ -120,7 +122,7 @@ class AppSectionHeader extends StatelessWidget {
       children: [
         Semantics(
           header: true,
-          headingLevel: 1,
+          headingLevel: headingLevel,
           child: Text(title, style: Theme.of(context).textTheme.titleLarge),
         ),
         if (subtitle != null) ...[

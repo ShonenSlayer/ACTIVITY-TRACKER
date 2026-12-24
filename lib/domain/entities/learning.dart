@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:activity_learning_tracker/core/errors/domain_errors.dart';
 import 'package:activity_learning_tracker/core/lifecycle/lifecycle_metadata.dart';
 import 'package:activity_learning_tracker/core/validation/input_validators.dart';
+import 'package:activity_learning_tracker/domain/entities/skill_competency.dart';
 
 enum LearningItemKind {
   learningPath,
@@ -364,7 +365,10 @@ final class LearningAssessmentRecord {
     required this.assessedAtUtc,
     this.scorePercent,
     this.evidenceNotes = '',
-  }) : title = InputValidators.requireNonEmpty(
+    List<RubricCriterionScore> rubricScores = const <RubricCriterionScore>[],
+    this.awardedSkillLevel,
+  }) : rubricScores = List<RubricCriterionScore>.unmodifiable(rubricScores),
+       title = InputValidators.requireNonEmpty(
          title,
          field: 'learningAssessment.title',
        ) {
@@ -388,6 +392,8 @@ final class LearningAssessmentRecord {
   final double? scorePercent;
   final String evidenceNotes;
   final DateTime assessedAtUtc;
+  final List<RubricCriterionScore> rubricScores;
+  final SkillCompetencyLevel? awardedSkillLevel;
 }
 
 /// Explicit progress report distinguishing time logged from verified mastery evidence.

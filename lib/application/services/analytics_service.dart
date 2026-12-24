@@ -1,7 +1,9 @@
 import 'dart:collection';
 
 import 'package:activity_learning_tracker/core/time/local_date.dart';
+import 'package:activity_learning_tracker/domain/entities/achievement.dart';
 import 'package:activity_learning_tracker/domain/entities/calendar_reminder.dart';
+import 'package:activity_learning_tracker/domain/entities/flashcard.dart';
 import 'package:activity_learning_tracker/domain/entities/focus.dart';
 import 'package:activity_learning_tracker/domain/entities/routine.dart';
 import 'package:activity_learning_tracker/domain/repositories/repositories.dart';
@@ -33,6 +35,8 @@ final class AnalyticsService {
     required this.focusRepo,
     required this.routineRepo,
     required this.notesRepo,
+    this.flashcardsRepo,
+    this.achievementsRepo,
   });
 
   final ActivityRepository activities;
@@ -42,6 +46,8 @@ final class AnalyticsService {
   final FocusRepository focusRepo;
   final RoutineRepository routineRepo;
   final NoteJournalRepository notesRepo;
+  final FlashcardRepository? flashcardsRepo;
+  final AchievementRepository? achievementsRepo;
 
   int _cacheEpoch = 0;
   final LinkedHashMap<String, UnifiedAnalyticsReport> _cache = LinkedHashMap();
@@ -98,6 +104,9 @@ final class AnalyticsService {
         noteTags,
         internalLinks,
         entityLinks,
+        flashcardsList,
+        flashcardReviewsList,
+        achievementUnlocksList,
       ),
     ) = await (
       (
@@ -129,6 +138,11 @@ final class AnalyticsService {
         notesRepo.listAllNoteTagIds(),
         notesRepo.listAllInternalLinks(),
         notesRepo.listAllNoteLinks(),
+        flashcardsRepo?.listCards() ?? Future.value(const <Flashcard>[]),
+        flashcardsRepo?.listReviewEvents(limit: 2000) ??
+            Future.value(const <FlashcardReviewEvent>[]),
+        achievementsRepo?.listUnlockEvents() ??
+            Future.value(const <AchievementUnlockEvent>[]),
       ).wait,
     ).wait;
 
@@ -161,6 +175,9 @@ final class AnalyticsService {
       noteTagIds: noteTags,
       noteInternalLinks: internalLinks,
       noteEntityLinks: entityLinks,
+      flashcards: flashcardsList,
+      flashcardReviews: flashcardReviewsList,
+      achievementUnlocks: achievementUnlocksList,
     );
 
     _cache[key] = report;

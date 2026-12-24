@@ -399,7 +399,8 @@ class DriftBackupRepository {
               if (mode == BackupRestoreMode.selectiveModules) {
                 if (table == 'calendar_preferences' ||
                     table == 'dashboard_preferences' ||
-                    table == 'appearance_preferences') {
+                    table == 'appearance_preferences' ||
+                    table == 'achievement_preferences') {
                   await _upsertRow(table, row, validColumns);
                   updated++;
                 } else {
@@ -558,6 +559,7 @@ class DriftBackupRepository {
     _assertAllowedTable(tableName);
     final selectCols = switch (tableName) {
       'note_tags' => 'note_id, tag_id',
+      'achievement_unlock_events' => 'achievement_key',
       _ => 'id',
     };
     final rows = await _db
@@ -583,6 +585,7 @@ class DriftBackupRepository {
     }
     final selectCols = switch (tableName) {
       'note_tags' => 'note_id, tag_id, updated_at_utc_ms',
+      'achievement_unlock_events' => 'achievement_key, updated_at_utc_ms',
       _ => 'id, updated_at_utc_ms',
     };
     final rows = await _db
@@ -607,6 +610,9 @@ class DriftBackupRepository {
         return null;
       }
       return '$noteId::$tagId';
+    }
+    if (tableName == 'achievement_unlock_events') {
+      return row['achievement_key']?.toString();
     }
     return row['id']?.toString();
   }

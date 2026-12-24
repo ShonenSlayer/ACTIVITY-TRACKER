@@ -2,6 +2,7 @@ import 'package:activity_learning_tracker/app/bootstrap/app_state_providers.dart
 import 'package:activity_learning_tracker/app/design_system/app_components.dart';
 import 'package:activity_learning_tracker/app/design_system/design_tokens.dart';
 import 'package:activity_learning_tracker/app/states/universal_state_widgets.dart';
+import 'package:activity_learning_tracker/features/achievements/achievements_section.dart';
 import 'package:activity_learning_tracker/features/settings/database_security_card.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -230,6 +231,8 @@ class SettingsShellScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.md),
+            const AchievementSettingsCard(),
+            const SizedBox(height: AppSpacing.md),
             const DatabaseSecurityCard(),
             const SizedBox(height: AppSpacing.md),
             AppCard(
@@ -257,8 +260,6 @@ class SettingsShellScreen extends ConsumerWidget {
                 ],
               ),
             ),
-            const SizedBox(height: AppSpacing.md),
-            const DatabaseSecurityCard(),
             const SizedBox(height: AppSpacing.md),
             AppCard(
               child: Column(

@@ -3,6 +3,7 @@ import 'package:activity_learning_tracker/app/design_system/app_components.dart'
 import 'package:activity_learning_tracker/app/design_system/design_tokens.dart';
 import 'package:activity_learning_tracker/app/routing/app_destinations.dart';
 import 'package:activity_learning_tracker/app/states/universal_state_widgets.dart';
+import 'package:activity_learning_tracker/features/achievements/achievements_section.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -90,6 +91,8 @@ class DashboardScreen extends ConsumerWidget {
                   );
                 },
               ),
+            SizedBox(height: pad),
+            const AchievementsOverviewCard(),
           ],
         ),
       ),
@@ -218,16 +221,17 @@ class _DashboardWidgetCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  headingLevel: 2,
-                  child: Text(
-                    id.title,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
+              Semantics(
+                header: true,
+                headingLevel: 2,
+                child: Text(
+                  id.title,
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
               ),
               AppStatusBadge(

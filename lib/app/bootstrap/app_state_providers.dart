@@ -2,15 +2,18 @@ import 'dart:async' show unawaited;
 
 import 'package:activity_learning_tracker/app/app_identity.dart';
 import 'package:activity_learning_tracker/app/states/universal_state_widgets.dart';
+import 'package:activity_learning_tracker/application/services/achievement_service.dart';
 import 'package:activity_learning_tracker/application/services/ai_assistant_service.dart';
 import 'package:activity_learning_tracker/application/services/analytics_service.dart';
 import 'package:activity_learning_tracker/application/services/automation_engine_service.dart';
 import 'package:activity_learning_tracker/application/services/backup_recovery_service.dart';
 import 'package:activity_learning_tracker/application/services/calendar_reminder_service.dart';
 import 'package:activity_learning_tracker/application/services/domain_services.dart';
+import 'package:activity_learning_tracker/application/services/flashcard_srs_service.dart';
 import 'package:activity_learning_tracker/application/services/focus_routine_service.dart';
 import 'package:activity_learning_tracker/application/services/global_search_service.dart';
 import 'package:activity_learning_tracker/application/services/notes_journal_service.dart';
+import 'package:activity_learning_tracker/application/services/skill_competency_service.dart';
 import 'package:activity_learning_tracker/core/identifiers/id_generator.dart';
 import 'package:activity_learning_tracker/core/security/sensitive_data_redactor.dart';
 import 'package:activity_learning_tracker/core/time/local_date.dart';
@@ -26,7 +29,9 @@ import 'package:activity_learning_tracker/infrastructure/database/connection/db_
 import 'package:activity_learning_tracker/infrastructure/database/connection/platform_database_opener.dart';
 import 'package:activity_learning_tracker/infrastructure/repositories/drift_activity_repository.dart';
 import 'package:activity_learning_tracker/infrastructure/repositories/drift_ai_automation_repository.dart';
+import 'package:activity_learning_tracker/infrastructure/repositories/drift_backup_repository.dart';
 import 'package:activity_learning_tracker/infrastructure/repositories/drift_calendar_reminder_repository.dart';
+import 'package:activity_learning_tracker/infrastructure/repositories/drift_flashcard_achievement_repository.dart';
 import 'package:activity_learning_tracker/infrastructure/repositories/drift_focus_repository.dart';
 import 'package:activity_learning_tracker/infrastructure/repositories/drift_goal_project_repository.dart';
 import 'package:activity_learning_tracker/infrastructure/repositories/drift_learning_repository.dart';
@@ -791,6 +796,7 @@ GlobalSearchService createGlobalSearchService(AppDatabase db) {
     focusRepo: DriftFocusRepository(db, ids),
     routineRepo: DriftRoutineRepository(db, ids),
     notesRepo: DriftNoteJournalRepository(db, ids),
+    flashcards: DriftFlashcardRepository(db, ids),
   );
 }
 
@@ -805,6 +811,43 @@ AnalyticsService createAnalyticsService(AppDatabase db) {
     focusRepo: DriftFocusRepository(db, ids),
     routineRepo: DriftRoutineRepository(db, ids),
     notesRepo: DriftNoteJournalRepository(db, ids),
+    flashcardsRepo: DriftFlashcardRepository(db, ids),
+    achievementsRepo: DriftAchievementRepository(db),
+  );
+}
+
+/// Shared factory creating [FlashcardSrsService] for Learning Center SRS decks & queues.
+FlashcardSrsService createFlashcardSrsService(AppDatabase db) {
+  const ids = UuidV4Generator();
+  return FlashcardSrsService(
+    flashcards: DriftFlashcardRepository(db, ids),
+    learning: DriftLearningRepository(db, ids),
+    calendarRepo: DriftCalendarReminderRepository(db, ids),
+    ids: ids,
+  );
+}
+
+/// Shared factory creating [SkillCompetencyService] for rubrics & verified competency matrix.
+SkillCompetencyService createSkillCompetencyService(AppDatabase db) {
+  const ids = UuidV4Generator();
+  return SkillCompetencyService(
+    tx: DriftTransactionRunner(db),
+    learning: DriftLearningRepository(db, ids),
+    ids: ids,
+  );
+}
+
+/// Shared factory creating [AchievementService] for non-manipulative opt-out milestones.
+AchievementService createAchievementService(AppDatabase db) {
+  const ids = UuidV4Generator();
+  return AchievementService(
+    achievements: DriftAchievementRepository(db),
+    learning: DriftLearningRepository(db, ids),
+    flashcards: DriftFlashcardRepository(db, ids),
+    planning: DriftGoalProjectRepository(db, ids),
+    notes: DriftNoteJournalRepository(db, ids),
+    backupRepo: DriftBackupRepository(db),
+    ids: ids,
   );
 }
 

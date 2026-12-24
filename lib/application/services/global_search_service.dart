@@ -8,6 +8,7 @@ enum GlobalSearchEntityType {
   activity('Activities & Habits', '/activities'),
   learningItem('Learning Items', '/learning'),
   learningResource('Learning Resources', '/learning'),
+  flashcardDeck('Flashcard Decks', '/learning'),
   goal('Goals', '/goals'),
   milestone('Milestones', '/goals'),
   project('Projects', '/projects'),
@@ -113,6 +114,7 @@ final class GlobalSearchService {
     required this.focusRepo,
     required this.routineRepo,
     required this.notesRepo,
+    this.flashcards,
   });
 
   final ActivityRepository activities;
@@ -122,6 +124,7 @@ final class GlobalSearchService {
   final FocusRepository focusRepo;
   final RoutineRepository routineRepo;
   final NoteJournalRepository notesRepo;
+  final FlashcardRepository? flashcards;
 
   bool _wantsType(GlobalSearchCriteria c, GlobalSearchEntityType type) =>
       c.entityTypes.isEmpty || c.entityTypes.contains(type);
@@ -313,6 +316,58 @@ final class GlobalSearchService {
               ),
             );
           }
+        }
+      }
+    }
+
+    // 3b. Flashcard Decks & Cards
+    if (flashcards != null &&
+        _wantsType(criteria, GlobalSearchEntityType.flashcardDeck)) {
+      final decks = await flashcards!.listDecks(
+        includeArchived: criteria.includeArchived,
+        includeDeleted: criteria.includeDeleted,
+      );
+      final cards = await flashcards!.listCards(
+        includeArchived: criteria.includeArchived,
+        includeDeleted: criteria.includeDeleted,
+      );
+      final cardsByDeck = <String, List<String>>{};
+      for (final c in cards) {
+        cardsByDeck
+            .putIfAbsent(c.deckId, () => [])
+            .add('${c.frontMarkdown} ${c.backMarkdown}');
+      }
+      for (final deck in decks) {
+        final d = _utcToLocalDate(deck.lifecycle.updatedAtUtc);
+        if (!_inDateBounds(d, criteria)) continue;
+        final cardSnippet = (cardsByDeck[deck.id] ?? const <String>[]).join(
+          ' ',
+        );
+        final score = _scoreTextMatch(
+          queryLower: qLower,
+          title: deck.title,
+          secondary: '${deck.description} ${deck.category} $cardSnippet',
+        );
+        if (score > 0) {
+          allHits.add(
+            GlobalSearchResult(
+              id: deck.id,
+              entityType: GlobalSearchEntityType.flashcardDeck,
+              title: deck.title,
+              subtitle:
+                  'Flashcard Deck${deck.category.isEmpty ? "" : " • ${deck.category}"}',
+              matchedExcerpt: NoteRichContentCodec.extractExcerpt(
+                deck.description.isEmpty ? cardSnippet : deck.description,
+                query: rawQ,
+              ),
+              route: GlobalSearchEntityType.flashcardDeck.route,
+              updatedAtUtc: deck.lifecycle.updatedAtUtc,
+              anchorDate: d,
+              isArchived: deck.lifecycle.archivedAtUtc != null,
+              isDeleted: deck.lifecycle.deletedAtUtc != null,
+              relevanceScore: score,
+            ),
+          );
         }
       }
     }

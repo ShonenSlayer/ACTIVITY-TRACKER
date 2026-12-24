@@ -12981,6 +12981,30 @@ class $LearningAssessmentsTable extends LearningAssessments
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
+  static const VerificationMeta _rubricScoresJsonMeta = const VerificationMeta(
+    'rubricScoresJson',
+  );
+  @override
+  late final GeneratedColumn<String> rubricScoresJson = GeneratedColumn<String>(
+    'rubric_scores_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
+  static const VerificationMeta _awardedSkillLevelMeta = const VerificationMeta(
+    'awardedSkillLevel',
+  );
+  @override
+  late final GeneratedColumn<String> awardedSkillLevel =
+      GeneratedColumn<String>(
+        'awarded_skill_level',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _assessedAtUtcMsMeta = const VerificationMeta(
     'assessedAtUtcMs',
   );
@@ -13000,6 +13024,8 @@ class $LearningAssessmentsTable extends LearningAssessments
     passed,
     scorePercent,
     evidenceNotes,
+    rubricScoresJson,
+    awardedSkillLevel,
     assessedAtUtcMs,
   ];
   @override
@@ -13064,6 +13090,24 @@ class $LearningAssessmentsTable extends LearningAssessments
         ),
       );
     }
+    if (data.containsKey('rubric_scores_json')) {
+      context.handle(
+        _rubricScoresJsonMeta,
+        rubricScoresJson.isAcceptableOrUnknown(
+          data['rubric_scores_json']!,
+          _rubricScoresJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('awarded_skill_level')) {
+      context.handle(
+        _awardedSkillLevelMeta,
+        awardedSkillLevel.isAcceptableOrUnknown(
+          data['awarded_skill_level']!,
+          _awardedSkillLevelMeta,
+        ),
+      );
+    }
     if (data.containsKey('assessed_at_utc_ms')) {
       context.handle(
         _assessedAtUtcMsMeta,
@@ -13108,6 +13152,14 @@ class $LearningAssessmentsTable extends LearningAssessments
         DriftSqlType.string,
         data['${effectivePrefix}evidence_notes'],
       )!,
+      rubricScoresJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}rubric_scores_json'],
+      )!,
+      awardedSkillLevel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}awarded_skill_level'],
+      ),
       assessedAtUtcMs: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}assessed_at_utc_ms'],
@@ -13129,6 +13181,8 @@ class LearningAssessment extends DataClass
   final bool passed;
   final double? scorePercent;
   final String evidenceNotes;
+  final String rubricScoresJson;
+  final String? awardedSkillLevel;
   final int assessedAtUtcMs;
   const LearningAssessment({
     required this.id,
@@ -13137,6 +13191,8 @@ class LearningAssessment extends DataClass
     required this.passed,
     this.scorePercent,
     required this.evidenceNotes,
+    required this.rubricScoresJson,
+    this.awardedSkillLevel,
     required this.assessedAtUtcMs,
   });
   @override
@@ -13150,6 +13206,10 @@ class LearningAssessment extends DataClass
       map['score_percent'] = Variable<double>(scorePercent);
     }
     map['evidence_notes'] = Variable<String>(evidenceNotes);
+    map['rubric_scores_json'] = Variable<String>(rubricScoresJson);
+    if (!nullToAbsent || awardedSkillLevel != null) {
+      map['awarded_skill_level'] = Variable<String>(awardedSkillLevel);
+    }
     map['assessed_at_utc_ms'] = Variable<int>(assessedAtUtcMs);
     return map;
   }
@@ -13164,6 +13224,10 @@ class LearningAssessment extends DataClass
           ? const Value.absent()
           : Value(scorePercent),
       evidenceNotes: Value(evidenceNotes),
+      rubricScoresJson: Value(rubricScoresJson),
+      awardedSkillLevel: awardedSkillLevel == null && nullToAbsent
+          ? const Value.absent()
+          : Value(awardedSkillLevel),
       assessedAtUtcMs: Value(assessedAtUtcMs),
     );
   }
@@ -13180,6 +13244,10 @@ class LearningAssessment extends DataClass
       passed: serializer.fromJson<bool>(json['passed']),
       scorePercent: serializer.fromJson<double?>(json['scorePercent']),
       evidenceNotes: serializer.fromJson<String>(json['evidenceNotes']),
+      rubricScoresJson: serializer.fromJson<String>(json['rubricScoresJson']),
+      awardedSkillLevel: serializer.fromJson<String?>(
+        json['awardedSkillLevel'],
+      ),
       assessedAtUtcMs: serializer.fromJson<int>(json['assessedAtUtcMs']),
     );
   }
@@ -13193,6 +13261,8 @@ class LearningAssessment extends DataClass
       'passed': serializer.toJson<bool>(passed),
       'scorePercent': serializer.toJson<double?>(scorePercent),
       'evidenceNotes': serializer.toJson<String>(evidenceNotes),
+      'rubricScoresJson': serializer.toJson<String>(rubricScoresJson),
+      'awardedSkillLevel': serializer.toJson<String?>(awardedSkillLevel),
       'assessedAtUtcMs': serializer.toJson<int>(assessedAtUtcMs),
     };
   }
@@ -13204,6 +13274,8 @@ class LearningAssessment extends DataClass
     bool? passed,
     Value<double?> scorePercent = const Value.absent(),
     String? evidenceNotes,
+    String? rubricScoresJson,
+    Value<String?> awardedSkillLevel = const Value.absent(),
     int? assessedAtUtcMs,
   }) => LearningAssessment(
     id: id ?? this.id,
@@ -13212,6 +13284,10 @@ class LearningAssessment extends DataClass
     passed: passed ?? this.passed,
     scorePercent: scorePercent.present ? scorePercent.value : this.scorePercent,
     evidenceNotes: evidenceNotes ?? this.evidenceNotes,
+    rubricScoresJson: rubricScoresJson ?? this.rubricScoresJson,
+    awardedSkillLevel: awardedSkillLevel.present
+        ? awardedSkillLevel.value
+        : this.awardedSkillLevel,
     assessedAtUtcMs: assessedAtUtcMs ?? this.assessedAtUtcMs,
   );
   LearningAssessment copyWithCompanion(LearningAssessmentsCompanion data) {
@@ -13228,6 +13304,12 @@ class LearningAssessment extends DataClass
       evidenceNotes: data.evidenceNotes.present
           ? data.evidenceNotes.value
           : this.evidenceNotes,
+      rubricScoresJson: data.rubricScoresJson.present
+          ? data.rubricScoresJson.value
+          : this.rubricScoresJson,
+      awardedSkillLevel: data.awardedSkillLevel.present
+          ? data.awardedSkillLevel.value
+          : this.awardedSkillLevel,
       assessedAtUtcMs: data.assessedAtUtcMs.present
           ? data.assessedAtUtcMs.value
           : this.assessedAtUtcMs,
@@ -13243,6 +13325,8 @@ class LearningAssessment extends DataClass
           ..write('passed: $passed, ')
           ..write('scorePercent: $scorePercent, ')
           ..write('evidenceNotes: $evidenceNotes, ')
+          ..write('rubricScoresJson: $rubricScoresJson, ')
+          ..write('awardedSkillLevel: $awardedSkillLevel, ')
           ..write('assessedAtUtcMs: $assessedAtUtcMs')
           ..write(')'))
         .toString();
@@ -13256,6 +13340,8 @@ class LearningAssessment extends DataClass
     passed,
     scorePercent,
     evidenceNotes,
+    rubricScoresJson,
+    awardedSkillLevel,
     assessedAtUtcMs,
   );
   @override
@@ -13268,6 +13354,8 @@ class LearningAssessment extends DataClass
           other.passed == this.passed &&
           other.scorePercent == this.scorePercent &&
           other.evidenceNotes == this.evidenceNotes &&
+          other.rubricScoresJson == this.rubricScoresJson &&
+          other.awardedSkillLevel == this.awardedSkillLevel &&
           other.assessedAtUtcMs == this.assessedAtUtcMs);
 }
 
@@ -13278,6 +13366,8 @@ class LearningAssessmentsCompanion extends UpdateCompanion<LearningAssessment> {
   final Value<bool> passed;
   final Value<double?> scorePercent;
   final Value<String> evidenceNotes;
+  final Value<String> rubricScoresJson;
+  final Value<String?> awardedSkillLevel;
   final Value<int> assessedAtUtcMs;
   final Value<int> rowid;
   const LearningAssessmentsCompanion({
@@ -13287,6 +13377,8 @@ class LearningAssessmentsCompanion extends UpdateCompanion<LearningAssessment> {
     this.passed = const Value.absent(),
     this.scorePercent = const Value.absent(),
     this.evidenceNotes = const Value.absent(),
+    this.rubricScoresJson = const Value.absent(),
+    this.awardedSkillLevel = const Value.absent(),
     this.assessedAtUtcMs = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -13297,6 +13389,8 @@ class LearningAssessmentsCompanion extends UpdateCompanion<LearningAssessment> {
     required bool passed,
     this.scorePercent = const Value.absent(),
     this.evidenceNotes = const Value.absent(),
+    this.rubricScoresJson = const Value.absent(),
+    this.awardedSkillLevel = const Value.absent(),
     required int assessedAtUtcMs,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -13311,6 +13405,8 @@ class LearningAssessmentsCompanion extends UpdateCompanion<LearningAssessment> {
     Expression<bool>? passed,
     Expression<double>? scorePercent,
     Expression<String>? evidenceNotes,
+    Expression<String>? rubricScoresJson,
+    Expression<String>? awardedSkillLevel,
     Expression<int>? assessedAtUtcMs,
     Expression<int>? rowid,
   }) {
@@ -13321,6 +13417,8 @@ class LearningAssessmentsCompanion extends UpdateCompanion<LearningAssessment> {
       if (passed != null) 'passed': passed,
       if (scorePercent != null) 'score_percent': scorePercent,
       if (evidenceNotes != null) 'evidence_notes': evidenceNotes,
+      if (rubricScoresJson != null) 'rubric_scores_json': rubricScoresJson,
+      if (awardedSkillLevel != null) 'awarded_skill_level': awardedSkillLevel,
       if (assessedAtUtcMs != null) 'assessed_at_utc_ms': assessedAtUtcMs,
       if (rowid != null) 'rowid': rowid,
     });
@@ -13333,6 +13431,8 @@ class LearningAssessmentsCompanion extends UpdateCompanion<LearningAssessment> {
     Value<bool>? passed,
     Value<double?>? scorePercent,
     Value<String>? evidenceNotes,
+    Value<String>? rubricScoresJson,
+    Value<String?>? awardedSkillLevel,
     Value<int>? assessedAtUtcMs,
     Value<int>? rowid,
   }) {
@@ -13343,6 +13443,8 @@ class LearningAssessmentsCompanion extends UpdateCompanion<LearningAssessment> {
       passed: passed ?? this.passed,
       scorePercent: scorePercent ?? this.scorePercent,
       evidenceNotes: evidenceNotes ?? this.evidenceNotes,
+      rubricScoresJson: rubricScoresJson ?? this.rubricScoresJson,
+      awardedSkillLevel: awardedSkillLevel ?? this.awardedSkillLevel,
       assessedAtUtcMs: assessedAtUtcMs ?? this.assessedAtUtcMs,
       rowid: rowid ?? this.rowid,
     );
@@ -13369,6 +13471,12 @@ class LearningAssessmentsCompanion extends UpdateCompanion<LearningAssessment> {
     if (evidenceNotes.present) {
       map['evidence_notes'] = Variable<String>(evidenceNotes.value);
     }
+    if (rubricScoresJson.present) {
+      map['rubric_scores_json'] = Variable<String>(rubricScoresJson.value);
+    }
+    if (awardedSkillLevel.present) {
+      map['awarded_skill_level'] = Variable<String>(awardedSkillLevel.value);
+    }
     if (assessedAtUtcMs.present) {
       map['assessed_at_utc_ms'] = Variable<int>(assessedAtUtcMs.value);
     }
@@ -13387,7 +13495,4385 @@ class LearningAssessmentsCompanion extends UpdateCompanion<LearningAssessment> {
           ..write('passed: $passed, ')
           ..write('scorePercent: $scorePercent, ')
           ..write('evidenceNotes: $evidenceNotes, ')
+          ..write('rubricScoresJson: $rubricScoresJson, ')
+          ..write('awardedSkillLevel: $awardedSkillLevel, ')
           ..write('assessedAtUtcMs: $assessedAtUtcMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $FlashcardDecksTable extends FlashcardDecks
+    with TableInfo<$FlashcardDecksTable, FlashcardDeck> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FlashcardDecksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _learningItemIdMeta = const VerificationMeta(
+    'learningItemId',
+  );
+  @override
+  late final GeneratedColumn<String> learningItemId = GeneratedColumn<String>(
+    'learning_item_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES learning_items (id) ON DELETE SET NULL',
+    ),
+  );
+  static const VerificationMeta _categoryMeta = const VerificationMeta(
+    'category',
+  );
+  @override
+  late final GeneratedColumn<String> category = GeneratedColumn<String>(
+    'category',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _targetRetentionPercentMeta =
+      const VerificationMeta('targetRetentionPercent');
+  @override
+  late final GeneratedColumn<int> targetRetentionPercent = GeneratedColumn<int>(
+    'target_retention_percent',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(90),
+  );
+  static const VerificationMeta _newCardsPerDayLimitMeta =
+      const VerificationMeta('newCardsPerDayLimit');
+  @override
+  late final GeneratedColumn<int> newCardsPerDayLimit = GeneratedColumn<int>(
+    'new_cards_per_day_limit',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _createdAtUtcMsMeta = const VerificationMeta(
+    'createdAtUtcMs',
+  );
+  @override
+  late final GeneratedColumn<int> createdAtUtcMs = GeneratedColumn<int>(
+    'created_at_utc_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtUtcMsMeta = const VerificationMeta(
+    'updatedAtUtcMs',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtUtcMs = GeneratedColumn<int>(
+    'updated_at_utc_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _archivedAtUtcMsMeta = const VerificationMeta(
+    'archivedAtUtcMs',
+  );
+  @override
+  late final GeneratedColumn<int> archivedAtUtcMs = GeneratedColumn<int>(
+    'archived_at_utc_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _deletedAtUtcMsMeta = const VerificationMeta(
+    'deletedAtUtcMs',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAtUtcMs = GeneratedColumn<int>(
+    'deleted_at_utc_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    title,
+    description,
+    learningItemId,
+    category,
+    targetRetentionPercent,
+    newCardsPerDayLimit,
+    version,
+    createdAtUtcMs,
+    updatedAtUtcMs,
+    archivedAtUtcMs,
+    deletedAtUtcMs,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'flashcard_decks';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FlashcardDeck> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('learning_item_id')) {
+      context.handle(
+        _learningItemIdMeta,
+        learningItemId.isAcceptableOrUnknown(
+          data['learning_item_id']!,
+          _learningItemIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('category')) {
+      context.handle(
+        _categoryMeta,
+        category.isAcceptableOrUnknown(data['category']!, _categoryMeta),
+      );
+    }
+    if (data.containsKey('target_retention_percent')) {
+      context.handle(
+        _targetRetentionPercentMeta,
+        targetRetentionPercent.isAcceptableOrUnknown(
+          data['target_retention_percent']!,
+          _targetRetentionPercentMeta,
+        ),
+      );
+    }
+    if (data.containsKey('new_cards_per_day_limit')) {
+      context.handle(
+        _newCardsPerDayLimitMeta,
+        newCardsPerDayLimit.isAcceptableOrUnknown(
+          data['new_cards_per_day_limit']!,
+          _newCardsPerDayLimitMeta,
+        ),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('created_at_utc_ms')) {
+      context.handle(
+        _createdAtUtcMsMeta,
+        createdAtUtcMs.isAcceptableOrUnknown(
+          data['created_at_utc_ms']!,
+          _createdAtUtcMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtUtcMsMeta);
+    }
+    if (data.containsKey('updated_at_utc_ms')) {
+      context.handle(
+        _updatedAtUtcMsMeta,
+        updatedAtUtcMs.isAcceptableOrUnknown(
+          data['updated_at_utc_ms']!,
+          _updatedAtUtcMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtUtcMsMeta);
+    }
+    if (data.containsKey('archived_at_utc_ms')) {
+      context.handle(
+        _archivedAtUtcMsMeta,
+        archivedAtUtcMs.isAcceptableOrUnknown(
+          data['archived_at_utc_ms']!,
+          _archivedAtUtcMsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('deleted_at_utc_ms')) {
+      context.handle(
+        _deletedAtUtcMsMeta,
+        deletedAtUtcMs.isAcceptableOrUnknown(
+          data['deleted_at_utc_ms']!,
+          _deletedAtUtcMsMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  FlashcardDeck map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FlashcardDeck(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      )!,
+      learningItemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}learning_item_id'],
+      ),
+      category: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category'],
+      )!,
+      targetRetentionPercent: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}target_retention_percent'],
+      )!,
+      newCardsPerDayLimit: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}new_cards_per_day_limit'],
+      ),
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      createdAtUtcMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at_utc_ms'],
+      )!,
+      updatedAtUtcMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_utc_ms'],
+      )!,
+      archivedAtUtcMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}archived_at_utc_ms'],
+      ),
+      deletedAtUtcMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at_utc_ms'],
+      ),
+    );
+  }
+
+  @override
+  $FlashcardDecksTable createAlias(String alias) {
+    return $FlashcardDecksTable(attachedDatabase, alias);
+  }
+}
+
+class FlashcardDeck extends DataClass implements Insertable<FlashcardDeck> {
+  final String id;
+  final String title;
+  final String description;
+  final String? learningItemId;
+  final String category;
+  final int targetRetentionPercent;
+  final int? newCardsPerDayLimit;
+  final int version;
+  final int createdAtUtcMs;
+  final int updatedAtUtcMs;
+  final int? archivedAtUtcMs;
+  final int? deletedAtUtcMs;
+  const FlashcardDeck({
+    required this.id,
+    required this.title,
+    required this.description,
+    this.learningItemId,
+    required this.category,
+    required this.targetRetentionPercent,
+    this.newCardsPerDayLimit,
+    required this.version,
+    required this.createdAtUtcMs,
+    required this.updatedAtUtcMs,
+    this.archivedAtUtcMs,
+    this.deletedAtUtcMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['title'] = Variable<String>(title);
+    map['description'] = Variable<String>(description);
+    if (!nullToAbsent || learningItemId != null) {
+      map['learning_item_id'] = Variable<String>(learningItemId);
+    }
+    map['category'] = Variable<String>(category);
+    map['target_retention_percent'] = Variable<int>(targetRetentionPercent);
+    if (!nullToAbsent || newCardsPerDayLimit != null) {
+      map['new_cards_per_day_limit'] = Variable<int>(newCardsPerDayLimit);
+    }
+    map['version'] = Variable<int>(version);
+    map['created_at_utc_ms'] = Variable<int>(createdAtUtcMs);
+    map['updated_at_utc_ms'] = Variable<int>(updatedAtUtcMs);
+    if (!nullToAbsent || archivedAtUtcMs != null) {
+      map['archived_at_utc_ms'] = Variable<int>(archivedAtUtcMs);
+    }
+    if (!nullToAbsent || deletedAtUtcMs != null) {
+      map['deleted_at_utc_ms'] = Variable<int>(deletedAtUtcMs);
+    }
+    return map;
+  }
+
+  FlashcardDecksCompanion toCompanion(bool nullToAbsent) {
+    return FlashcardDecksCompanion(
+      id: Value(id),
+      title: Value(title),
+      description: Value(description),
+      learningItemId: learningItemId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(learningItemId),
+      category: Value(category),
+      targetRetentionPercent: Value(targetRetentionPercent),
+      newCardsPerDayLimit: newCardsPerDayLimit == null && nullToAbsent
+          ? const Value.absent()
+          : Value(newCardsPerDayLimit),
+      version: Value(version),
+      createdAtUtcMs: Value(createdAtUtcMs),
+      updatedAtUtcMs: Value(updatedAtUtcMs),
+      archivedAtUtcMs: archivedAtUtcMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(archivedAtUtcMs),
+      deletedAtUtcMs: deletedAtUtcMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAtUtcMs),
+    );
+  }
+
+  factory FlashcardDeck.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FlashcardDeck(
+      id: serializer.fromJson<String>(json['id']),
+      title: serializer.fromJson<String>(json['title']),
+      description: serializer.fromJson<String>(json['description']),
+      learningItemId: serializer.fromJson<String?>(json['learningItemId']),
+      category: serializer.fromJson<String>(json['category']),
+      targetRetentionPercent: serializer.fromJson<int>(
+        json['targetRetentionPercent'],
+      ),
+      newCardsPerDayLimit: serializer.fromJson<int?>(
+        json['newCardsPerDayLimit'],
+      ),
+      version: serializer.fromJson<int>(json['version']),
+      createdAtUtcMs: serializer.fromJson<int>(json['createdAtUtcMs']),
+      updatedAtUtcMs: serializer.fromJson<int>(json['updatedAtUtcMs']),
+      archivedAtUtcMs: serializer.fromJson<int?>(json['archivedAtUtcMs']),
+      deletedAtUtcMs: serializer.fromJson<int?>(json['deletedAtUtcMs']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'title': serializer.toJson<String>(title),
+      'description': serializer.toJson<String>(description),
+      'learningItemId': serializer.toJson<String?>(learningItemId),
+      'category': serializer.toJson<String>(category),
+      'targetRetentionPercent': serializer.toJson<int>(targetRetentionPercent),
+      'newCardsPerDayLimit': serializer.toJson<int?>(newCardsPerDayLimit),
+      'version': serializer.toJson<int>(version),
+      'createdAtUtcMs': serializer.toJson<int>(createdAtUtcMs),
+      'updatedAtUtcMs': serializer.toJson<int>(updatedAtUtcMs),
+      'archivedAtUtcMs': serializer.toJson<int?>(archivedAtUtcMs),
+      'deletedAtUtcMs': serializer.toJson<int?>(deletedAtUtcMs),
+    };
+  }
+
+  FlashcardDeck copyWith({
+    String? id,
+    String? title,
+    String? description,
+    Value<String?> learningItemId = const Value.absent(),
+    String? category,
+    int? targetRetentionPercent,
+    Value<int?> newCardsPerDayLimit = const Value.absent(),
+    int? version,
+    int? createdAtUtcMs,
+    int? updatedAtUtcMs,
+    Value<int?> archivedAtUtcMs = const Value.absent(),
+    Value<int?> deletedAtUtcMs = const Value.absent(),
+  }) => FlashcardDeck(
+    id: id ?? this.id,
+    title: title ?? this.title,
+    description: description ?? this.description,
+    learningItemId: learningItemId.present
+        ? learningItemId.value
+        : this.learningItemId,
+    category: category ?? this.category,
+    targetRetentionPercent:
+        targetRetentionPercent ?? this.targetRetentionPercent,
+    newCardsPerDayLimit: newCardsPerDayLimit.present
+        ? newCardsPerDayLimit.value
+        : this.newCardsPerDayLimit,
+    version: version ?? this.version,
+    createdAtUtcMs: createdAtUtcMs ?? this.createdAtUtcMs,
+    updatedAtUtcMs: updatedAtUtcMs ?? this.updatedAtUtcMs,
+    archivedAtUtcMs: archivedAtUtcMs.present
+        ? archivedAtUtcMs.value
+        : this.archivedAtUtcMs,
+    deletedAtUtcMs: deletedAtUtcMs.present
+        ? deletedAtUtcMs.value
+        : this.deletedAtUtcMs,
+  );
+  FlashcardDeck copyWithCompanion(FlashcardDecksCompanion data) {
+    return FlashcardDeck(
+      id: data.id.present ? data.id.value : this.id,
+      title: data.title.present ? data.title.value : this.title,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
+      learningItemId: data.learningItemId.present
+          ? data.learningItemId.value
+          : this.learningItemId,
+      category: data.category.present ? data.category.value : this.category,
+      targetRetentionPercent: data.targetRetentionPercent.present
+          ? data.targetRetentionPercent.value
+          : this.targetRetentionPercent,
+      newCardsPerDayLimit: data.newCardsPerDayLimit.present
+          ? data.newCardsPerDayLimit.value
+          : this.newCardsPerDayLimit,
+      version: data.version.present ? data.version.value : this.version,
+      createdAtUtcMs: data.createdAtUtcMs.present
+          ? data.createdAtUtcMs.value
+          : this.createdAtUtcMs,
+      updatedAtUtcMs: data.updatedAtUtcMs.present
+          ? data.updatedAtUtcMs.value
+          : this.updatedAtUtcMs,
+      archivedAtUtcMs: data.archivedAtUtcMs.present
+          ? data.archivedAtUtcMs.value
+          : this.archivedAtUtcMs,
+      deletedAtUtcMs: data.deletedAtUtcMs.present
+          ? data.deletedAtUtcMs.value
+          : this.deletedAtUtcMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FlashcardDeck(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('description: $description, ')
+          ..write('learningItemId: $learningItemId, ')
+          ..write('category: $category, ')
+          ..write('targetRetentionPercent: $targetRetentionPercent, ')
+          ..write('newCardsPerDayLimit: $newCardsPerDayLimit, ')
+          ..write('version: $version, ')
+          ..write('createdAtUtcMs: $createdAtUtcMs, ')
+          ..write('updatedAtUtcMs: $updatedAtUtcMs, ')
+          ..write('archivedAtUtcMs: $archivedAtUtcMs, ')
+          ..write('deletedAtUtcMs: $deletedAtUtcMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    title,
+    description,
+    learningItemId,
+    category,
+    targetRetentionPercent,
+    newCardsPerDayLimit,
+    version,
+    createdAtUtcMs,
+    updatedAtUtcMs,
+    archivedAtUtcMs,
+    deletedAtUtcMs,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FlashcardDeck &&
+          other.id == this.id &&
+          other.title == this.title &&
+          other.description == this.description &&
+          other.learningItemId == this.learningItemId &&
+          other.category == this.category &&
+          other.targetRetentionPercent == this.targetRetentionPercent &&
+          other.newCardsPerDayLimit == this.newCardsPerDayLimit &&
+          other.version == this.version &&
+          other.createdAtUtcMs == this.createdAtUtcMs &&
+          other.updatedAtUtcMs == this.updatedAtUtcMs &&
+          other.archivedAtUtcMs == this.archivedAtUtcMs &&
+          other.deletedAtUtcMs == this.deletedAtUtcMs);
+}
+
+class FlashcardDecksCompanion extends UpdateCompanion<FlashcardDeck> {
+  final Value<String> id;
+  final Value<String> title;
+  final Value<String> description;
+  final Value<String?> learningItemId;
+  final Value<String> category;
+  final Value<int> targetRetentionPercent;
+  final Value<int?> newCardsPerDayLimit;
+  final Value<int> version;
+  final Value<int> createdAtUtcMs;
+  final Value<int> updatedAtUtcMs;
+  final Value<int?> archivedAtUtcMs;
+  final Value<int?> deletedAtUtcMs;
+  final Value<int> rowid;
+  const FlashcardDecksCompanion({
+    this.id = const Value.absent(),
+    this.title = const Value.absent(),
+    this.description = const Value.absent(),
+    this.learningItemId = const Value.absent(),
+    this.category = const Value.absent(),
+    this.targetRetentionPercent = const Value.absent(),
+    this.newCardsPerDayLimit = const Value.absent(),
+    this.version = const Value.absent(),
+    this.createdAtUtcMs = const Value.absent(),
+    this.updatedAtUtcMs = const Value.absent(),
+    this.archivedAtUtcMs = const Value.absent(),
+    this.deletedAtUtcMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FlashcardDecksCompanion.insert({
+    required String id,
+    required String title,
+    this.description = const Value.absent(),
+    this.learningItemId = const Value.absent(),
+    this.category = const Value.absent(),
+    this.targetRetentionPercent = const Value.absent(),
+    this.newCardsPerDayLimit = const Value.absent(),
+    this.version = const Value.absent(),
+    required int createdAtUtcMs,
+    required int updatedAtUtcMs,
+    this.archivedAtUtcMs = const Value.absent(),
+    this.deletedAtUtcMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       title = Value(title),
+       createdAtUtcMs = Value(createdAtUtcMs),
+       updatedAtUtcMs = Value(updatedAtUtcMs);
+  static Insertable<FlashcardDeck> custom({
+    Expression<String>? id,
+    Expression<String>? title,
+    Expression<String>? description,
+    Expression<String>? learningItemId,
+    Expression<String>? category,
+    Expression<int>? targetRetentionPercent,
+    Expression<int>? newCardsPerDayLimit,
+    Expression<int>? version,
+    Expression<int>? createdAtUtcMs,
+    Expression<int>? updatedAtUtcMs,
+    Expression<int>? archivedAtUtcMs,
+    Expression<int>? deletedAtUtcMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (title != null) 'title': title,
+      if (description != null) 'description': description,
+      if (learningItemId != null) 'learning_item_id': learningItemId,
+      if (category != null) 'category': category,
+      if (targetRetentionPercent != null)
+        'target_retention_percent': targetRetentionPercent,
+      if (newCardsPerDayLimit != null)
+        'new_cards_per_day_limit': newCardsPerDayLimit,
+      if (version != null) 'version': version,
+      if (createdAtUtcMs != null) 'created_at_utc_ms': createdAtUtcMs,
+      if (updatedAtUtcMs != null) 'updated_at_utc_ms': updatedAtUtcMs,
+      if (archivedAtUtcMs != null) 'archived_at_utc_ms': archivedAtUtcMs,
+      if (deletedAtUtcMs != null) 'deleted_at_utc_ms': deletedAtUtcMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FlashcardDecksCompanion copyWith({
+    Value<String>? id,
+    Value<String>? title,
+    Value<String>? description,
+    Value<String?>? learningItemId,
+    Value<String>? category,
+    Value<int>? targetRetentionPercent,
+    Value<int?>? newCardsPerDayLimit,
+    Value<int>? version,
+    Value<int>? createdAtUtcMs,
+    Value<int>? updatedAtUtcMs,
+    Value<int?>? archivedAtUtcMs,
+    Value<int?>? deletedAtUtcMs,
+    Value<int>? rowid,
+  }) {
+    return FlashcardDecksCompanion(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      description: description ?? this.description,
+      learningItemId: learningItemId ?? this.learningItemId,
+      category: category ?? this.category,
+      targetRetentionPercent:
+          targetRetentionPercent ?? this.targetRetentionPercent,
+      newCardsPerDayLimit: newCardsPerDayLimit ?? this.newCardsPerDayLimit,
+      version: version ?? this.version,
+      createdAtUtcMs: createdAtUtcMs ?? this.createdAtUtcMs,
+      updatedAtUtcMs: updatedAtUtcMs ?? this.updatedAtUtcMs,
+      archivedAtUtcMs: archivedAtUtcMs ?? this.archivedAtUtcMs,
+      deletedAtUtcMs: deletedAtUtcMs ?? this.deletedAtUtcMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (learningItemId.present) {
+      map['learning_item_id'] = Variable<String>(learningItemId.value);
+    }
+    if (category.present) {
+      map['category'] = Variable<String>(category.value);
+    }
+    if (targetRetentionPercent.present) {
+      map['target_retention_percent'] = Variable<int>(
+        targetRetentionPercent.value,
+      );
+    }
+    if (newCardsPerDayLimit.present) {
+      map['new_cards_per_day_limit'] = Variable<int>(newCardsPerDayLimit.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (createdAtUtcMs.present) {
+      map['created_at_utc_ms'] = Variable<int>(createdAtUtcMs.value);
+    }
+    if (updatedAtUtcMs.present) {
+      map['updated_at_utc_ms'] = Variable<int>(updatedAtUtcMs.value);
+    }
+    if (archivedAtUtcMs.present) {
+      map['archived_at_utc_ms'] = Variable<int>(archivedAtUtcMs.value);
+    }
+    if (deletedAtUtcMs.present) {
+      map['deleted_at_utc_ms'] = Variable<int>(deletedAtUtcMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FlashcardDecksCompanion(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('description: $description, ')
+          ..write('learningItemId: $learningItemId, ')
+          ..write('category: $category, ')
+          ..write('targetRetentionPercent: $targetRetentionPercent, ')
+          ..write('newCardsPerDayLimit: $newCardsPerDayLimit, ')
+          ..write('version: $version, ')
+          ..write('createdAtUtcMs: $createdAtUtcMs, ')
+          ..write('updatedAtUtcMs: $updatedAtUtcMs, ')
+          ..write('archivedAtUtcMs: $archivedAtUtcMs, ')
+          ..write('deletedAtUtcMs: $deletedAtUtcMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $FlashcardsTable extends Flashcards
+    with TableInfo<$FlashcardsTable, Flashcard> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FlashcardsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deckIdMeta = const VerificationMeta('deckId');
+  @override
+  late final GeneratedColumn<String> deckId = GeneratedColumn<String>(
+    'deck_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES flashcard_decks (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _learningItemIdMeta = const VerificationMeta(
+    'learningItemId',
+  );
+  @override
+  late final GeneratedColumn<String> learningItemId = GeneratedColumn<String>(
+    'learning_item_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES learning_items (id) ON DELETE SET NULL',
+    ),
+  );
+  static const VerificationMeta _frontMarkdownMeta = const VerificationMeta(
+    'frontMarkdown',
+  );
+  @override
+  late final GeneratedColumn<String> frontMarkdown = GeneratedColumn<String>(
+    'front_markdown',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _backMarkdownMeta = const VerificationMeta(
+    'backMarkdown',
+  );
+  @override
+  late final GeneratedColumn<String> backMarkdown = GeneratedColumn<String>(
+    'back_markdown',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _hintTextMeta = const VerificationMeta(
+    'hintText',
+  );
+  @override
+  late final GeneratedColumn<String> hintText = GeneratedColumn<String>(
+    'hint_text',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _tagsJsonMeta = const VerificationMeta(
+    'tagsJson',
+  );
+  @override
+  late final GeneratedColumn<String> tagsJson = GeneratedColumn<String>(
+    'tags_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
+  static const VerificationMeta _cardKindMeta = const VerificationMeta(
+    'cardKind',
+  );
+  @override
+  late final GeneratedColumn<String> cardKind = GeneratedColumn<String>(
+    'card_kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('basic'),
+  );
+  static const VerificationMeta _repetitionCountMeta = const VerificationMeta(
+    'repetitionCount',
+  );
+  @override
+  late final GeneratedColumn<int> repetitionCount = GeneratedColumn<int>(
+    'repetition_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _easeFactorMeta = const VerificationMeta(
+    'easeFactor',
+  );
+  @override
+  late final GeneratedColumn<double> easeFactor = GeneratedColumn<double>(
+    'ease_factor',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(2.5),
+  );
+  static const VerificationMeta _intervalDaysMeta = const VerificationMeta(
+    'intervalDays',
+  );
+  @override
+  late final GeneratedColumn<int> intervalDays = GeneratedColumn<int>(
+    'interval_days',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _dueAtUtcMsMeta = const VerificationMeta(
+    'dueAtUtcMs',
+  );
+  @override
+  late final GeneratedColumn<int> dueAtUtcMs = GeneratedColumn<int>(
+    'due_at_utc_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lastReviewedAtUtcMsMeta =
+      const VerificationMeta('lastReviewedAtUtcMs');
+  @override
+  late final GeneratedColumn<int> lastReviewedAtUtcMs = GeneratedColumn<int>(
+    'last_reviewed_at_utc_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _totalReviewsMeta = const VerificationMeta(
+    'totalReviews',
+  );
+  @override
+  late final GeneratedColumn<int> totalReviews = GeneratedColumn<int>(
+    'total_reviews',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _lapsesCountMeta = const VerificationMeta(
+    'lapsesCount',
+  );
+  @override
+  late final GeneratedColumn<int> lapsesCount = GeneratedColumn<int>(
+    'lapses_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _knownStreakMeta = const VerificationMeta(
+    'knownStreak',
+  );
+  @override
+  late final GeneratedColumn<int> knownStreak = GeneratedColumn<int>(
+    'known_streak',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _difficultyStatusMeta = const VerificationMeta(
+    'difficultyStatus',
+  );
+  @override
+  late final GeneratedColumn<String> difficultyStatus = GeneratedColumn<String>(
+    'difficulty_status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('newCard'),
+  );
+  static const VerificationMeta _isSuspendedMeta = const VerificationMeta(
+    'isSuspended',
+  );
+  @override
+  late final GeneratedColumn<bool> isSuspended = GeneratedColumn<bool>(
+    'is_suspended',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_suspended" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _createdAtUtcMsMeta = const VerificationMeta(
+    'createdAtUtcMs',
+  );
+  @override
+  late final GeneratedColumn<int> createdAtUtcMs = GeneratedColumn<int>(
+    'created_at_utc_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtUtcMsMeta = const VerificationMeta(
+    'updatedAtUtcMs',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtUtcMs = GeneratedColumn<int>(
+    'updated_at_utc_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _archivedAtUtcMsMeta = const VerificationMeta(
+    'archivedAtUtcMs',
+  );
+  @override
+  late final GeneratedColumn<int> archivedAtUtcMs = GeneratedColumn<int>(
+    'archived_at_utc_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _deletedAtUtcMsMeta = const VerificationMeta(
+    'deletedAtUtcMs',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAtUtcMs = GeneratedColumn<int>(
+    'deleted_at_utc_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    deckId,
+    learningItemId,
+    frontMarkdown,
+    backMarkdown,
+    hintText,
+    tagsJson,
+    cardKind,
+    repetitionCount,
+    easeFactor,
+    intervalDays,
+    dueAtUtcMs,
+    lastReviewedAtUtcMs,
+    totalReviews,
+    lapsesCount,
+    knownStreak,
+    difficultyStatus,
+    isSuspended,
+    version,
+    createdAtUtcMs,
+    updatedAtUtcMs,
+    archivedAtUtcMs,
+    deletedAtUtcMs,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'flashcards';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Flashcard> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('deck_id')) {
+      context.handle(
+        _deckIdMeta,
+        deckId.isAcceptableOrUnknown(data['deck_id']!, _deckIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_deckIdMeta);
+    }
+    if (data.containsKey('learning_item_id')) {
+      context.handle(
+        _learningItemIdMeta,
+        learningItemId.isAcceptableOrUnknown(
+          data['learning_item_id']!,
+          _learningItemIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('front_markdown')) {
+      context.handle(
+        _frontMarkdownMeta,
+        frontMarkdown.isAcceptableOrUnknown(
+          data['front_markdown']!,
+          _frontMarkdownMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_frontMarkdownMeta);
+    }
+    if (data.containsKey('back_markdown')) {
+      context.handle(
+        _backMarkdownMeta,
+        backMarkdown.isAcceptableOrUnknown(
+          data['back_markdown']!,
+          _backMarkdownMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_backMarkdownMeta);
+    }
+    if (data.containsKey('hint_text')) {
+      context.handle(
+        _hintTextMeta,
+        hintText.isAcceptableOrUnknown(data['hint_text']!, _hintTextMeta),
+      );
+    }
+    if (data.containsKey('tags_json')) {
+      context.handle(
+        _tagsJsonMeta,
+        tagsJson.isAcceptableOrUnknown(data['tags_json']!, _tagsJsonMeta),
+      );
+    }
+    if (data.containsKey('card_kind')) {
+      context.handle(
+        _cardKindMeta,
+        cardKind.isAcceptableOrUnknown(data['card_kind']!, _cardKindMeta),
+      );
+    }
+    if (data.containsKey('repetition_count')) {
+      context.handle(
+        _repetitionCountMeta,
+        repetitionCount.isAcceptableOrUnknown(
+          data['repetition_count']!,
+          _repetitionCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('ease_factor')) {
+      context.handle(
+        _easeFactorMeta,
+        easeFactor.isAcceptableOrUnknown(data['ease_factor']!, _easeFactorMeta),
+      );
+    }
+    if (data.containsKey('interval_days')) {
+      context.handle(
+        _intervalDaysMeta,
+        intervalDays.isAcceptableOrUnknown(
+          data['interval_days']!,
+          _intervalDaysMeta,
+        ),
+      );
+    }
+    if (data.containsKey('due_at_utc_ms')) {
+      context.handle(
+        _dueAtUtcMsMeta,
+        dueAtUtcMs.isAcceptableOrUnknown(
+          data['due_at_utc_ms']!,
+          _dueAtUtcMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_dueAtUtcMsMeta);
+    }
+    if (data.containsKey('last_reviewed_at_utc_ms')) {
+      context.handle(
+        _lastReviewedAtUtcMsMeta,
+        lastReviewedAtUtcMs.isAcceptableOrUnknown(
+          data['last_reviewed_at_utc_ms']!,
+          _lastReviewedAtUtcMsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('total_reviews')) {
+      context.handle(
+        _totalReviewsMeta,
+        totalReviews.isAcceptableOrUnknown(
+          data['total_reviews']!,
+          _totalReviewsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('lapses_count')) {
+      context.handle(
+        _lapsesCountMeta,
+        lapsesCount.isAcceptableOrUnknown(
+          data['lapses_count']!,
+          _lapsesCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('known_streak')) {
+      context.handle(
+        _knownStreakMeta,
+        knownStreak.isAcceptableOrUnknown(
+          data['known_streak']!,
+          _knownStreakMeta,
+        ),
+      );
+    }
+    if (data.containsKey('difficulty_status')) {
+      context.handle(
+        _difficultyStatusMeta,
+        difficultyStatus.isAcceptableOrUnknown(
+          data['difficulty_status']!,
+          _difficultyStatusMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_suspended')) {
+      context.handle(
+        _isSuspendedMeta,
+        isSuspended.isAcceptableOrUnknown(
+          data['is_suspended']!,
+          _isSuspendedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('created_at_utc_ms')) {
+      context.handle(
+        _createdAtUtcMsMeta,
+        createdAtUtcMs.isAcceptableOrUnknown(
+          data['created_at_utc_ms']!,
+          _createdAtUtcMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtUtcMsMeta);
+    }
+    if (data.containsKey('updated_at_utc_ms')) {
+      context.handle(
+        _updatedAtUtcMsMeta,
+        updatedAtUtcMs.isAcceptableOrUnknown(
+          data['updated_at_utc_ms']!,
+          _updatedAtUtcMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtUtcMsMeta);
+    }
+    if (data.containsKey('archived_at_utc_ms')) {
+      context.handle(
+        _archivedAtUtcMsMeta,
+        archivedAtUtcMs.isAcceptableOrUnknown(
+          data['archived_at_utc_ms']!,
+          _archivedAtUtcMsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('deleted_at_utc_ms')) {
+      context.handle(
+        _deletedAtUtcMsMeta,
+        deletedAtUtcMs.isAcceptableOrUnknown(
+          data['deleted_at_utc_ms']!,
+          _deletedAtUtcMsMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Flashcard map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Flashcard(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      deckId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}deck_id'],
+      )!,
+      learningItemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}learning_item_id'],
+      ),
+      frontMarkdown: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}front_markdown'],
+      )!,
+      backMarkdown: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}back_markdown'],
+      )!,
+      hintText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hint_text'],
+      )!,
+      tagsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tags_json'],
+      )!,
+      cardKind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}card_kind'],
+      )!,
+      repetitionCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}repetition_count'],
+      )!,
+      easeFactor: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}ease_factor'],
+      )!,
+      intervalDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}interval_days'],
+      )!,
+      dueAtUtcMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}due_at_utc_ms'],
+      )!,
+      lastReviewedAtUtcMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}last_reviewed_at_utc_ms'],
+      ),
+      totalReviews: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}total_reviews'],
+      )!,
+      lapsesCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}lapses_count'],
+      )!,
+      knownStreak: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}known_streak'],
+      )!,
+      difficultyStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}difficulty_status'],
+      )!,
+      isSuspended: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_suspended'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      createdAtUtcMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at_utc_ms'],
+      )!,
+      updatedAtUtcMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_utc_ms'],
+      )!,
+      archivedAtUtcMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}archived_at_utc_ms'],
+      ),
+      deletedAtUtcMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at_utc_ms'],
+      ),
+    );
+  }
+
+  @override
+  $FlashcardsTable createAlias(String alias) {
+    return $FlashcardsTable(attachedDatabase, alias);
+  }
+}
+
+class Flashcard extends DataClass implements Insertable<Flashcard> {
+  final String id;
+  final String deckId;
+  final String? learningItemId;
+  final String frontMarkdown;
+  final String backMarkdown;
+  final String hintText;
+  final String tagsJson;
+  final String cardKind;
+  final int repetitionCount;
+  final double easeFactor;
+  final int intervalDays;
+  final int dueAtUtcMs;
+  final int? lastReviewedAtUtcMs;
+  final int totalReviews;
+  final int lapsesCount;
+  final int knownStreak;
+  final String difficultyStatus;
+  final bool isSuspended;
+  final int version;
+  final int createdAtUtcMs;
+  final int updatedAtUtcMs;
+  final int? archivedAtUtcMs;
+  final int? deletedAtUtcMs;
+  const Flashcard({
+    required this.id,
+    required this.deckId,
+    this.learningItemId,
+    required this.frontMarkdown,
+    required this.backMarkdown,
+    required this.hintText,
+    required this.tagsJson,
+    required this.cardKind,
+    required this.repetitionCount,
+    required this.easeFactor,
+    required this.intervalDays,
+    required this.dueAtUtcMs,
+    this.lastReviewedAtUtcMs,
+    required this.totalReviews,
+    required this.lapsesCount,
+    required this.knownStreak,
+    required this.difficultyStatus,
+    required this.isSuspended,
+    required this.version,
+    required this.createdAtUtcMs,
+    required this.updatedAtUtcMs,
+    this.archivedAtUtcMs,
+    this.deletedAtUtcMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['deck_id'] = Variable<String>(deckId);
+    if (!nullToAbsent || learningItemId != null) {
+      map['learning_item_id'] = Variable<String>(learningItemId);
+    }
+    map['front_markdown'] = Variable<String>(frontMarkdown);
+    map['back_markdown'] = Variable<String>(backMarkdown);
+    map['hint_text'] = Variable<String>(hintText);
+    map['tags_json'] = Variable<String>(tagsJson);
+    map['card_kind'] = Variable<String>(cardKind);
+    map['repetition_count'] = Variable<int>(repetitionCount);
+    map['ease_factor'] = Variable<double>(easeFactor);
+    map['interval_days'] = Variable<int>(intervalDays);
+    map['due_at_utc_ms'] = Variable<int>(dueAtUtcMs);
+    if (!nullToAbsent || lastReviewedAtUtcMs != null) {
+      map['last_reviewed_at_utc_ms'] = Variable<int>(lastReviewedAtUtcMs);
+    }
+    map['total_reviews'] = Variable<int>(totalReviews);
+    map['lapses_count'] = Variable<int>(lapsesCount);
+    map['known_streak'] = Variable<int>(knownStreak);
+    map['difficulty_status'] = Variable<String>(difficultyStatus);
+    map['is_suspended'] = Variable<bool>(isSuspended);
+    map['version'] = Variable<int>(version);
+    map['created_at_utc_ms'] = Variable<int>(createdAtUtcMs);
+    map['updated_at_utc_ms'] = Variable<int>(updatedAtUtcMs);
+    if (!nullToAbsent || archivedAtUtcMs != null) {
+      map['archived_at_utc_ms'] = Variable<int>(archivedAtUtcMs);
+    }
+    if (!nullToAbsent || deletedAtUtcMs != null) {
+      map['deleted_at_utc_ms'] = Variable<int>(deletedAtUtcMs);
+    }
+    return map;
+  }
+
+  FlashcardsCompanion toCompanion(bool nullToAbsent) {
+    return FlashcardsCompanion(
+      id: Value(id),
+      deckId: Value(deckId),
+      learningItemId: learningItemId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(learningItemId),
+      frontMarkdown: Value(frontMarkdown),
+      backMarkdown: Value(backMarkdown),
+      hintText: Value(hintText),
+      tagsJson: Value(tagsJson),
+      cardKind: Value(cardKind),
+      repetitionCount: Value(repetitionCount),
+      easeFactor: Value(easeFactor),
+      intervalDays: Value(intervalDays),
+      dueAtUtcMs: Value(dueAtUtcMs),
+      lastReviewedAtUtcMs: lastReviewedAtUtcMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastReviewedAtUtcMs),
+      totalReviews: Value(totalReviews),
+      lapsesCount: Value(lapsesCount),
+      knownStreak: Value(knownStreak),
+      difficultyStatus: Value(difficultyStatus),
+      isSuspended: Value(isSuspended),
+      version: Value(version),
+      createdAtUtcMs: Value(createdAtUtcMs),
+      updatedAtUtcMs: Value(updatedAtUtcMs),
+      archivedAtUtcMs: archivedAtUtcMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(archivedAtUtcMs),
+      deletedAtUtcMs: deletedAtUtcMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAtUtcMs),
+    );
+  }
+
+  factory Flashcard.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Flashcard(
+      id: serializer.fromJson<String>(json['id']),
+      deckId: serializer.fromJson<String>(json['deckId']),
+      learningItemId: serializer.fromJson<String?>(json['learningItemId']),
+      frontMarkdown: serializer.fromJson<String>(json['frontMarkdown']),
+      backMarkdown: serializer.fromJson<String>(json['backMarkdown']),
+      hintText: serializer.fromJson<String>(json['hintText']),
+      tagsJson: serializer.fromJson<String>(json['tagsJson']),
+      cardKind: serializer.fromJson<String>(json['cardKind']),
+      repetitionCount: serializer.fromJson<int>(json['repetitionCount']),
+      easeFactor: serializer.fromJson<double>(json['easeFactor']),
+      intervalDays: serializer.fromJson<int>(json['intervalDays']),
+      dueAtUtcMs: serializer.fromJson<int>(json['dueAtUtcMs']),
+      lastReviewedAtUtcMs: serializer.fromJson<int?>(
+        json['lastReviewedAtUtcMs'],
+      ),
+      totalReviews: serializer.fromJson<int>(json['totalReviews']),
+      lapsesCount: serializer.fromJson<int>(json['lapsesCount']),
+      knownStreak: serializer.fromJson<int>(json['knownStreak']),
+      difficultyStatus: serializer.fromJson<String>(json['difficultyStatus']),
+      isSuspended: serializer.fromJson<bool>(json['isSuspended']),
+      version: serializer.fromJson<int>(json['version']),
+      createdAtUtcMs: serializer.fromJson<int>(json['createdAtUtcMs']),
+      updatedAtUtcMs: serializer.fromJson<int>(json['updatedAtUtcMs']),
+      archivedAtUtcMs: serializer.fromJson<int?>(json['archivedAtUtcMs']),
+      deletedAtUtcMs: serializer.fromJson<int?>(json['deletedAtUtcMs']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'deckId': serializer.toJson<String>(deckId),
+      'learningItemId': serializer.toJson<String?>(learningItemId),
+      'frontMarkdown': serializer.toJson<String>(frontMarkdown),
+      'backMarkdown': serializer.toJson<String>(backMarkdown),
+      'hintText': serializer.toJson<String>(hintText),
+      'tagsJson': serializer.toJson<String>(tagsJson),
+      'cardKind': serializer.toJson<String>(cardKind),
+      'repetitionCount': serializer.toJson<int>(repetitionCount),
+      'easeFactor': serializer.toJson<double>(easeFactor),
+      'intervalDays': serializer.toJson<int>(intervalDays),
+      'dueAtUtcMs': serializer.toJson<int>(dueAtUtcMs),
+      'lastReviewedAtUtcMs': serializer.toJson<int?>(lastReviewedAtUtcMs),
+      'totalReviews': serializer.toJson<int>(totalReviews),
+      'lapsesCount': serializer.toJson<int>(lapsesCount),
+      'knownStreak': serializer.toJson<int>(knownStreak),
+      'difficultyStatus': serializer.toJson<String>(difficultyStatus),
+      'isSuspended': serializer.toJson<bool>(isSuspended),
+      'version': serializer.toJson<int>(version),
+      'createdAtUtcMs': serializer.toJson<int>(createdAtUtcMs),
+      'updatedAtUtcMs': serializer.toJson<int>(updatedAtUtcMs),
+      'archivedAtUtcMs': serializer.toJson<int?>(archivedAtUtcMs),
+      'deletedAtUtcMs': serializer.toJson<int?>(deletedAtUtcMs),
+    };
+  }
+
+  Flashcard copyWith({
+    String? id,
+    String? deckId,
+    Value<String?> learningItemId = const Value.absent(),
+    String? frontMarkdown,
+    String? backMarkdown,
+    String? hintText,
+    String? tagsJson,
+    String? cardKind,
+    int? repetitionCount,
+    double? easeFactor,
+    int? intervalDays,
+    int? dueAtUtcMs,
+    Value<int?> lastReviewedAtUtcMs = const Value.absent(),
+    int? totalReviews,
+    int? lapsesCount,
+    int? knownStreak,
+    String? difficultyStatus,
+    bool? isSuspended,
+    int? version,
+    int? createdAtUtcMs,
+    int? updatedAtUtcMs,
+    Value<int?> archivedAtUtcMs = const Value.absent(),
+    Value<int?> deletedAtUtcMs = const Value.absent(),
+  }) => Flashcard(
+    id: id ?? this.id,
+    deckId: deckId ?? this.deckId,
+    learningItemId: learningItemId.present
+        ? learningItemId.value
+        : this.learningItemId,
+    frontMarkdown: frontMarkdown ?? this.frontMarkdown,
+    backMarkdown: backMarkdown ?? this.backMarkdown,
+    hintText: hintText ?? this.hintText,
+    tagsJson: tagsJson ?? this.tagsJson,
+    cardKind: cardKind ?? this.cardKind,
+    repetitionCount: repetitionCount ?? this.repetitionCount,
+    easeFactor: easeFactor ?? this.easeFactor,
+    intervalDays: intervalDays ?? this.intervalDays,
+    dueAtUtcMs: dueAtUtcMs ?? this.dueAtUtcMs,
+    lastReviewedAtUtcMs: lastReviewedAtUtcMs.present
+        ? lastReviewedAtUtcMs.value
+        : this.lastReviewedAtUtcMs,
+    totalReviews: totalReviews ?? this.totalReviews,
+    lapsesCount: lapsesCount ?? this.lapsesCount,
+    knownStreak: knownStreak ?? this.knownStreak,
+    difficultyStatus: difficultyStatus ?? this.difficultyStatus,
+    isSuspended: isSuspended ?? this.isSuspended,
+    version: version ?? this.version,
+    createdAtUtcMs: createdAtUtcMs ?? this.createdAtUtcMs,
+    updatedAtUtcMs: updatedAtUtcMs ?? this.updatedAtUtcMs,
+    archivedAtUtcMs: archivedAtUtcMs.present
+        ? archivedAtUtcMs.value
+        : this.archivedAtUtcMs,
+    deletedAtUtcMs: deletedAtUtcMs.present
+        ? deletedAtUtcMs.value
+        : this.deletedAtUtcMs,
+  );
+  Flashcard copyWithCompanion(FlashcardsCompanion data) {
+    return Flashcard(
+      id: data.id.present ? data.id.value : this.id,
+      deckId: data.deckId.present ? data.deckId.value : this.deckId,
+      learningItemId: data.learningItemId.present
+          ? data.learningItemId.value
+          : this.learningItemId,
+      frontMarkdown: data.frontMarkdown.present
+          ? data.frontMarkdown.value
+          : this.frontMarkdown,
+      backMarkdown: data.backMarkdown.present
+          ? data.backMarkdown.value
+          : this.backMarkdown,
+      hintText: data.hintText.present ? data.hintText.value : this.hintText,
+      tagsJson: data.tagsJson.present ? data.tagsJson.value : this.tagsJson,
+      cardKind: data.cardKind.present ? data.cardKind.value : this.cardKind,
+      repetitionCount: data.repetitionCount.present
+          ? data.repetitionCount.value
+          : this.repetitionCount,
+      easeFactor: data.easeFactor.present
+          ? data.easeFactor.value
+          : this.easeFactor,
+      intervalDays: data.intervalDays.present
+          ? data.intervalDays.value
+          : this.intervalDays,
+      dueAtUtcMs: data.dueAtUtcMs.present
+          ? data.dueAtUtcMs.value
+          : this.dueAtUtcMs,
+      lastReviewedAtUtcMs: data.lastReviewedAtUtcMs.present
+          ? data.lastReviewedAtUtcMs.value
+          : this.lastReviewedAtUtcMs,
+      totalReviews: data.totalReviews.present
+          ? data.totalReviews.value
+          : this.totalReviews,
+      lapsesCount: data.lapsesCount.present
+          ? data.lapsesCount.value
+          : this.lapsesCount,
+      knownStreak: data.knownStreak.present
+          ? data.knownStreak.value
+          : this.knownStreak,
+      difficultyStatus: data.difficultyStatus.present
+          ? data.difficultyStatus.value
+          : this.difficultyStatus,
+      isSuspended: data.isSuspended.present
+          ? data.isSuspended.value
+          : this.isSuspended,
+      version: data.version.present ? data.version.value : this.version,
+      createdAtUtcMs: data.createdAtUtcMs.present
+          ? data.createdAtUtcMs.value
+          : this.createdAtUtcMs,
+      updatedAtUtcMs: data.updatedAtUtcMs.present
+          ? data.updatedAtUtcMs.value
+          : this.updatedAtUtcMs,
+      archivedAtUtcMs: data.archivedAtUtcMs.present
+          ? data.archivedAtUtcMs.value
+          : this.archivedAtUtcMs,
+      deletedAtUtcMs: data.deletedAtUtcMs.present
+          ? data.deletedAtUtcMs.value
+          : this.deletedAtUtcMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Flashcard(')
+          ..write('id: $id, ')
+          ..write('deckId: $deckId, ')
+          ..write('learningItemId: $learningItemId, ')
+          ..write('frontMarkdown: $frontMarkdown, ')
+          ..write('backMarkdown: $backMarkdown, ')
+          ..write('hintText: $hintText, ')
+          ..write('tagsJson: $tagsJson, ')
+          ..write('cardKind: $cardKind, ')
+          ..write('repetitionCount: $repetitionCount, ')
+          ..write('easeFactor: $easeFactor, ')
+          ..write('intervalDays: $intervalDays, ')
+          ..write('dueAtUtcMs: $dueAtUtcMs, ')
+          ..write('lastReviewedAtUtcMs: $lastReviewedAtUtcMs, ')
+          ..write('totalReviews: $totalReviews, ')
+          ..write('lapsesCount: $lapsesCount, ')
+          ..write('knownStreak: $knownStreak, ')
+          ..write('difficultyStatus: $difficultyStatus, ')
+          ..write('isSuspended: $isSuspended, ')
+          ..write('version: $version, ')
+          ..write('createdAtUtcMs: $createdAtUtcMs, ')
+          ..write('updatedAtUtcMs: $updatedAtUtcMs, ')
+          ..write('archivedAtUtcMs: $archivedAtUtcMs, ')
+          ..write('deletedAtUtcMs: $deletedAtUtcMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+    deckId,
+    learningItemId,
+    frontMarkdown,
+    backMarkdown,
+    hintText,
+    tagsJson,
+    cardKind,
+    repetitionCount,
+    easeFactor,
+    intervalDays,
+    dueAtUtcMs,
+    lastReviewedAtUtcMs,
+    totalReviews,
+    lapsesCount,
+    knownStreak,
+    difficultyStatus,
+    isSuspended,
+    version,
+    createdAtUtcMs,
+    updatedAtUtcMs,
+    archivedAtUtcMs,
+    deletedAtUtcMs,
+  ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Flashcard &&
+          other.id == this.id &&
+          other.deckId == this.deckId &&
+          other.learningItemId == this.learningItemId &&
+          other.frontMarkdown == this.frontMarkdown &&
+          other.backMarkdown == this.backMarkdown &&
+          other.hintText == this.hintText &&
+          other.tagsJson == this.tagsJson &&
+          other.cardKind == this.cardKind &&
+          other.repetitionCount == this.repetitionCount &&
+          other.easeFactor == this.easeFactor &&
+          other.intervalDays == this.intervalDays &&
+          other.dueAtUtcMs == this.dueAtUtcMs &&
+          other.lastReviewedAtUtcMs == this.lastReviewedAtUtcMs &&
+          other.totalReviews == this.totalReviews &&
+          other.lapsesCount == this.lapsesCount &&
+          other.knownStreak == this.knownStreak &&
+          other.difficultyStatus == this.difficultyStatus &&
+          other.isSuspended == this.isSuspended &&
+          other.version == this.version &&
+          other.createdAtUtcMs == this.createdAtUtcMs &&
+          other.updatedAtUtcMs == this.updatedAtUtcMs &&
+          other.archivedAtUtcMs == this.archivedAtUtcMs &&
+          other.deletedAtUtcMs == this.deletedAtUtcMs);
+}
+
+class FlashcardsCompanion extends UpdateCompanion<Flashcard> {
+  final Value<String> id;
+  final Value<String> deckId;
+  final Value<String?> learningItemId;
+  final Value<String> frontMarkdown;
+  final Value<String> backMarkdown;
+  final Value<String> hintText;
+  final Value<String> tagsJson;
+  final Value<String> cardKind;
+  final Value<int> repetitionCount;
+  final Value<double> easeFactor;
+  final Value<int> intervalDays;
+  final Value<int> dueAtUtcMs;
+  final Value<int?> lastReviewedAtUtcMs;
+  final Value<int> totalReviews;
+  final Value<int> lapsesCount;
+  final Value<int> knownStreak;
+  final Value<String> difficultyStatus;
+  final Value<bool> isSuspended;
+  final Value<int> version;
+  final Value<int> createdAtUtcMs;
+  final Value<int> updatedAtUtcMs;
+  final Value<int?> archivedAtUtcMs;
+  final Value<int?> deletedAtUtcMs;
+  final Value<int> rowid;
+  const FlashcardsCompanion({
+    this.id = const Value.absent(),
+    this.deckId = const Value.absent(),
+    this.learningItemId = const Value.absent(),
+    this.frontMarkdown = const Value.absent(),
+    this.backMarkdown = const Value.absent(),
+    this.hintText = const Value.absent(),
+    this.tagsJson = const Value.absent(),
+    this.cardKind = const Value.absent(),
+    this.repetitionCount = const Value.absent(),
+    this.easeFactor = const Value.absent(),
+    this.intervalDays = const Value.absent(),
+    this.dueAtUtcMs = const Value.absent(),
+    this.lastReviewedAtUtcMs = const Value.absent(),
+    this.totalReviews = const Value.absent(),
+    this.lapsesCount = const Value.absent(),
+    this.knownStreak = const Value.absent(),
+    this.difficultyStatus = const Value.absent(),
+    this.isSuspended = const Value.absent(),
+    this.version = const Value.absent(),
+    this.createdAtUtcMs = const Value.absent(),
+    this.updatedAtUtcMs = const Value.absent(),
+    this.archivedAtUtcMs = const Value.absent(),
+    this.deletedAtUtcMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FlashcardsCompanion.insert({
+    required String id,
+    required String deckId,
+    this.learningItemId = const Value.absent(),
+    required String frontMarkdown,
+    required String backMarkdown,
+    this.hintText = const Value.absent(),
+    this.tagsJson = const Value.absent(),
+    this.cardKind = const Value.absent(),
+    this.repetitionCount = const Value.absent(),
+    this.easeFactor = const Value.absent(),
+    this.intervalDays = const Value.absent(),
+    required int dueAtUtcMs,
+    this.lastReviewedAtUtcMs = const Value.absent(),
+    this.totalReviews = const Value.absent(),
+    this.lapsesCount = const Value.absent(),
+    this.knownStreak = const Value.absent(),
+    this.difficultyStatus = const Value.absent(),
+    this.isSuspended = const Value.absent(),
+    this.version = const Value.absent(),
+    required int createdAtUtcMs,
+    required int updatedAtUtcMs,
+    this.archivedAtUtcMs = const Value.absent(),
+    this.deletedAtUtcMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       deckId = Value(deckId),
+       frontMarkdown = Value(frontMarkdown),
+       backMarkdown = Value(backMarkdown),
+       dueAtUtcMs = Value(dueAtUtcMs),
+       createdAtUtcMs = Value(createdAtUtcMs),
+       updatedAtUtcMs = Value(updatedAtUtcMs);
+  static Insertable<Flashcard> custom({
+    Expression<String>? id,
+    Expression<String>? deckId,
+    Expression<String>? learningItemId,
+    Expression<String>? frontMarkdown,
+    Expression<String>? backMarkdown,
+    Expression<String>? hintText,
+    Expression<String>? tagsJson,
+    Expression<String>? cardKind,
+    Expression<int>? repetitionCount,
+    Expression<double>? easeFactor,
+    Expression<int>? intervalDays,
+    Expression<int>? dueAtUtcMs,
+    Expression<int>? lastReviewedAtUtcMs,
+    Expression<int>? totalReviews,
+    Expression<int>? lapsesCount,
+    Expression<int>? knownStreak,
+    Expression<String>? difficultyStatus,
+    Expression<bool>? isSuspended,
+    Expression<int>? version,
+    Expression<int>? createdAtUtcMs,
+    Expression<int>? updatedAtUtcMs,
+    Expression<int>? archivedAtUtcMs,
+    Expression<int>? deletedAtUtcMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (deckId != null) 'deck_id': deckId,
+      if (learningItemId != null) 'learning_item_id': learningItemId,
+      if (frontMarkdown != null) 'front_markdown': frontMarkdown,
+      if (backMarkdown != null) 'back_markdown': backMarkdown,
+      if (hintText != null) 'hint_text': hintText,
+      if (tagsJson != null) 'tags_json': tagsJson,
+      if (cardKind != null) 'card_kind': cardKind,
+      if (repetitionCount != null) 'repetition_count': repetitionCount,
+      if (easeFactor != null) 'ease_factor': easeFactor,
+      if (intervalDays != null) 'interval_days': intervalDays,
+      if (dueAtUtcMs != null) 'due_at_utc_ms': dueAtUtcMs,
+      if (lastReviewedAtUtcMs != null)
+        'last_reviewed_at_utc_ms': lastReviewedAtUtcMs,
+      if (totalReviews != null) 'total_reviews': totalReviews,
+      if (lapsesCount != null) 'lapses_count': lapsesCount,
+      if (knownStreak != null) 'known_streak': knownStreak,
+      if (difficultyStatus != null) 'difficulty_status': difficultyStatus,
+      if (isSuspended != null) 'is_suspended': isSuspended,
+      if (version != null) 'version': version,
+      if (createdAtUtcMs != null) 'created_at_utc_ms': createdAtUtcMs,
+      if (updatedAtUtcMs != null) 'updated_at_utc_ms': updatedAtUtcMs,
+      if (archivedAtUtcMs != null) 'archived_at_utc_ms': archivedAtUtcMs,
+      if (deletedAtUtcMs != null) 'deleted_at_utc_ms': deletedAtUtcMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FlashcardsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? deckId,
+    Value<String?>? learningItemId,
+    Value<String>? frontMarkdown,
+    Value<String>? backMarkdown,
+    Value<String>? hintText,
+    Value<String>? tagsJson,
+    Value<String>? cardKind,
+    Value<int>? repetitionCount,
+    Value<double>? easeFactor,
+    Value<int>? intervalDays,
+    Value<int>? dueAtUtcMs,
+    Value<int?>? lastReviewedAtUtcMs,
+    Value<int>? totalReviews,
+    Value<int>? lapsesCount,
+    Value<int>? knownStreak,
+    Value<String>? difficultyStatus,
+    Value<bool>? isSuspended,
+    Value<int>? version,
+    Value<int>? createdAtUtcMs,
+    Value<int>? updatedAtUtcMs,
+    Value<int?>? archivedAtUtcMs,
+    Value<int?>? deletedAtUtcMs,
+    Value<int>? rowid,
+  }) {
+    return FlashcardsCompanion(
+      id: id ?? this.id,
+      deckId: deckId ?? this.deckId,
+      learningItemId: learningItemId ?? this.learningItemId,
+      frontMarkdown: frontMarkdown ?? this.frontMarkdown,
+      backMarkdown: backMarkdown ?? this.backMarkdown,
+      hintText: hintText ?? this.hintText,
+      tagsJson: tagsJson ?? this.tagsJson,
+      cardKind: cardKind ?? this.cardKind,
+      repetitionCount: repetitionCount ?? this.repetitionCount,
+      easeFactor: easeFactor ?? this.easeFactor,
+      intervalDays: intervalDays ?? this.intervalDays,
+      dueAtUtcMs: dueAtUtcMs ?? this.dueAtUtcMs,
+      lastReviewedAtUtcMs: lastReviewedAtUtcMs ?? this.lastReviewedAtUtcMs,
+      totalReviews: totalReviews ?? this.totalReviews,
+      lapsesCount: lapsesCount ?? this.lapsesCount,
+      knownStreak: knownStreak ?? this.knownStreak,
+      difficultyStatus: difficultyStatus ?? this.difficultyStatus,
+      isSuspended: isSuspended ?? this.isSuspended,
+      version: version ?? this.version,
+      createdAtUtcMs: createdAtUtcMs ?? this.createdAtUtcMs,
+      updatedAtUtcMs: updatedAtUtcMs ?? this.updatedAtUtcMs,
+      archivedAtUtcMs: archivedAtUtcMs ?? this.archivedAtUtcMs,
+      deletedAtUtcMs: deletedAtUtcMs ?? this.deletedAtUtcMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (deckId.present) {
+      map['deck_id'] = Variable<String>(deckId.value);
+    }
+    if (learningItemId.present) {
+      map['learning_item_id'] = Variable<String>(learningItemId.value);
+    }
+    if (frontMarkdown.present) {
+      map['front_markdown'] = Variable<String>(frontMarkdown.value);
+    }
+    if (backMarkdown.present) {
+      map['back_markdown'] = Variable<String>(backMarkdown.value);
+    }
+    if (hintText.present) {
+      map['hint_text'] = Variable<String>(hintText.value);
+    }
+    if (tagsJson.present) {
+      map['tags_json'] = Variable<String>(tagsJson.value);
+    }
+    if (cardKind.present) {
+      map['card_kind'] = Variable<String>(cardKind.value);
+    }
+    if (repetitionCount.present) {
+      map['repetition_count'] = Variable<int>(repetitionCount.value);
+    }
+    if (easeFactor.present) {
+      map['ease_factor'] = Variable<double>(easeFactor.value);
+    }
+    if (intervalDays.present) {
+      map['interval_days'] = Variable<int>(intervalDays.value);
+    }
+    if (dueAtUtcMs.present) {
+      map['due_at_utc_ms'] = Variable<int>(dueAtUtcMs.value);
+    }
+    if (lastReviewedAtUtcMs.present) {
+      map['last_reviewed_at_utc_ms'] = Variable<int>(lastReviewedAtUtcMs.value);
+    }
+    if (totalReviews.present) {
+      map['total_reviews'] = Variable<int>(totalReviews.value);
+    }
+    if (lapsesCount.present) {
+      map['lapses_count'] = Variable<int>(lapsesCount.value);
+    }
+    if (knownStreak.present) {
+      map['known_streak'] = Variable<int>(knownStreak.value);
+    }
+    if (difficultyStatus.present) {
+      map['difficulty_status'] = Variable<String>(difficultyStatus.value);
+    }
+    if (isSuspended.present) {
+      map['is_suspended'] = Variable<bool>(isSuspended.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (createdAtUtcMs.present) {
+      map['created_at_utc_ms'] = Variable<int>(createdAtUtcMs.value);
+    }
+    if (updatedAtUtcMs.present) {
+      map['updated_at_utc_ms'] = Variable<int>(updatedAtUtcMs.value);
+    }
+    if (archivedAtUtcMs.present) {
+      map['archived_at_utc_ms'] = Variable<int>(archivedAtUtcMs.value);
+    }
+    if (deletedAtUtcMs.present) {
+      map['deleted_at_utc_ms'] = Variable<int>(deletedAtUtcMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FlashcardsCompanion(')
+          ..write('id: $id, ')
+          ..write('deckId: $deckId, ')
+          ..write('learningItemId: $learningItemId, ')
+          ..write('frontMarkdown: $frontMarkdown, ')
+          ..write('backMarkdown: $backMarkdown, ')
+          ..write('hintText: $hintText, ')
+          ..write('tagsJson: $tagsJson, ')
+          ..write('cardKind: $cardKind, ')
+          ..write('repetitionCount: $repetitionCount, ')
+          ..write('easeFactor: $easeFactor, ')
+          ..write('intervalDays: $intervalDays, ')
+          ..write('dueAtUtcMs: $dueAtUtcMs, ')
+          ..write('lastReviewedAtUtcMs: $lastReviewedAtUtcMs, ')
+          ..write('totalReviews: $totalReviews, ')
+          ..write('lapsesCount: $lapsesCount, ')
+          ..write('knownStreak: $knownStreak, ')
+          ..write('difficultyStatus: $difficultyStatus, ')
+          ..write('isSuspended: $isSuspended, ')
+          ..write('version: $version, ')
+          ..write('createdAtUtcMs: $createdAtUtcMs, ')
+          ..write('updatedAtUtcMs: $updatedAtUtcMs, ')
+          ..write('archivedAtUtcMs: $archivedAtUtcMs, ')
+          ..write('deletedAtUtcMs: $deletedAtUtcMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $FlashcardReviewEventsTable extends FlashcardReviewEvents
+    with TableInfo<$FlashcardReviewEventsTable, FlashcardReviewEvent> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FlashcardReviewEventsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cardIdMeta = const VerificationMeta('cardId');
+  @override
+  late final GeneratedColumn<String> cardId = GeneratedColumn<String>(
+    'card_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES flashcards (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _deckIdMeta = const VerificationMeta('deckId');
+  @override
+  late final GeneratedColumn<String> deckId = GeneratedColumn<String>(
+    'deck_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES flashcard_decks (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _sessionIdMeta = const VerificationMeta(
+    'sessionId',
+  );
+  @override
+  late final GeneratedColumn<String> sessionId = GeneratedColumn<String>(
+    'session_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES learning_sessions (id) ON DELETE SET NULL',
+    ),
+  );
+  static const VerificationMeta _reviewedAtUtcMsMeta = const VerificationMeta(
+    'reviewedAtUtcMs',
+  );
+  @override
+  late final GeneratedColumn<int> reviewedAtUtcMs = GeneratedColumn<int>(
+    'reviewed_at_utc_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ratingMeta = const VerificationMeta('rating');
+  @override
+  late final GeneratedColumn<String> rating = GeneratedColumn<String>(
+    'rating',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _qualityScoreMeta = const VerificationMeta(
+    'qualityScore',
+  );
+  @override
+  late final GeneratedColumn<int> qualityScore = GeneratedColumn<int>(
+    'quality_score',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _previousIntervalDaysMeta =
+      const VerificationMeta('previousIntervalDays');
+  @override
+  late final GeneratedColumn<int> previousIntervalDays = GeneratedColumn<int>(
+    'previous_interval_days',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _newIntervalDaysMeta = const VerificationMeta(
+    'newIntervalDays',
+  );
+  @override
+  late final GeneratedColumn<int> newIntervalDays = GeneratedColumn<int>(
+    'new_interval_days',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _previousEaseFactorMeta =
+      const VerificationMeta('previousEaseFactor');
+  @override
+  late final GeneratedColumn<double> previousEaseFactor =
+      GeneratedColumn<double>(
+        'previous_ease_factor',
+        aliasedName,
+        false,
+        type: DriftSqlType.double,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _newEaseFactorMeta = const VerificationMeta(
+    'newEaseFactor',
+  );
+  @override
+  late final GeneratedColumn<double> newEaseFactor = GeneratedColumn<double>(
+    'new_ease_factor',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _responseMillisMeta = const VerificationMeta(
+    'responseMillis',
+  );
+  @override
+  late final GeneratedColumn<int> responseMillis = GeneratedColumn<int>(
+    'response_millis',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _algorithmVersionMeta = const VerificationMeta(
+    'algorithmVersion',
+  );
+  @override
+  late final GeneratedColumn<String> algorithmVersion = GeneratedColumn<String>(
+    'algorithm_version',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('sm2-v1'),
+  );
+  static const VerificationMeta _algorithmExplanationMeta =
+      const VerificationMeta('algorithmExplanation');
+  @override
+  late final GeneratedColumn<String> algorithmExplanation =
+      GeneratedColumn<String>(
+        'algorithm_explanation',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      );
+  static const VerificationMeta _idempotencyKeyMeta = const VerificationMeta(
+    'idempotencyKey',
+  );
+  @override
+  late final GeneratedColumn<String> idempotencyKey = GeneratedColumn<String>(
+    'idempotency_key',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    cardId,
+    deckId,
+    sessionId,
+    reviewedAtUtcMs,
+    rating,
+    qualityScore,
+    previousIntervalDays,
+    newIntervalDays,
+    previousEaseFactor,
+    newEaseFactor,
+    responseMillis,
+    algorithmVersion,
+    algorithmExplanation,
+    idempotencyKey,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'flashcard_review_events';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FlashcardReviewEvent> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('card_id')) {
+      context.handle(
+        _cardIdMeta,
+        cardId.isAcceptableOrUnknown(data['card_id']!, _cardIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cardIdMeta);
+    }
+    if (data.containsKey('deck_id')) {
+      context.handle(
+        _deckIdMeta,
+        deckId.isAcceptableOrUnknown(data['deck_id']!, _deckIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_deckIdMeta);
+    }
+    if (data.containsKey('session_id')) {
+      context.handle(
+        _sessionIdMeta,
+        sessionId.isAcceptableOrUnknown(data['session_id']!, _sessionIdMeta),
+      );
+    }
+    if (data.containsKey('reviewed_at_utc_ms')) {
+      context.handle(
+        _reviewedAtUtcMsMeta,
+        reviewedAtUtcMs.isAcceptableOrUnknown(
+          data['reviewed_at_utc_ms']!,
+          _reviewedAtUtcMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_reviewedAtUtcMsMeta);
+    }
+    if (data.containsKey('rating')) {
+      context.handle(
+        _ratingMeta,
+        rating.isAcceptableOrUnknown(data['rating']!, _ratingMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ratingMeta);
+    }
+    if (data.containsKey('quality_score')) {
+      context.handle(
+        _qualityScoreMeta,
+        qualityScore.isAcceptableOrUnknown(
+          data['quality_score']!,
+          _qualityScoreMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_qualityScoreMeta);
+    }
+    if (data.containsKey('previous_interval_days')) {
+      context.handle(
+        _previousIntervalDaysMeta,
+        previousIntervalDays.isAcceptableOrUnknown(
+          data['previous_interval_days']!,
+          _previousIntervalDaysMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_previousIntervalDaysMeta);
+    }
+    if (data.containsKey('new_interval_days')) {
+      context.handle(
+        _newIntervalDaysMeta,
+        newIntervalDays.isAcceptableOrUnknown(
+          data['new_interval_days']!,
+          _newIntervalDaysMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_newIntervalDaysMeta);
+    }
+    if (data.containsKey('previous_ease_factor')) {
+      context.handle(
+        _previousEaseFactorMeta,
+        previousEaseFactor.isAcceptableOrUnknown(
+          data['previous_ease_factor']!,
+          _previousEaseFactorMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_previousEaseFactorMeta);
+    }
+    if (data.containsKey('new_ease_factor')) {
+      context.handle(
+        _newEaseFactorMeta,
+        newEaseFactor.isAcceptableOrUnknown(
+          data['new_ease_factor']!,
+          _newEaseFactorMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_newEaseFactorMeta);
+    }
+    if (data.containsKey('response_millis')) {
+      context.handle(
+        _responseMillisMeta,
+        responseMillis.isAcceptableOrUnknown(
+          data['response_millis']!,
+          _responseMillisMeta,
+        ),
+      );
+    }
+    if (data.containsKey('algorithm_version')) {
+      context.handle(
+        _algorithmVersionMeta,
+        algorithmVersion.isAcceptableOrUnknown(
+          data['algorithm_version']!,
+          _algorithmVersionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('algorithm_explanation')) {
+      context.handle(
+        _algorithmExplanationMeta,
+        algorithmExplanation.isAcceptableOrUnknown(
+          data['algorithm_explanation']!,
+          _algorithmExplanationMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_algorithmExplanationMeta);
+    }
+    if (data.containsKey('idempotency_key')) {
+      context.handle(
+        _idempotencyKeyMeta,
+        idempotencyKey.isAcceptableOrUnknown(
+          data['idempotency_key']!,
+          _idempotencyKeyMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  FlashcardReviewEvent map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FlashcardReviewEvent(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      cardId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}card_id'],
+      )!,
+      deckId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}deck_id'],
+      )!,
+      sessionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}session_id'],
+      ),
+      reviewedAtUtcMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}reviewed_at_utc_ms'],
+      )!,
+      rating: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}rating'],
+      )!,
+      qualityScore: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}quality_score'],
+      )!,
+      previousIntervalDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}previous_interval_days'],
+      )!,
+      newIntervalDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}new_interval_days'],
+      )!,
+      previousEaseFactor: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}previous_ease_factor'],
+      )!,
+      newEaseFactor: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}new_ease_factor'],
+      )!,
+      responseMillis: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}response_millis'],
+      ),
+      algorithmVersion: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}algorithm_version'],
+      )!,
+      algorithmExplanation: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}algorithm_explanation'],
+      )!,
+      idempotencyKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}idempotency_key'],
+      ),
+    );
+  }
+
+  @override
+  $FlashcardReviewEventsTable createAlias(String alias) {
+    return $FlashcardReviewEventsTable(attachedDatabase, alias);
+  }
+}
+
+class FlashcardReviewEvent extends DataClass
+    implements Insertable<FlashcardReviewEvent> {
+  final String id;
+  final String cardId;
+  final String deckId;
+  final String? sessionId;
+  final int reviewedAtUtcMs;
+  final String rating;
+  final int qualityScore;
+  final int previousIntervalDays;
+  final int newIntervalDays;
+  final double previousEaseFactor;
+  final double newEaseFactor;
+  final int? responseMillis;
+  final String algorithmVersion;
+  final String algorithmExplanation;
+  final String? idempotencyKey;
+  const FlashcardReviewEvent({
+    required this.id,
+    required this.cardId,
+    required this.deckId,
+    this.sessionId,
+    required this.reviewedAtUtcMs,
+    required this.rating,
+    required this.qualityScore,
+    required this.previousIntervalDays,
+    required this.newIntervalDays,
+    required this.previousEaseFactor,
+    required this.newEaseFactor,
+    this.responseMillis,
+    required this.algorithmVersion,
+    required this.algorithmExplanation,
+    this.idempotencyKey,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['card_id'] = Variable<String>(cardId);
+    map['deck_id'] = Variable<String>(deckId);
+    if (!nullToAbsent || sessionId != null) {
+      map['session_id'] = Variable<String>(sessionId);
+    }
+    map['reviewed_at_utc_ms'] = Variable<int>(reviewedAtUtcMs);
+    map['rating'] = Variable<String>(rating);
+    map['quality_score'] = Variable<int>(qualityScore);
+    map['previous_interval_days'] = Variable<int>(previousIntervalDays);
+    map['new_interval_days'] = Variable<int>(newIntervalDays);
+    map['previous_ease_factor'] = Variable<double>(previousEaseFactor);
+    map['new_ease_factor'] = Variable<double>(newEaseFactor);
+    if (!nullToAbsent || responseMillis != null) {
+      map['response_millis'] = Variable<int>(responseMillis);
+    }
+    map['algorithm_version'] = Variable<String>(algorithmVersion);
+    map['algorithm_explanation'] = Variable<String>(algorithmExplanation);
+    if (!nullToAbsent || idempotencyKey != null) {
+      map['idempotency_key'] = Variable<String>(idempotencyKey);
+    }
+    return map;
+  }
+
+  FlashcardReviewEventsCompanion toCompanion(bool nullToAbsent) {
+    return FlashcardReviewEventsCompanion(
+      id: Value(id),
+      cardId: Value(cardId),
+      deckId: Value(deckId),
+      sessionId: sessionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sessionId),
+      reviewedAtUtcMs: Value(reviewedAtUtcMs),
+      rating: Value(rating),
+      qualityScore: Value(qualityScore),
+      previousIntervalDays: Value(previousIntervalDays),
+      newIntervalDays: Value(newIntervalDays),
+      previousEaseFactor: Value(previousEaseFactor),
+      newEaseFactor: Value(newEaseFactor),
+      responseMillis: responseMillis == null && nullToAbsent
+          ? const Value.absent()
+          : Value(responseMillis),
+      algorithmVersion: Value(algorithmVersion),
+      algorithmExplanation: Value(algorithmExplanation),
+      idempotencyKey: idempotencyKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(idempotencyKey),
+    );
+  }
+
+  factory FlashcardReviewEvent.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FlashcardReviewEvent(
+      id: serializer.fromJson<String>(json['id']),
+      cardId: serializer.fromJson<String>(json['cardId']),
+      deckId: serializer.fromJson<String>(json['deckId']),
+      sessionId: serializer.fromJson<String?>(json['sessionId']),
+      reviewedAtUtcMs: serializer.fromJson<int>(json['reviewedAtUtcMs']),
+      rating: serializer.fromJson<String>(json['rating']),
+      qualityScore: serializer.fromJson<int>(json['qualityScore']),
+      previousIntervalDays: serializer.fromJson<int>(
+        json['previousIntervalDays'],
+      ),
+      newIntervalDays: serializer.fromJson<int>(json['newIntervalDays']),
+      previousEaseFactor: serializer.fromJson<double>(
+        json['previousEaseFactor'],
+      ),
+      newEaseFactor: serializer.fromJson<double>(json['newEaseFactor']),
+      responseMillis: serializer.fromJson<int?>(json['responseMillis']),
+      algorithmVersion: serializer.fromJson<String>(json['algorithmVersion']),
+      algorithmExplanation: serializer.fromJson<String>(
+        json['algorithmExplanation'],
+      ),
+      idempotencyKey: serializer.fromJson<String?>(json['idempotencyKey']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'cardId': serializer.toJson<String>(cardId),
+      'deckId': serializer.toJson<String>(deckId),
+      'sessionId': serializer.toJson<String?>(sessionId),
+      'reviewedAtUtcMs': serializer.toJson<int>(reviewedAtUtcMs),
+      'rating': serializer.toJson<String>(rating),
+      'qualityScore': serializer.toJson<int>(qualityScore),
+      'previousIntervalDays': serializer.toJson<int>(previousIntervalDays),
+      'newIntervalDays': serializer.toJson<int>(newIntervalDays),
+      'previousEaseFactor': serializer.toJson<double>(previousEaseFactor),
+      'newEaseFactor': serializer.toJson<double>(newEaseFactor),
+      'responseMillis': serializer.toJson<int?>(responseMillis),
+      'algorithmVersion': serializer.toJson<String>(algorithmVersion),
+      'algorithmExplanation': serializer.toJson<String>(algorithmExplanation),
+      'idempotencyKey': serializer.toJson<String?>(idempotencyKey),
+    };
+  }
+
+  FlashcardReviewEvent copyWith({
+    String? id,
+    String? cardId,
+    String? deckId,
+    Value<String?> sessionId = const Value.absent(),
+    int? reviewedAtUtcMs,
+    String? rating,
+    int? qualityScore,
+    int? previousIntervalDays,
+    int? newIntervalDays,
+    double? previousEaseFactor,
+    double? newEaseFactor,
+    Value<int?> responseMillis = const Value.absent(),
+    String? algorithmVersion,
+    String? algorithmExplanation,
+    Value<String?> idempotencyKey = const Value.absent(),
+  }) => FlashcardReviewEvent(
+    id: id ?? this.id,
+    cardId: cardId ?? this.cardId,
+    deckId: deckId ?? this.deckId,
+    sessionId: sessionId.present ? sessionId.value : this.sessionId,
+    reviewedAtUtcMs: reviewedAtUtcMs ?? this.reviewedAtUtcMs,
+    rating: rating ?? this.rating,
+    qualityScore: qualityScore ?? this.qualityScore,
+    previousIntervalDays: previousIntervalDays ?? this.previousIntervalDays,
+    newIntervalDays: newIntervalDays ?? this.newIntervalDays,
+    previousEaseFactor: previousEaseFactor ?? this.previousEaseFactor,
+    newEaseFactor: newEaseFactor ?? this.newEaseFactor,
+    responseMillis: responseMillis.present
+        ? responseMillis.value
+        : this.responseMillis,
+    algorithmVersion: algorithmVersion ?? this.algorithmVersion,
+    algorithmExplanation: algorithmExplanation ?? this.algorithmExplanation,
+    idempotencyKey: idempotencyKey.present
+        ? idempotencyKey.value
+        : this.idempotencyKey,
+  );
+  FlashcardReviewEvent copyWithCompanion(FlashcardReviewEventsCompanion data) {
+    return FlashcardReviewEvent(
+      id: data.id.present ? data.id.value : this.id,
+      cardId: data.cardId.present ? data.cardId.value : this.cardId,
+      deckId: data.deckId.present ? data.deckId.value : this.deckId,
+      sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
+      reviewedAtUtcMs: data.reviewedAtUtcMs.present
+          ? data.reviewedAtUtcMs.value
+          : this.reviewedAtUtcMs,
+      rating: data.rating.present ? data.rating.value : this.rating,
+      qualityScore: data.qualityScore.present
+          ? data.qualityScore.value
+          : this.qualityScore,
+      previousIntervalDays: data.previousIntervalDays.present
+          ? data.previousIntervalDays.value
+          : this.previousIntervalDays,
+      newIntervalDays: data.newIntervalDays.present
+          ? data.newIntervalDays.value
+          : this.newIntervalDays,
+      previousEaseFactor: data.previousEaseFactor.present
+          ? data.previousEaseFactor.value
+          : this.previousEaseFactor,
+      newEaseFactor: data.newEaseFactor.present
+          ? data.newEaseFactor.value
+          : this.newEaseFactor,
+      responseMillis: data.responseMillis.present
+          ? data.responseMillis.value
+          : this.responseMillis,
+      algorithmVersion: data.algorithmVersion.present
+          ? data.algorithmVersion.value
+          : this.algorithmVersion,
+      algorithmExplanation: data.algorithmExplanation.present
+          ? data.algorithmExplanation.value
+          : this.algorithmExplanation,
+      idempotencyKey: data.idempotencyKey.present
+          ? data.idempotencyKey.value
+          : this.idempotencyKey,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FlashcardReviewEvent(')
+          ..write('id: $id, ')
+          ..write('cardId: $cardId, ')
+          ..write('deckId: $deckId, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('reviewedAtUtcMs: $reviewedAtUtcMs, ')
+          ..write('rating: $rating, ')
+          ..write('qualityScore: $qualityScore, ')
+          ..write('previousIntervalDays: $previousIntervalDays, ')
+          ..write('newIntervalDays: $newIntervalDays, ')
+          ..write('previousEaseFactor: $previousEaseFactor, ')
+          ..write('newEaseFactor: $newEaseFactor, ')
+          ..write('responseMillis: $responseMillis, ')
+          ..write('algorithmVersion: $algorithmVersion, ')
+          ..write('algorithmExplanation: $algorithmExplanation, ')
+          ..write('idempotencyKey: $idempotencyKey')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    cardId,
+    deckId,
+    sessionId,
+    reviewedAtUtcMs,
+    rating,
+    qualityScore,
+    previousIntervalDays,
+    newIntervalDays,
+    previousEaseFactor,
+    newEaseFactor,
+    responseMillis,
+    algorithmVersion,
+    algorithmExplanation,
+    idempotencyKey,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FlashcardReviewEvent &&
+          other.id == this.id &&
+          other.cardId == this.cardId &&
+          other.deckId == this.deckId &&
+          other.sessionId == this.sessionId &&
+          other.reviewedAtUtcMs == this.reviewedAtUtcMs &&
+          other.rating == this.rating &&
+          other.qualityScore == this.qualityScore &&
+          other.previousIntervalDays == this.previousIntervalDays &&
+          other.newIntervalDays == this.newIntervalDays &&
+          other.previousEaseFactor == this.previousEaseFactor &&
+          other.newEaseFactor == this.newEaseFactor &&
+          other.responseMillis == this.responseMillis &&
+          other.algorithmVersion == this.algorithmVersion &&
+          other.algorithmExplanation == this.algorithmExplanation &&
+          other.idempotencyKey == this.idempotencyKey);
+}
+
+class FlashcardReviewEventsCompanion
+    extends UpdateCompanion<FlashcardReviewEvent> {
+  final Value<String> id;
+  final Value<String> cardId;
+  final Value<String> deckId;
+  final Value<String?> sessionId;
+  final Value<int> reviewedAtUtcMs;
+  final Value<String> rating;
+  final Value<int> qualityScore;
+  final Value<int> previousIntervalDays;
+  final Value<int> newIntervalDays;
+  final Value<double> previousEaseFactor;
+  final Value<double> newEaseFactor;
+  final Value<int?> responseMillis;
+  final Value<String> algorithmVersion;
+  final Value<String> algorithmExplanation;
+  final Value<String?> idempotencyKey;
+  final Value<int> rowid;
+  const FlashcardReviewEventsCompanion({
+    this.id = const Value.absent(),
+    this.cardId = const Value.absent(),
+    this.deckId = const Value.absent(),
+    this.sessionId = const Value.absent(),
+    this.reviewedAtUtcMs = const Value.absent(),
+    this.rating = const Value.absent(),
+    this.qualityScore = const Value.absent(),
+    this.previousIntervalDays = const Value.absent(),
+    this.newIntervalDays = const Value.absent(),
+    this.previousEaseFactor = const Value.absent(),
+    this.newEaseFactor = const Value.absent(),
+    this.responseMillis = const Value.absent(),
+    this.algorithmVersion = const Value.absent(),
+    this.algorithmExplanation = const Value.absent(),
+    this.idempotencyKey = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FlashcardReviewEventsCompanion.insert({
+    required String id,
+    required String cardId,
+    required String deckId,
+    this.sessionId = const Value.absent(),
+    required int reviewedAtUtcMs,
+    required String rating,
+    required int qualityScore,
+    required int previousIntervalDays,
+    required int newIntervalDays,
+    required double previousEaseFactor,
+    required double newEaseFactor,
+    this.responseMillis = const Value.absent(),
+    this.algorithmVersion = const Value.absent(),
+    required String algorithmExplanation,
+    this.idempotencyKey = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       cardId = Value(cardId),
+       deckId = Value(deckId),
+       reviewedAtUtcMs = Value(reviewedAtUtcMs),
+       rating = Value(rating),
+       qualityScore = Value(qualityScore),
+       previousIntervalDays = Value(previousIntervalDays),
+       newIntervalDays = Value(newIntervalDays),
+       previousEaseFactor = Value(previousEaseFactor),
+       newEaseFactor = Value(newEaseFactor),
+       algorithmExplanation = Value(algorithmExplanation);
+  static Insertable<FlashcardReviewEvent> custom({
+    Expression<String>? id,
+    Expression<String>? cardId,
+    Expression<String>? deckId,
+    Expression<String>? sessionId,
+    Expression<int>? reviewedAtUtcMs,
+    Expression<String>? rating,
+    Expression<int>? qualityScore,
+    Expression<int>? previousIntervalDays,
+    Expression<int>? newIntervalDays,
+    Expression<double>? previousEaseFactor,
+    Expression<double>? newEaseFactor,
+    Expression<int>? responseMillis,
+    Expression<String>? algorithmVersion,
+    Expression<String>? algorithmExplanation,
+    Expression<String>? idempotencyKey,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (cardId != null) 'card_id': cardId,
+      if (deckId != null) 'deck_id': deckId,
+      if (sessionId != null) 'session_id': sessionId,
+      if (reviewedAtUtcMs != null) 'reviewed_at_utc_ms': reviewedAtUtcMs,
+      if (rating != null) 'rating': rating,
+      if (qualityScore != null) 'quality_score': qualityScore,
+      if (previousIntervalDays != null)
+        'previous_interval_days': previousIntervalDays,
+      if (newIntervalDays != null) 'new_interval_days': newIntervalDays,
+      if (previousEaseFactor != null)
+        'previous_ease_factor': previousEaseFactor,
+      if (newEaseFactor != null) 'new_ease_factor': newEaseFactor,
+      if (responseMillis != null) 'response_millis': responseMillis,
+      if (algorithmVersion != null) 'algorithm_version': algorithmVersion,
+      if (algorithmExplanation != null)
+        'algorithm_explanation': algorithmExplanation,
+      if (idempotencyKey != null) 'idempotency_key': idempotencyKey,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FlashcardReviewEventsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? cardId,
+    Value<String>? deckId,
+    Value<String?>? sessionId,
+    Value<int>? reviewedAtUtcMs,
+    Value<String>? rating,
+    Value<int>? qualityScore,
+    Value<int>? previousIntervalDays,
+    Value<int>? newIntervalDays,
+    Value<double>? previousEaseFactor,
+    Value<double>? newEaseFactor,
+    Value<int?>? responseMillis,
+    Value<String>? algorithmVersion,
+    Value<String>? algorithmExplanation,
+    Value<String?>? idempotencyKey,
+    Value<int>? rowid,
+  }) {
+    return FlashcardReviewEventsCompanion(
+      id: id ?? this.id,
+      cardId: cardId ?? this.cardId,
+      deckId: deckId ?? this.deckId,
+      sessionId: sessionId ?? this.sessionId,
+      reviewedAtUtcMs: reviewedAtUtcMs ?? this.reviewedAtUtcMs,
+      rating: rating ?? this.rating,
+      qualityScore: qualityScore ?? this.qualityScore,
+      previousIntervalDays: previousIntervalDays ?? this.previousIntervalDays,
+      newIntervalDays: newIntervalDays ?? this.newIntervalDays,
+      previousEaseFactor: previousEaseFactor ?? this.previousEaseFactor,
+      newEaseFactor: newEaseFactor ?? this.newEaseFactor,
+      responseMillis: responseMillis ?? this.responseMillis,
+      algorithmVersion: algorithmVersion ?? this.algorithmVersion,
+      algorithmExplanation: algorithmExplanation ?? this.algorithmExplanation,
+      idempotencyKey: idempotencyKey ?? this.idempotencyKey,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (cardId.present) {
+      map['card_id'] = Variable<String>(cardId.value);
+    }
+    if (deckId.present) {
+      map['deck_id'] = Variable<String>(deckId.value);
+    }
+    if (sessionId.present) {
+      map['session_id'] = Variable<String>(sessionId.value);
+    }
+    if (reviewedAtUtcMs.present) {
+      map['reviewed_at_utc_ms'] = Variable<int>(reviewedAtUtcMs.value);
+    }
+    if (rating.present) {
+      map['rating'] = Variable<String>(rating.value);
+    }
+    if (qualityScore.present) {
+      map['quality_score'] = Variable<int>(qualityScore.value);
+    }
+    if (previousIntervalDays.present) {
+      map['previous_interval_days'] = Variable<int>(previousIntervalDays.value);
+    }
+    if (newIntervalDays.present) {
+      map['new_interval_days'] = Variable<int>(newIntervalDays.value);
+    }
+    if (previousEaseFactor.present) {
+      map['previous_ease_factor'] = Variable<double>(previousEaseFactor.value);
+    }
+    if (newEaseFactor.present) {
+      map['new_ease_factor'] = Variable<double>(newEaseFactor.value);
+    }
+    if (responseMillis.present) {
+      map['response_millis'] = Variable<int>(responseMillis.value);
+    }
+    if (algorithmVersion.present) {
+      map['algorithm_version'] = Variable<String>(algorithmVersion.value);
+    }
+    if (algorithmExplanation.present) {
+      map['algorithm_explanation'] = Variable<String>(
+        algorithmExplanation.value,
+      );
+    }
+    if (idempotencyKey.present) {
+      map['idempotency_key'] = Variable<String>(idempotencyKey.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FlashcardReviewEventsCompanion(')
+          ..write('id: $id, ')
+          ..write('cardId: $cardId, ')
+          ..write('deckId: $deckId, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('reviewedAtUtcMs: $reviewedAtUtcMs, ')
+          ..write('rating: $rating, ')
+          ..write('qualityScore: $qualityScore, ')
+          ..write('previousIntervalDays: $previousIntervalDays, ')
+          ..write('newIntervalDays: $newIntervalDays, ')
+          ..write('previousEaseFactor: $previousEaseFactor, ')
+          ..write('newEaseFactor: $newEaseFactor, ')
+          ..write('responseMillis: $responseMillis, ')
+          ..write('algorithmVersion: $algorithmVersion, ')
+          ..write('algorithmExplanation: $algorithmExplanation, ')
+          ..write('idempotencyKey: $idempotencyKey, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SkillRubricCriteriaTable extends SkillRubricCriteria
+    with TableInfo<$SkillRubricCriteriaTable, SkillRubricCriteriaData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SkillRubricCriteriaTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _learningItemIdMeta = const VerificationMeta(
+    'learningItemId',
+  );
+  @override
+  late final GeneratedColumn<String> learningItemId = GeneratedColumn<String>(
+    'learning_item_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES learning_items (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _weightMeta = const VerificationMeta('weight');
+  @override
+  late final GeneratedColumn<int> weight = GeneratedColumn<int>(
+    'weight',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _passingThresholdPercentMeta =
+      const VerificationMeta('passingThresholdPercent');
+  @override
+  late final GeneratedColumn<double> passingThresholdPercent =
+      GeneratedColumn<double>(
+        'passing_threshold_percent',
+        aliasedName,
+        false,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(70.0),
+      );
+  static const VerificationMeta _targetLevelMeta = const VerificationMeta(
+    'targetLevel',
+  );
+  @override
+  late final GeneratedColumn<String> targetLevel = GeneratedColumn<String>(
+    'target_level',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('proficient'),
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _createdAtUtcMsMeta = const VerificationMeta(
+    'createdAtUtcMs',
+  );
+  @override
+  late final GeneratedColumn<int> createdAtUtcMs = GeneratedColumn<int>(
+    'created_at_utc_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtUtcMsMeta = const VerificationMeta(
+    'updatedAtUtcMs',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtUtcMs = GeneratedColumn<int>(
+    'updated_at_utc_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    learningItemId,
+    title,
+    description,
+    weight,
+    passingThresholdPercent,
+    targetLevel,
+    sortOrder,
+    createdAtUtcMs,
+    updatedAtUtcMs,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'skill_rubric_criteria';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SkillRubricCriteriaData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('learning_item_id')) {
+      context.handle(
+        _learningItemIdMeta,
+        learningItemId.isAcceptableOrUnknown(
+          data['learning_item_id']!,
+          _learningItemIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_learningItemIdMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('weight')) {
+      context.handle(
+        _weightMeta,
+        weight.isAcceptableOrUnknown(data['weight']!, _weightMeta),
+      );
+    }
+    if (data.containsKey('passing_threshold_percent')) {
+      context.handle(
+        _passingThresholdPercentMeta,
+        passingThresholdPercent.isAcceptableOrUnknown(
+          data['passing_threshold_percent']!,
+          _passingThresholdPercentMeta,
+        ),
+      );
+    }
+    if (data.containsKey('target_level')) {
+      context.handle(
+        _targetLevelMeta,
+        targetLevel.isAcceptableOrUnknown(
+          data['target_level']!,
+          _targetLevelMeta,
+        ),
+      );
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    }
+    if (data.containsKey('created_at_utc_ms')) {
+      context.handle(
+        _createdAtUtcMsMeta,
+        createdAtUtcMs.isAcceptableOrUnknown(
+          data['created_at_utc_ms']!,
+          _createdAtUtcMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtUtcMsMeta);
+    }
+    if (data.containsKey('updated_at_utc_ms')) {
+      context.handle(
+        _updatedAtUtcMsMeta,
+        updatedAtUtcMs.isAcceptableOrUnknown(
+          data['updated_at_utc_ms']!,
+          _updatedAtUtcMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtUtcMsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SkillRubricCriteriaData map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SkillRubricCriteriaData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      learningItemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}learning_item_id'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      )!,
+      weight: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}weight'],
+      )!,
+      passingThresholdPercent: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}passing_threshold_percent'],
+      )!,
+      targetLevel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}target_level'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+      createdAtUtcMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at_utc_ms'],
+      )!,
+      updatedAtUtcMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_utc_ms'],
+      )!,
+    );
+  }
+
+  @override
+  $SkillRubricCriteriaTable createAlias(String alias) {
+    return $SkillRubricCriteriaTable(attachedDatabase, alias);
+  }
+}
+
+class SkillRubricCriteriaData extends DataClass
+    implements Insertable<SkillRubricCriteriaData> {
+  final String id;
+  final String learningItemId;
+  final String title;
+  final String description;
+  final int weight;
+  final double passingThresholdPercent;
+  final String targetLevel;
+  final int sortOrder;
+  final int createdAtUtcMs;
+  final int updatedAtUtcMs;
+  const SkillRubricCriteriaData({
+    required this.id,
+    required this.learningItemId,
+    required this.title,
+    required this.description,
+    required this.weight,
+    required this.passingThresholdPercent,
+    required this.targetLevel,
+    required this.sortOrder,
+    required this.createdAtUtcMs,
+    required this.updatedAtUtcMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['learning_item_id'] = Variable<String>(learningItemId);
+    map['title'] = Variable<String>(title);
+    map['description'] = Variable<String>(description);
+    map['weight'] = Variable<int>(weight);
+    map['passing_threshold_percent'] = Variable<double>(
+      passingThresholdPercent,
+    );
+    map['target_level'] = Variable<String>(targetLevel);
+    map['sort_order'] = Variable<int>(sortOrder);
+    map['created_at_utc_ms'] = Variable<int>(createdAtUtcMs);
+    map['updated_at_utc_ms'] = Variable<int>(updatedAtUtcMs);
+    return map;
+  }
+
+  SkillRubricCriteriaCompanion toCompanion(bool nullToAbsent) {
+    return SkillRubricCriteriaCompanion(
+      id: Value(id),
+      learningItemId: Value(learningItemId),
+      title: Value(title),
+      description: Value(description),
+      weight: Value(weight),
+      passingThresholdPercent: Value(passingThresholdPercent),
+      targetLevel: Value(targetLevel),
+      sortOrder: Value(sortOrder),
+      createdAtUtcMs: Value(createdAtUtcMs),
+      updatedAtUtcMs: Value(updatedAtUtcMs),
+    );
+  }
+
+  factory SkillRubricCriteriaData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SkillRubricCriteriaData(
+      id: serializer.fromJson<String>(json['id']),
+      learningItemId: serializer.fromJson<String>(json['learningItemId']),
+      title: serializer.fromJson<String>(json['title']),
+      description: serializer.fromJson<String>(json['description']),
+      weight: serializer.fromJson<int>(json['weight']),
+      passingThresholdPercent: serializer.fromJson<double>(
+        json['passingThresholdPercent'],
+      ),
+      targetLevel: serializer.fromJson<String>(json['targetLevel']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      createdAtUtcMs: serializer.fromJson<int>(json['createdAtUtcMs']),
+      updatedAtUtcMs: serializer.fromJson<int>(json['updatedAtUtcMs']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'learningItemId': serializer.toJson<String>(learningItemId),
+      'title': serializer.toJson<String>(title),
+      'description': serializer.toJson<String>(description),
+      'weight': serializer.toJson<int>(weight),
+      'passingThresholdPercent': serializer.toJson<double>(
+        passingThresholdPercent,
+      ),
+      'targetLevel': serializer.toJson<String>(targetLevel),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+      'createdAtUtcMs': serializer.toJson<int>(createdAtUtcMs),
+      'updatedAtUtcMs': serializer.toJson<int>(updatedAtUtcMs),
+    };
+  }
+
+  SkillRubricCriteriaData copyWith({
+    String? id,
+    String? learningItemId,
+    String? title,
+    String? description,
+    int? weight,
+    double? passingThresholdPercent,
+    String? targetLevel,
+    int? sortOrder,
+    int? createdAtUtcMs,
+    int? updatedAtUtcMs,
+  }) => SkillRubricCriteriaData(
+    id: id ?? this.id,
+    learningItemId: learningItemId ?? this.learningItemId,
+    title: title ?? this.title,
+    description: description ?? this.description,
+    weight: weight ?? this.weight,
+    passingThresholdPercent:
+        passingThresholdPercent ?? this.passingThresholdPercent,
+    targetLevel: targetLevel ?? this.targetLevel,
+    sortOrder: sortOrder ?? this.sortOrder,
+    createdAtUtcMs: createdAtUtcMs ?? this.createdAtUtcMs,
+    updatedAtUtcMs: updatedAtUtcMs ?? this.updatedAtUtcMs,
+  );
+  SkillRubricCriteriaData copyWithCompanion(SkillRubricCriteriaCompanion data) {
+    return SkillRubricCriteriaData(
+      id: data.id.present ? data.id.value : this.id,
+      learningItemId: data.learningItemId.present
+          ? data.learningItemId.value
+          : this.learningItemId,
+      title: data.title.present ? data.title.value : this.title,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
+      weight: data.weight.present ? data.weight.value : this.weight,
+      passingThresholdPercent: data.passingThresholdPercent.present
+          ? data.passingThresholdPercent.value
+          : this.passingThresholdPercent,
+      targetLevel: data.targetLevel.present
+          ? data.targetLevel.value
+          : this.targetLevel,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      createdAtUtcMs: data.createdAtUtcMs.present
+          ? data.createdAtUtcMs.value
+          : this.createdAtUtcMs,
+      updatedAtUtcMs: data.updatedAtUtcMs.present
+          ? data.updatedAtUtcMs.value
+          : this.updatedAtUtcMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SkillRubricCriteriaData(')
+          ..write('id: $id, ')
+          ..write('learningItemId: $learningItemId, ')
+          ..write('title: $title, ')
+          ..write('description: $description, ')
+          ..write('weight: $weight, ')
+          ..write('passingThresholdPercent: $passingThresholdPercent, ')
+          ..write('targetLevel: $targetLevel, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('createdAtUtcMs: $createdAtUtcMs, ')
+          ..write('updatedAtUtcMs: $updatedAtUtcMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    learningItemId,
+    title,
+    description,
+    weight,
+    passingThresholdPercent,
+    targetLevel,
+    sortOrder,
+    createdAtUtcMs,
+    updatedAtUtcMs,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SkillRubricCriteriaData &&
+          other.id == this.id &&
+          other.learningItemId == this.learningItemId &&
+          other.title == this.title &&
+          other.description == this.description &&
+          other.weight == this.weight &&
+          other.passingThresholdPercent == this.passingThresholdPercent &&
+          other.targetLevel == this.targetLevel &&
+          other.sortOrder == this.sortOrder &&
+          other.createdAtUtcMs == this.createdAtUtcMs &&
+          other.updatedAtUtcMs == this.updatedAtUtcMs);
+}
+
+class SkillRubricCriteriaCompanion
+    extends UpdateCompanion<SkillRubricCriteriaData> {
+  final Value<String> id;
+  final Value<String> learningItemId;
+  final Value<String> title;
+  final Value<String> description;
+  final Value<int> weight;
+  final Value<double> passingThresholdPercent;
+  final Value<String> targetLevel;
+  final Value<int> sortOrder;
+  final Value<int> createdAtUtcMs;
+  final Value<int> updatedAtUtcMs;
+  final Value<int> rowid;
+  const SkillRubricCriteriaCompanion({
+    this.id = const Value.absent(),
+    this.learningItemId = const Value.absent(),
+    this.title = const Value.absent(),
+    this.description = const Value.absent(),
+    this.weight = const Value.absent(),
+    this.passingThresholdPercent = const Value.absent(),
+    this.targetLevel = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.createdAtUtcMs = const Value.absent(),
+    this.updatedAtUtcMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SkillRubricCriteriaCompanion.insert({
+    required String id,
+    required String learningItemId,
+    required String title,
+    this.description = const Value.absent(),
+    this.weight = const Value.absent(),
+    this.passingThresholdPercent = const Value.absent(),
+    this.targetLevel = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    required int createdAtUtcMs,
+    required int updatedAtUtcMs,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       learningItemId = Value(learningItemId),
+       title = Value(title),
+       createdAtUtcMs = Value(createdAtUtcMs),
+       updatedAtUtcMs = Value(updatedAtUtcMs);
+  static Insertable<SkillRubricCriteriaData> custom({
+    Expression<String>? id,
+    Expression<String>? learningItemId,
+    Expression<String>? title,
+    Expression<String>? description,
+    Expression<int>? weight,
+    Expression<double>? passingThresholdPercent,
+    Expression<String>? targetLevel,
+    Expression<int>? sortOrder,
+    Expression<int>? createdAtUtcMs,
+    Expression<int>? updatedAtUtcMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (learningItemId != null) 'learning_item_id': learningItemId,
+      if (title != null) 'title': title,
+      if (description != null) 'description': description,
+      if (weight != null) 'weight': weight,
+      if (passingThresholdPercent != null)
+        'passing_threshold_percent': passingThresholdPercent,
+      if (targetLevel != null) 'target_level': targetLevel,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (createdAtUtcMs != null) 'created_at_utc_ms': createdAtUtcMs,
+      if (updatedAtUtcMs != null) 'updated_at_utc_ms': updatedAtUtcMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SkillRubricCriteriaCompanion copyWith({
+    Value<String>? id,
+    Value<String>? learningItemId,
+    Value<String>? title,
+    Value<String>? description,
+    Value<int>? weight,
+    Value<double>? passingThresholdPercent,
+    Value<String>? targetLevel,
+    Value<int>? sortOrder,
+    Value<int>? createdAtUtcMs,
+    Value<int>? updatedAtUtcMs,
+    Value<int>? rowid,
+  }) {
+    return SkillRubricCriteriaCompanion(
+      id: id ?? this.id,
+      learningItemId: learningItemId ?? this.learningItemId,
+      title: title ?? this.title,
+      description: description ?? this.description,
+      weight: weight ?? this.weight,
+      passingThresholdPercent:
+          passingThresholdPercent ?? this.passingThresholdPercent,
+      targetLevel: targetLevel ?? this.targetLevel,
+      sortOrder: sortOrder ?? this.sortOrder,
+      createdAtUtcMs: createdAtUtcMs ?? this.createdAtUtcMs,
+      updatedAtUtcMs: updatedAtUtcMs ?? this.updatedAtUtcMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (learningItemId.present) {
+      map['learning_item_id'] = Variable<String>(learningItemId.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (weight.present) {
+      map['weight'] = Variable<int>(weight.value);
+    }
+    if (passingThresholdPercent.present) {
+      map['passing_threshold_percent'] = Variable<double>(
+        passingThresholdPercent.value,
+      );
+    }
+    if (targetLevel.present) {
+      map['target_level'] = Variable<String>(targetLevel.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (createdAtUtcMs.present) {
+      map['created_at_utc_ms'] = Variable<int>(createdAtUtcMs.value);
+    }
+    if (updatedAtUtcMs.present) {
+      map['updated_at_utc_ms'] = Variable<int>(updatedAtUtcMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SkillRubricCriteriaCompanion(')
+          ..write('id: $id, ')
+          ..write('learningItemId: $learningItemId, ')
+          ..write('title: $title, ')
+          ..write('description: $description, ')
+          ..write('weight: $weight, ')
+          ..write('passingThresholdPercent: $passingThresholdPercent, ')
+          ..write('targetLevel: $targetLevel, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('createdAtUtcMs: $createdAtUtcMs, ')
+          ..write('updatedAtUtcMs: $updatedAtUtcMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AchievementPreferencesTable extends AchievementPreferences
+    with TableInfo<$AchievementPreferencesTable, AchievementPreference> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AchievementPreferencesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _achievementsEnabledMeta =
+      const VerificationMeta('achievementsEnabled');
+  @override
+  late final GeneratedColumn<bool> achievementsEnabled = GeneratedColumn<bool>(
+    'achievements_enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("achievements_enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _showCelebrationBannersMeta =
+      const VerificationMeta('showCelebrationBanners');
+  @override
+  late final GeneratedColumn<bool> showCelebrationBanners =
+      GeneratedColumn<bool>(
+        'show_celebration_banners',
+        aliasedName,
+        false,
+        type: DriftSqlType.bool,
+        requiredDuringInsert: false,
+        defaultConstraints: GeneratedColumn.constraintIsAlways(
+          'CHECK ("show_celebration_banners" IN (0, 1))',
+        ),
+        defaultValue: const Constant(true),
+      );
+  static const VerificationMeta _updatedAtUtcMsMeta = const VerificationMeta(
+    'updatedAtUtcMs',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtUtcMs = GeneratedColumn<int>(
+    'updated_at_utc_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    achievementsEnabled,
+    showCelebrationBanners,
+    updatedAtUtcMs,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'achievement_preferences';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AchievementPreference> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('achievements_enabled')) {
+      context.handle(
+        _achievementsEnabledMeta,
+        achievementsEnabled.isAcceptableOrUnknown(
+          data['achievements_enabled']!,
+          _achievementsEnabledMeta,
+        ),
+      );
+    }
+    if (data.containsKey('show_celebration_banners')) {
+      context.handle(
+        _showCelebrationBannersMeta,
+        showCelebrationBanners.isAcceptableOrUnknown(
+          data['show_celebration_banners']!,
+          _showCelebrationBannersMeta,
+        ),
+      );
+    }
+    if (data.containsKey('updated_at_utc_ms')) {
+      context.handle(
+        _updatedAtUtcMsMeta,
+        updatedAtUtcMs.isAcceptableOrUnknown(
+          data['updated_at_utc_ms']!,
+          _updatedAtUtcMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtUtcMsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AchievementPreference map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AchievementPreference(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      achievementsEnabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}achievements_enabled'],
+      )!,
+      showCelebrationBanners: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}show_celebration_banners'],
+      )!,
+      updatedAtUtcMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_utc_ms'],
+      )!,
+    );
+  }
+
+  @override
+  $AchievementPreferencesTable createAlias(String alias) {
+    return $AchievementPreferencesTable(attachedDatabase, alias);
+  }
+}
+
+class AchievementPreference extends DataClass
+    implements Insertable<AchievementPreference> {
+  final String id;
+  final bool achievementsEnabled;
+  final bool showCelebrationBanners;
+  final int updatedAtUtcMs;
+  const AchievementPreference({
+    required this.id,
+    required this.achievementsEnabled,
+    required this.showCelebrationBanners,
+    required this.updatedAtUtcMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['achievements_enabled'] = Variable<bool>(achievementsEnabled);
+    map['show_celebration_banners'] = Variable<bool>(showCelebrationBanners);
+    map['updated_at_utc_ms'] = Variable<int>(updatedAtUtcMs);
+    return map;
+  }
+
+  AchievementPreferencesCompanion toCompanion(bool nullToAbsent) {
+    return AchievementPreferencesCompanion(
+      id: Value(id),
+      achievementsEnabled: Value(achievementsEnabled),
+      showCelebrationBanners: Value(showCelebrationBanners),
+      updatedAtUtcMs: Value(updatedAtUtcMs),
+    );
+  }
+
+  factory AchievementPreference.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AchievementPreference(
+      id: serializer.fromJson<String>(json['id']),
+      achievementsEnabled: serializer.fromJson<bool>(
+        json['achievementsEnabled'],
+      ),
+      showCelebrationBanners: serializer.fromJson<bool>(
+        json['showCelebrationBanners'],
+      ),
+      updatedAtUtcMs: serializer.fromJson<int>(json['updatedAtUtcMs']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'achievementsEnabled': serializer.toJson<bool>(achievementsEnabled),
+      'showCelebrationBanners': serializer.toJson<bool>(showCelebrationBanners),
+      'updatedAtUtcMs': serializer.toJson<int>(updatedAtUtcMs),
+    };
+  }
+
+  AchievementPreference copyWith({
+    String? id,
+    bool? achievementsEnabled,
+    bool? showCelebrationBanners,
+    int? updatedAtUtcMs,
+  }) => AchievementPreference(
+    id: id ?? this.id,
+    achievementsEnabled: achievementsEnabled ?? this.achievementsEnabled,
+    showCelebrationBanners:
+        showCelebrationBanners ?? this.showCelebrationBanners,
+    updatedAtUtcMs: updatedAtUtcMs ?? this.updatedAtUtcMs,
+  );
+  AchievementPreference copyWithCompanion(
+    AchievementPreferencesCompanion data,
+  ) {
+    return AchievementPreference(
+      id: data.id.present ? data.id.value : this.id,
+      achievementsEnabled: data.achievementsEnabled.present
+          ? data.achievementsEnabled.value
+          : this.achievementsEnabled,
+      showCelebrationBanners: data.showCelebrationBanners.present
+          ? data.showCelebrationBanners.value
+          : this.showCelebrationBanners,
+      updatedAtUtcMs: data.updatedAtUtcMs.present
+          ? data.updatedAtUtcMs.value
+          : this.updatedAtUtcMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AchievementPreference(')
+          ..write('id: $id, ')
+          ..write('achievementsEnabled: $achievementsEnabled, ')
+          ..write('showCelebrationBanners: $showCelebrationBanners, ')
+          ..write('updatedAtUtcMs: $updatedAtUtcMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    achievementsEnabled,
+    showCelebrationBanners,
+    updatedAtUtcMs,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AchievementPreference &&
+          other.id == this.id &&
+          other.achievementsEnabled == this.achievementsEnabled &&
+          other.showCelebrationBanners == this.showCelebrationBanners &&
+          other.updatedAtUtcMs == this.updatedAtUtcMs);
+}
+
+class AchievementPreferencesCompanion
+    extends UpdateCompanion<AchievementPreference> {
+  final Value<String> id;
+  final Value<bool> achievementsEnabled;
+  final Value<bool> showCelebrationBanners;
+  final Value<int> updatedAtUtcMs;
+  final Value<int> rowid;
+  const AchievementPreferencesCompanion({
+    this.id = const Value.absent(),
+    this.achievementsEnabled = const Value.absent(),
+    this.showCelebrationBanners = const Value.absent(),
+    this.updatedAtUtcMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AchievementPreferencesCompanion.insert({
+    required String id,
+    this.achievementsEnabled = const Value.absent(),
+    this.showCelebrationBanners = const Value.absent(),
+    required int updatedAtUtcMs,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       updatedAtUtcMs = Value(updatedAtUtcMs);
+  static Insertable<AchievementPreference> custom({
+    Expression<String>? id,
+    Expression<bool>? achievementsEnabled,
+    Expression<bool>? showCelebrationBanners,
+    Expression<int>? updatedAtUtcMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (achievementsEnabled != null)
+        'achievements_enabled': achievementsEnabled,
+      if (showCelebrationBanners != null)
+        'show_celebration_banners': showCelebrationBanners,
+      if (updatedAtUtcMs != null) 'updated_at_utc_ms': updatedAtUtcMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AchievementPreferencesCompanion copyWith({
+    Value<String>? id,
+    Value<bool>? achievementsEnabled,
+    Value<bool>? showCelebrationBanners,
+    Value<int>? updatedAtUtcMs,
+    Value<int>? rowid,
+  }) {
+    return AchievementPreferencesCompanion(
+      id: id ?? this.id,
+      achievementsEnabled: achievementsEnabled ?? this.achievementsEnabled,
+      showCelebrationBanners:
+          showCelebrationBanners ?? this.showCelebrationBanners,
+      updatedAtUtcMs: updatedAtUtcMs ?? this.updatedAtUtcMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (achievementsEnabled.present) {
+      map['achievements_enabled'] = Variable<bool>(achievementsEnabled.value);
+    }
+    if (showCelebrationBanners.present) {
+      map['show_celebration_banners'] = Variable<bool>(
+        showCelebrationBanners.value,
+      );
+    }
+    if (updatedAtUtcMs.present) {
+      map['updated_at_utc_ms'] = Variable<int>(updatedAtUtcMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AchievementPreferencesCompanion(')
+          ..write('id: $id, ')
+          ..write('achievementsEnabled: $achievementsEnabled, ')
+          ..write('showCelebrationBanners: $showCelebrationBanners, ')
+          ..write('updatedAtUtcMs: $updatedAtUtcMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $AchievementUnlockEventsTable extends AchievementUnlockEvents
+    with TableInfo<$AchievementUnlockEventsTable, AchievementUnlockEvent> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AchievementUnlockEventsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _achievementKeyMeta = const VerificationMeta(
+    'achievementKey',
+  );
+  @override
+  late final GeneratedColumn<String> achievementKey = GeneratedColumn<String>(
+    'achievement_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _unlockedAtUtcMsMeta = const VerificationMeta(
+    'unlockedAtUtcMs',
+  );
+  @override
+  late final GeneratedColumn<int> unlockedAtUtcMs = GeneratedColumn<int>(
+    'unlocked_at_utc_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _evidenceSummaryMeta = const VerificationMeta(
+    'evidenceSummary',
+  );
+  @override
+  late final GeneratedColumn<String> evidenceSummary = GeneratedColumn<String>(
+    'evidence_summary',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _acknowledgedAtUtcMsMeta =
+      const VerificationMeta('acknowledgedAtUtcMs');
+  @override
+  late final GeneratedColumn<int> acknowledgedAtUtcMs = GeneratedColumn<int>(
+    'acknowledged_at_utc_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    achievementKey,
+    unlockedAtUtcMs,
+    evidenceSummary,
+    acknowledgedAtUtcMs,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'achievement_unlock_events';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AchievementUnlockEvent> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('achievement_key')) {
+      context.handle(
+        _achievementKeyMeta,
+        achievementKey.isAcceptableOrUnknown(
+          data['achievement_key']!,
+          _achievementKeyMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_achievementKeyMeta);
+    }
+    if (data.containsKey('unlocked_at_utc_ms')) {
+      context.handle(
+        _unlockedAtUtcMsMeta,
+        unlockedAtUtcMs.isAcceptableOrUnknown(
+          data['unlocked_at_utc_ms']!,
+          _unlockedAtUtcMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_unlockedAtUtcMsMeta);
+    }
+    if (data.containsKey('evidence_summary')) {
+      context.handle(
+        _evidenceSummaryMeta,
+        evidenceSummary.isAcceptableOrUnknown(
+          data['evidence_summary']!,
+          _evidenceSummaryMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_evidenceSummaryMeta);
+    }
+    if (data.containsKey('acknowledged_at_utc_ms')) {
+      context.handle(
+        _acknowledgedAtUtcMsMeta,
+        acknowledgedAtUtcMs.isAcceptableOrUnknown(
+          data['acknowledged_at_utc_ms']!,
+          _acknowledgedAtUtcMsMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AchievementUnlockEvent map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AchievementUnlockEvent(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      achievementKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}achievement_key'],
+      )!,
+      unlockedAtUtcMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}unlocked_at_utc_ms'],
+      )!,
+      evidenceSummary: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}evidence_summary'],
+      )!,
+      acknowledgedAtUtcMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}acknowledged_at_utc_ms'],
+      ),
+    );
+  }
+
+  @override
+  $AchievementUnlockEventsTable createAlias(String alias) {
+    return $AchievementUnlockEventsTable(attachedDatabase, alias);
+  }
+}
+
+class AchievementUnlockEvent extends DataClass
+    implements Insertable<AchievementUnlockEvent> {
+  final String id;
+  final String achievementKey;
+  final int unlockedAtUtcMs;
+  final String evidenceSummary;
+  final int? acknowledgedAtUtcMs;
+  const AchievementUnlockEvent({
+    required this.id,
+    required this.achievementKey,
+    required this.unlockedAtUtcMs,
+    required this.evidenceSummary,
+    this.acknowledgedAtUtcMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['achievement_key'] = Variable<String>(achievementKey);
+    map['unlocked_at_utc_ms'] = Variable<int>(unlockedAtUtcMs);
+    map['evidence_summary'] = Variable<String>(evidenceSummary);
+    if (!nullToAbsent || acknowledgedAtUtcMs != null) {
+      map['acknowledged_at_utc_ms'] = Variable<int>(acknowledgedAtUtcMs);
+    }
+    return map;
+  }
+
+  AchievementUnlockEventsCompanion toCompanion(bool nullToAbsent) {
+    return AchievementUnlockEventsCompanion(
+      id: Value(id),
+      achievementKey: Value(achievementKey),
+      unlockedAtUtcMs: Value(unlockedAtUtcMs),
+      evidenceSummary: Value(evidenceSummary),
+      acknowledgedAtUtcMs: acknowledgedAtUtcMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(acknowledgedAtUtcMs),
+    );
+  }
+
+  factory AchievementUnlockEvent.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AchievementUnlockEvent(
+      id: serializer.fromJson<String>(json['id']),
+      achievementKey: serializer.fromJson<String>(json['achievementKey']),
+      unlockedAtUtcMs: serializer.fromJson<int>(json['unlockedAtUtcMs']),
+      evidenceSummary: serializer.fromJson<String>(json['evidenceSummary']),
+      acknowledgedAtUtcMs: serializer.fromJson<int?>(
+        json['acknowledgedAtUtcMs'],
+      ),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'achievementKey': serializer.toJson<String>(achievementKey),
+      'unlockedAtUtcMs': serializer.toJson<int>(unlockedAtUtcMs),
+      'evidenceSummary': serializer.toJson<String>(evidenceSummary),
+      'acknowledgedAtUtcMs': serializer.toJson<int?>(acknowledgedAtUtcMs),
+    };
+  }
+
+  AchievementUnlockEvent copyWith({
+    String? id,
+    String? achievementKey,
+    int? unlockedAtUtcMs,
+    String? evidenceSummary,
+    Value<int?> acknowledgedAtUtcMs = const Value.absent(),
+  }) => AchievementUnlockEvent(
+    id: id ?? this.id,
+    achievementKey: achievementKey ?? this.achievementKey,
+    unlockedAtUtcMs: unlockedAtUtcMs ?? this.unlockedAtUtcMs,
+    evidenceSummary: evidenceSummary ?? this.evidenceSummary,
+    acknowledgedAtUtcMs: acknowledgedAtUtcMs.present
+        ? acknowledgedAtUtcMs.value
+        : this.acknowledgedAtUtcMs,
+  );
+  AchievementUnlockEvent copyWithCompanion(
+    AchievementUnlockEventsCompanion data,
+  ) {
+    return AchievementUnlockEvent(
+      id: data.id.present ? data.id.value : this.id,
+      achievementKey: data.achievementKey.present
+          ? data.achievementKey.value
+          : this.achievementKey,
+      unlockedAtUtcMs: data.unlockedAtUtcMs.present
+          ? data.unlockedAtUtcMs.value
+          : this.unlockedAtUtcMs,
+      evidenceSummary: data.evidenceSummary.present
+          ? data.evidenceSummary.value
+          : this.evidenceSummary,
+      acknowledgedAtUtcMs: data.acknowledgedAtUtcMs.present
+          ? data.acknowledgedAtUtcMs.value
+          : this.acknowledgedAtUtcMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AchievementUnlockEvent(')
+          ..write('id: $id, ')
+          ..write('achievementKey: $achievementKey, ')
+          ..write('unlockedAtUtcMs: $unlockedAtUtcMs, ')
+          ..write('evidenceSummary: $evidenceSummary, ')
+          ..write('acknowledgedAtUtcMs: $acknowledgedAtUtcMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    achievementKey,
+    unlockedAtUtcMs,
+    evidenceSummary,
+    acknowledgedAtUtcMs,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AchievementUnlockEvent &&
+          other.id == this.id &&
+          other.achievementKey == this.achievementKey &&
+          other.unlockedAtUtcMs == this.unlockedAtUtcMs &&
+          other.evidenceSummary == this.evidenceSummary &&
+          other.acknowledgedAtUtcMs == this.acknowledgedAtUtcMs);
+}
+
+class AchievementUnlockEventsCompanion
+    extends UpdateCompanion<AchievementUnlockEvent> {
+  final Value<String> id;
+  final Value<String> achievementKey;
+  final Value<int> unlockedAtUtcMs;
+  final Value<String> evidenceSummary;
+  final Value<int?> acknowledgedAtUtcMs;
+  final Value<int> rowid;
+  const AchievementUnlockEventsCompanion({
+    this.id = const Value.absent(),
+    this.achievementKey = const Value.absent(),
+    this.unlockedAtUtcMs = const Value.absent(),
+    this.evidenceSummary = const Value.absent(),
+    this.acknowledgedAtUtcMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AchievementUnlockEventsCompanion.insert({
+    required String id,
+    required String achievementKey,
+    required int unlockedAtUtcMs,
+    required String evidenceSummary,
+    this.acknowledgedAtUtcMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       achievementKey = Value(achievementKey),
+       unlockedAtUtcMs = Value(unlockedAtUtcMs),
+       evidenceSummary = Value(evidenceSummary);
+  static Insertable<AchievementUnlockEvent> custom({
+    Expression<String>? id,
+    Expression<String>? achievementKey,
+    Expression<int>? unlockedAtUtcMs,
+    Expression<String>? evidenceSummary,
+    Expression<int>? acknowledgedAtUtcMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (achievementKey != null) 'achievement_key': achievementKey,
+      if (unlockedAtUtcMs != null) 'unlocked_at_utc_ms': unlockedAtUtcMs,
+      if (evidenceSummary != null) 'evidence_summary': evidenceSummary,
+      if (acknowledgedAtUtcMs != null)
+        'acknowledged_at_utc_ms': acknowledgedAtUtcMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AchievementUnlockEventsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? achievementKey,
+    Value<int>? unlockedAtUtcMs,
+    Value<String>? evidenceSummary,
+    Value<int?>? acknowledgedAtUtcMs,
+    Value<int>? rowid,
+  }) {
+    return AchievementUnlockEventsCompanion(
+      id: id ?? this.id,
+      achievementKey: achievementKey ?? this.achievementKey,
+      unlockedAtUtcMs: unlockedAtUtcMs ?? this.unlockedAtUtcMs,
+      evidenceSummary: evidenceSummary ?? this.evidenceSummary,
+      acknowledgedAtUtcMs: acknowledgedAtUtcMs ?? this.acknowledgedAtUtcMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (achievementKey.present) {
+      map['achievement_key'] = Variable<String>(achievementKey.value);
+    }
+    if (unlockedAtUtcMs.present) {
+      map['unlocked_at_utc_ms'] = Variable<int>(unlockedAtUtcMs.value);
+    }
+    if (evidenceSummary.present) {
+      map['evidence_summary'] = Variable<String>(evidenceSummary.value);
+    }
+    if (acknowledgedAtUtcMs.present) {
+      map['acknowledged_at_utc_ms'] = Variable<int>(acknowledgedAtUtcMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AchievementUnlockEventsCompanion(')
+          ..write('id: $id, ')
+          ..write('achievementKey: $achievementKey, ')
+          ..write('unlockedAtUtcMs: $unlockedAtUtcMs, ')
+          ..write('evidenceSummary: $evidenceSummary, ')
+          ..write('acknowledgedAtUtcMs: $acknowledgedAtUtcMs, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -41971,6 +46457,16 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $LearningResourcesTable(this);
   late final $LearningAssessmentsTable learningAssessments =
       $LearningAssessmentsTable(this);
+  late final $FlashcardDecksTable flashcardDecks = $FlashcardDecksTable(this);
+  late final $FlashcardsTable flashcards = $FlashcardsTable(this);
+  late final $FlashcardReviewEventsTable flashcardReviewEvents =
+      $FlashcardReviewEventsTable(this);
+  late final $SkillRubricCriteriaTable skillRubricCriteria =
+      $SkillRubricCriteriaTable(this);
+  late final $AchievementPreferencesTable achievementPreferences =
+      $AchievementPreferencesTable(this);
+  late final $AchievementUnlockEventsTable achievementUnlockEvents =
+      $AchievementUnlockEventsTable(this);
   late final $ProjectsTable projects = $ProjectsTable(this);
   late final $MilestonesTable milestones = $MilestonesTable(this);
   late final $TasksTable tasks = $TasksTable(this);
@@ -42063,6 +46559,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     attachments,
     learningResources,
     learningAssessments,
+    flashcardDecks,
+    flashcards,
+    flashcardReviewEvents,
+    skillRubricCriteria,
+    achievementPreferences,
+    achievementUnlockEvents,
     projects,
     milestones,
     tasks,
@@ -42263,6 +46765,55 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('learning_assessments', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'learning_items',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('flashcard_decks', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'flashcard_decks',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('flashcards', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'learning_items',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('flashcards', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'flashcards',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('flashcard_review_events', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'flashcard_decks',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('flashcard_review_events', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'learning_sessions',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('flashcard_review_events', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'learning_items',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('skill_rubric_criteria', kind: UpdateKind.delete)],
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
@@ -51405,6 +55956,67 @@ final class $$LearningItemsTableReferences
     );
   }
 
+  static MultiTypedResultKey<$FlashcardDecksTable, List<FlashcardDeck>>
+  _flashcardDecksRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.flashcardDecks,
+    aliasName: 'learning_items__id__flashcard_decks__learning_item_id',
+  );
+
+  $$FlashcardDecksTableProcessedTableManager get flashcardDecksRefs {
+    final manager = $$FlashcardDecksTableTableManager(
+      $_db,
+      $_db.flashcardDecks,
+    ).filter((f) => f.learningItemId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_flashcardDecksRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$FlashcardsTable, List<Flashcard>>
+  _flashcardsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.flashcards,
+    aliasName: 'learning_items__id__flashcards__learning_item_id',
+  );
+
+  $$FlashcardsTableProcessedTableManager get flashcardsRefs {
+    final manager = $$FlashcardsTableTableManager(
+      $_db,
+      $_db.flashcards,
+    ).filter((f) => f.learningItemId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_flashcardsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $SkillRubricCriteriaTable,
+    List<SkillRubricCriteriaData>
+  >
+  _skillRubricCriteriaRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.skillRubricCriteria,
+        aliasName:
+            'learning_items__id__skill_rubric_criteria__learning_item_id',
+      );
+
+  $$SkillRubricCriteriaTableProcessedTableManager get skillRubricCriteriaRefs {
+    final manager = $$SkillRubricCriteriaTableTableManager(
+      $_db,
+      $_db.skillRubricCriteria,
+    ).filter((f) => f.learningItemId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _skillRubricCriteriaRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
   static MultiTypedResultKey<$TasksTable, List<Task>> _tasksRefsTable(
     _$AppDatabase db,
   ) => MultiTypedResultKey.fromTable(
@@ -51744,6 +56356,81 @@ class $$LearningItemsTableFilterComposer
           }) => $$LearningAssessmentsTableFilterComposer(
             $db: $db,
             $table: $db.learningAssessments,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> flashcardDecksRefs(
+    Expression<bool> Function($$FlashcardDecksTableFilterComposer f) f,
+  ) {
+    final $$FlashcardDecksTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.flashcardDecks,
+      getReferencedColumn: (t) => t.learningItemId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FlashcardDecksTableFilterComposer(
+            $db: $db,
+            $table: $db.flashcardDecks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> flashcardsRefs(
+    Expression<bool> Function($$FlashcardsTableFilterComposer f) f,
+  ) {
+    final $$FlashcardsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.flashcards,
+      getReferencedColumn: (t) => t.learningItemId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FlashcardsTableFilterComposer(
+            $db: $db,
+            $table: $db.flashcards,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> skillRubricCriteriaRefs(
+    Expression<bool> Function($$SkillRubricCriteriaTableFilterComposer f) f,
+  ) {
+    final $$SkillRubricCriteriaTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.skillRubricCriteria,
+      getReferencedColumn: (t) => t.learningItemId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SkillRubricCriteriaTableFilterComposer(
+            $db: $db,
+            $table: $db.skillRubricCriteria,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -52273,6 +56960,82 @@ class $$LearningItemsTableAnnotationComposer
     return f(composer);
   }
 
+  Expression<T> flashcardDecksRefs<T extends Object>(
+    Expression<T> Function($$FlashcardDecksTableAnnotationComposer a) f,
+  ) {
+    final $$FlashcardDecksTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.flashcardDecks,
+      getReferencedColumn: (t) => t.learningItemId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FlashcardDecksTableAnnotationComposer(
+            $db: $db,
+            $table: $db.flashcardDecks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> flashcardsRefs<T extends Object>(
+    Expression<T> Function($$FlashcardsTableAnnotationComposer a) f,
+  ) {
+    final $$FlashcardsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.flashcards,
+      getReferencedColumn: (t) => t.learningItemId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FlashcardsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.flashcards,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> skillRubricCriteriaRefs<T extends Object>(
+    Expression<T> Function($$SkillRubricCriteriaTableAnnotationComposer a) f,
+  ) {
+    final $$SkillRubricCriteriaTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.skillRubricCriteria,
+          getReferencedColumn: (t) => t.learningItemId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$SkillRubricCriteriaTableAnnotationComposer(
+                $db: $db,
+                $table: $db.skillRubricCriteria,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
   Expression<T> tasksRefs<T extends Object>(
     Expression<T> Function($$TasksTableAnnotationComposer a) f,
   ) {
@@ -52469,6 +57232,9 @@ class $$LearningItemsTableTableManager
             bool learningSessionsRefs,
             bool learningResourcesRefs,
             bool learningAssessmentsRefs,
+            bool flashcardDecksRefs,
+            bool flashcardsRefs,
+            bool skillRubricCriteriaRefs,
             bool tasksRefs,
             bool goalProgressEventsRefs,
             bool focusSessionsRefs,
@@ -52592,6 +57358,9 @@ class $$LearningItemsTableTableManager
                 learningSessionsRefs = false,
                 learningResourcesRefs = false,
                 learningAssessmentsRefs = false,
+                flashcardDecksRefs = false,
+                flashcardsRefs = false,
+                skillRubricCriteriaRefs = false,
                 tasksRefs = false,
                 goalProgressEventsRefs = false,
                 focusSessionsRefs = false,
@@ -52606,6 +57375,9 @@ class $$LearningItemsTableTableManager
                     if (learningSessionsRefs) db.learningSessions,
                     if (learningResourcesRefs) db.learningResources,
                     if (learningAssessmentsRefs) db.learningAssessments,
+                    if (flashcardDecksRefs) db.flashcardDecks,
+                    if (flashcardsRefs) db.flashcards,
+                    if (skillRubricCriteriaRefs) db.skillRubricCriteria,
                     if (tasksRefs) db.tasks,
                     if (goalProgressEventsRefs) db.goalProgressEvents,
                     if (focusSessionsRefs) db.focusSessions,
@@ -52713,6 +57485,66 @@ class $$LearningItemsTableTableManager
                                 table,
                                 p0,
                               ).learningAssessmentsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'learning_item_id',
+                          typedResults: items,
+                        ),
+                      if (flashcardDecksRefs)
+                        await $_getPrefetchedDataByColumns<
+                          LearningItem,
+                          $LearningItemsTable,
+                          FlashcardDeck,
+                          $FlashcardDecksTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$LearningItemsTableReferences
+                              ._flashcardDecksRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$LearningItemsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).flashcardDecksRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'learning_item_id',
+                          typedResults: items,
+                        ),
+                      if (flashcardsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          LearningItem,
+                          $LearningItemsTable,
+                          Flashcard,
+                          $FlashcardsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$LearningItemsTableReferences
+                              ._flashcardsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$LearningItemsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).flashcardsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'learning_item_id',
+                          typedResults: items,
+                        ),
+                      if (skillRubricCriteriaRefs)
+                        await $_getPrefetchedDataByColumns<
+                          LearningItem,
+                          $LearningItemsTable,
+                          SkillRubricCriteriaData,
+                          $SkillRubricCriteriaTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$LearningItemsTableReferences
+                              ._skillRubricCriteriaRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$LearningItemsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).skillRubricCriteriaRefs,
                           currentColumn: 'id',
                           referencedColumn: 'learning_item_id',
                           typedResults: items,
@@ -52883,6 +57715,9 @@ typedef $$LearningItemsTableProcessedTableManager =
         bool learningSessionsRefs,
         bool learningResourcesRefs,
         bool learningAssessmentsRefs,
+        bool flashcardDecksRefs,
+        bool flashcardsRefs,
+        bool skillRubricCriteriaRefs,
         bool tasksRefs,
         bool goalProgressEventsRefs,
         bool focusSessionsRefs,
@@ -53401,6 +58236,31 @@ final class $$LearningSessionsTableReferences
       manager.$state.copyWith(prefetchedData: [item]),
     );
   }
+
+  static MultiTypedResultKey<
+    $FlashcardReviewEventsTable,
+    List<FlashcardReviewEvent>
+  >
+  _flashcardReviewEventsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.flashcardReviewEvents,
+        aliasName: 'learning_sessions__id__flashcard_review_events__session_id',
+      );
+
+  $$FlashcardReviewEventsTableProcessedTableManager
+  get flashcardReviewEventsRefs {
+    final manager = $$FlashcardReviewEventsTableTableManager(
+      $_db,
+      $_db.flashcardReviewEvents,
+    ).filter((f) => f.sessionId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _flashcardReviewEventsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$LearningSessionsTableFilterComposer
@@ -53483,6 +58343,32 @@ class $$LearningSessionsTableFilterComposer
           ),
     );
     return composer;
+  }
+
+  Expression<bool> flashcardReviewEventsRefs(
+    Expression<bool> Function($$FlashcardReviewEventsTableFilterComposer f) f,
+  ) {
+    final $$FlashcardReviewEventsTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.flashcardReviewEvents,
+          getReferencedColumn: (t) => t.sessionId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$FlashcardReviewEventsTableFilterComposer(
+                $db: $db,
+                $table: $db.flashcardReviewEvents,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
   }
 }
 
@@ -53646,6 +58532,32 @@ class $$LearningSessionsTableAnnotationComposer
     );
     return composer;
   }
+
+  Expression<T> flashcardReviewEventsRefs<T extends Object>(
+    Expression<T> Function($$FlashcardReviewEventsTableAnnotationComposer a) f,
+  ) {
+    final $$FlashcardReviewEventsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.flashcardReviewEvents,
+          getReferencedColumn: (t) => t.sessionId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$FlashcardReviewEventsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.flashcardReviewEvents,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$LearningSessionsTableTableManager
@@ -53661,7 +58573,10 @@ class $$LearningSessionsTableTableManager
           $$LearningSessionsTableUpdateCompanionBuilder,
           (LearningSession, $$LearningSessionsTableReferences),
           LearningSession,
-          PrefetchHooks Function({bool learningItemId})
+          PrefetchHooks Function({
+            bool learningItemId,
+            bool flashcardReviewEventsRefs,
+          })
         > {
   $$LearningSessionsTableTableManager(
     _$AppDatabase db,
@@ -53740,45 +58655,69 @@ class $$LearningSessionsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({learningItemId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (learningItemId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.learningItemId,
-                        referencedTable: $$LearningSessionsTableReferences
-                            ._learningItemIdTable(db),
-                        referencedColumn: $$LearningSessionsTableReferences
-                            ._learningItemIdTable(db)
-                            .id,
-                      ) as T;
-                    }
+          prefetchHooksCallback:
+              ({learningItemId = false, flashcardReviewEventsRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (flashcardReviewEventsRefs) db.flashcardReviewEvents,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (learningItemId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.learningItemId,
+                            referencedTable: $$LearningSessionsTableReferences
+                                ._learningItemIdTable(db),
+                            referencedColumn: $$LearningSessionsTableReferences
+                                ._learningItemIdTable(db)
+                                .id,
+                          ) as T;
+                        }
 
-                    return state;
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (flashcardReviewEventsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          LearningSession,
+                          $LearningSessionsTable,
+                          FlashcardReviewEvent,
+                          $FlashcardReviewEventsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$LearningSessionsTableReferences
+                              ._flashcardReviewEventsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$LearningSessionsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).flashcardReviewEventsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'session_id',
+                          typedResults: items,
+                        ),
+                    ];
                   },
-              getPrefetchedDataCallback: (items) async {
-                return [];
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -53795,7 +58734,10 @@ typedef $$LearningSessionsTableProcessedTableManager =
       $$LearningSessionsTableUpdateCompanionBuilder,
       (LearningSession, $$LearningSessionsTableReferences),
       LearningSession,
-      PrefetchHooks Function({bool learningItemId})
+      PrefetchHooks Function({
+        bool learningItemId,
+        bool flashcardReviewEventsRefs,
+      })
     >;
 typedef $$NoteFoldersTableCreateCompanionBuilder =
     NoteFoldersCompanion Function({
@@ -56721,6 +61663,8 @@ typedef $$LearningAssessmentsTableCreateCompanionBuilder =
       required bool passed,
       Value<double?> scorePercent,
       Value<String> evidenceNotes,
+      Value<String> rubricScoresJson,
+      Value<String?> awardedSkillLevel,
       required int assessedAtUtcMs,
       Value<int> rowid,
     });
@@ -56732,6 +61676,8 @@ typedef $$LearningAssessmentsTableUpdateCompanionBuilder =
       Value<bool> passed,
       Value<double?> scorePercent,
       Value<String> evidenceNotes,
+      Value<String> rubricScoresJson,
+      Value<String?> awardedSkillLevel,
       Value<int> assessedAtUtcMs,
       Value<int> rowid,
     });
@@ -56803,6 +61749,16 @@ class $$LearningAssessmentsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get rubricScoresJson => $composableBuilder(
+    column: $table.rubricScoresJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get awardedSkillLevel => $composableBuilder(
+    column: $table.awardedSkillLevel,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<int> get assessedAtUtcMs => $composableBuilder(
     column: $table.assessedAtUtcMs,
     builder: (column) => ColumnFilters(column),
@@ -56866,6 +61822,16 @@ class $$LearningAssessmentsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get rubricScoresJson => $composableBuilder(
+    column: $table.rubricScoresJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get awardedSkillLevel => $composableBuilder(
+    column: $table.awardedSkillLevel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get assessedAtUtcMs => $composableBuilder(
     column: $table.assessedAtUtcMs,
     builder: (column) => ColumnOrderings(column),
@@ -56920,6 +61886,16 @@ class $$LearningAssessmentsTableAnnotationComposer
 
   GeneratedColumn<String> get evidenceNotes => $composableBuilder(
     column: $table.evidenceNotes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get rubricScoresJson => $composableBuilder(
+    column: $table.rubricScoresJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get awardedSkillLevel => $composableBuilder(
+    column: $table.awardedSkillLevel,
     builder: (column) => column,
   );
 
@@ -56994,6 +61970,8 @@ class $$LearningAssessmentsTableTableManager
                 Value<bool> passed = const Value.absent(),
                 Value<double?> scorePercent = const Value.absent(),
                 Value<String> evidenceNotes = const Value.absent(),
+                Value<String> rubricScoresJson = const Value.absent(),
+                Value<String?> awardedSkillLevel = const Value.absent(),
                 Value<int> assessedAtUtcMs = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LearningAssessmentsCompanion(
@@ -57003,6 +61981,8 @@ class $$LearningAssessmentsTableTableManager
                 passed: passed,
                 scorePercent: scorePercent,
                 evidenceNotes: evidenceNotes,
+                rubricScoresJson: rubricScoresJson,
+                awardedSkillLevel: awardedSkillLevel,
                 assessedAtUtcMs: assessedAtUtcMs,
                 rowid: rowid,
               ),
@@ -57014,6 +61994,8 @@ class $$LearningAssessmentsTableTableManager
                 required bool passed,
                 Value<double?> scorePercent = const Value.absent(),
                 Value<String> evidenceNotes = const Value.absent(),
+                Value<String> rubricScoresJson = const Value.absent(),
+                Value<String?> awardedSkillLevel = const Value.absent(),
                 required int assessedAtUtcMs,
                 Value<int> rowid = const Value.absent(),
               }) => LearningAssessmentsCompanion.insert(
@@ -57023,6 +62005,8 @@ class $$LearningAssessmentsTableTableManager
                 passed: passed,
                 scorePercent: scorePercent,
                 evidenceNotes: evidenceNotes,
+                rubricScoresJson: rubricScoresJson,
+                awardedSkillLevel: awardedSkillLevel,
                 assessedAtUtcMs: assessedAtUtcMs,
                 rowid: rowid,
               ),
@@ -57092,6 +62076,3187 @@ typedef $$LearningAssessmentsTableProcessedTableManager =
       (LearningAssessment, $$LearningAssessmentsTableReferences),
       LearningAssessment,
       PrefetchHooks Function({bool learningItemId})
+    >;
+typedef $$FlashcardDecksTableCreateCompanionBuilder =
+    FlashcardDecksCompanion Function({
+      required String id,
+      required String title,
+      Value<String> description,
+      Value<String?> learningItemId,
+      Value<String> category,
+      Value<int> targetRetentionPercent,
+      Value<int?> newCardsPerDayLimit,
+      Value<int> version,
+      required int createdAtUtcMs,
+      required int updatedAtUtcMs,
+      Value<int?> archivedAtUtcMs,
+      Value<int?> deletedAtUtcMs,
+      Value<int> rowid,
+    });
+typedef $$FlashcardDecksTableUpdateCompanionBuilder =
+    FlashcardDecksCompanion Function({
+      Value<String> id,
+      Value<String> title,
+      Value<String> description,
+      Value<String?> learningItemId,
+      Value<String> category,
+      Value<int> targetRetentionPercent,
+      Value<int?> newCardsPerDayLimit,
+      Value<int> version,
+      Value<int> createdAtUtcMs,
+      Value<int> updatedAtUtcMs,
+      Value<int?> archivedAtUtcMs,
+      Value<int?> deletedAtUtcMs,
+      Value<int> rowid,
+    });
+
+final class $$FlashcardDecksTableReferences
+    extends BaseReferences<_$AppDatabase, $FlashcardDecksTable, FlashcardDeck> {
+  $$FlashcardDecksTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $LearningItemsTable _learningItemIdTable(_$AppDatabase db) => db
+      .learningItems
+      .createAlias('flashcard_decks__learning_item_id__learning_items__id');
+
+  $$LearningItemsTableProcessedTableManager? get learningItemId {
+    final $_column = $_itemColumn<String>('learning_item_id');
+    if ($_column == null) return null;
+    final manager = $$LearningItemsTableTableManager(
+      $_db,
+      $_db.learningItems,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_learningItemIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$FlashcardsTable, List<Flashcard>>
+  _flashcardsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.flashcards,
+    aliasName: 'flashcard_decks__id__flashcards__deck_id',
+  );
+
+  $$FlashcardsTableProcessedTableManager get flashcardsRefs {
+    final manager = $$FlashcardsTableTableManager(
+      $_db,
+      $_db.flashcards,
+    ).filter((f) => f.deckId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_flashcardsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $FlashcardReviewEventsTable,
+    List<FlashcardReviewEvent>
+  >
+  _flashcardReviewEventsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.flashcardReviewEvents,
+        aliasName: 'flashcard_decks__id__flashcard_review_events__deck_id',
+      );
+
+  $$FlashcardReviewEventsTableProcessedTableManager
+  get flashcardReviewEventsRefs {
+    final manager = $$FlashcardReviewEventsTableTableManager(
+      $_db,
+      $_db.flashcardReviewEvents,
+    ).filter((f) => f.deckId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _flashcardReviewEventsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$FlashcardDecksTableFilterComposer
+    extends Composer<_$AppDatabase, $FlashcardDecksTable> {
+  $$FlashcardDecksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get targetRetentionPercent => $composableBuilder(
+    column: $table.targetRetentionPercent,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get newCardsPerDayLimit => $composableBuilder(
+    column: $table.newCardsPerDayLimit,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtUtcMs => $composableBuilder(
+    column: $table.createdAtUtcMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtUtcMs => $composableBuilder(
+    column: $table.updatedAtUtcMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get archivedAtUtcMs => $composableBuilder(
+    column: $table.archivedAtUtcMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAtUtcMs => $composableBuilder(
+    column: $table.deletedAtUtcMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$LearningItemsTableFilterComposer get learningItemId {
+    final $$LearningItemsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.learningItemId,
+      referencedTable: $db.learningItems,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LearningItemsTableFilterComposer(
+            $db: $db,
+            $table: $db.learningItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> flashcardsRefs(
+    Expression<bool> Function($$FlashcardsTableFilterComposer f) f,
+  ) {
+    final $$FlashcardsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.flashcards,
+      getReferencedColumn: (t) => t.deckId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FlashcardsTableFilterComposer(
+            $db: $db,
+            $table: $db.flashcards,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> flashcardReviewEventsRefs(
+    Expression<bool> Function($$FlashcardReviewEventsTableFilterComposer f) f,
+  ) {
+    final $$FlashcardReviewEventsTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.flashcardReviewEvents,
+          getReferencedColumn: (t) => t.deckId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$FlashcardReviewEventsTableFilterComposer(
+                $db: $db,
+                $table: $db.flashcardReviewEvents,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$FlashcardDecksTableOrderingComposer
+    extends Composer<_$AppDatabase, $FlashcardDecksTable> {
+  $$FlashcardDecksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get targetRetentionPercent => $composableBuilder(
+    column: $table.targetRetentionPercent,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get newCardsPerDayLimit => $composableBuilder(
+    column: $table.newCardsPerDayLimit,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtUtcMs => $composableBuilder(
+    column: $table.createdAtUtcMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtUtcMs => $composableBuilder(
+    column: $table.updatedAtUtcMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get archivedAtUtcMs => $composableBuilder(
+    column: $table.archivedAtUtcMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAtUtcMs => $composableBuilder(
+    column: $table.deletedAtUtcMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$LearningItemsTableOrderingComposer get learningItemId {
+    final $$LearningItemsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.learningItemId,
+      referencedTable: $db.learningItems,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LearningItemsTableOrderingComposer(
+            $db: $db,
+            $table: $db.learningItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$FlashcardDecksTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FlashcardDecksTable> {
+  $$FlashcardDecksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => column);
+
+  GeneratedColumn<int> get targetRetentionPercent => $composableBuilder(
+    column: $table.targetRetentionPercent,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get newCardsPerDayLimit => $composableBuilder(
+    column: $table.newCardsPerDayLimit,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAtUtcMs => $composableBuilder(
+    column: $table.createdAtUtcMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAtUtcMs => $composableBuilder(
+    column: $table.updatedAtUtcMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get archivedAtUtcMs => $composableBuilder(
+    column: $table.archivedAtUtcMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get deletedAtUtcMs => $composableBuilder(
+    column: $table.deletedAtUtcMs,
+    builder: (column) => column,
+  );
+
+  $$LearningItemsTableAnnotationComposer get learningItemId {
+    final $$LearningItemsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.learningItemId,
+      referencedTable: $db.learningItems,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LearningItemsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.learningItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> flashcardsRefs<T extends Object>(
+    Expression<T> Function($$FlashcardsTableAnnotationComposer a) f,
+  ) {
+    final $$FlashcardsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.flashcards,
+      getReferencedColumn: (t) => t.deckId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FlashcardsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.flashcards,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> flashcardReviewEventsRefs<T extends Object>(
+    Expression<T> Function($$FlashcardReviewEventsTableAnnotationComposer a) f,
+  ) {
+    final $$FlashcardReviewEventsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.flashcardReviewEvents,
+          getReferencedColumn: (t) => t.deckId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$FlashcardReviewEventsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.flashcardReviewEvents,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$FlashcardDecksTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FlashcardDecksTable,
+          FlashcardDeck,
+          $$FlashcardDecksTableFilterComposer,
+          $$FlashcardDecksTableOrderingComposer,
+          $$FlashcardDecksTableAnnotationComposer,
+          $$FlashcardDecksTableCreateCompanionBuilder,
+          $$FlashcardDecksTableUpdateCompanionBuilder,
+          (FlashcardDeck, $$FlashcardDecksTableReferences),
+          FlashcardDeck,
+          PrefetchHooks Function({
+            bool learningItemId,
+            bool flashcardsRefs,
+            bool flashcardReviewEventsRefs,
+          })
+        > {
+  $$FlashcardDecksTableTableManager(
+    _$AppDatabase db,
+    $FlashcardDecksTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FlashcardDecksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FlashcardDecksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FlashcardDecksTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> description = const Value.absent(),
+                Value<String?> learningItemId = const Value.absent(),
+                Value<String> category = const Value.absent(),
+                Value<int> targetRetentionPercent = const Value.absent(),
+                Value<int?> newCardsPerDayLimit = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<int> createdAtUtcMs = const Value.absent(),
+                Value<int> updatedAtUtcMs = const Value.absent(),
+                Value<int?> archivedAtUtcMs = const Value.absent(),
+                Value<int?> deletedAtUtcMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FlashcardDecksCompanion(
+                id: id,
+                title: title,
+                description: description,
+                learningItemId: learningItemId,
+                category: category,
+                targetRetentionPercent: targetRetentionPercent,
+                newCardsPerDayLimit: newCardsPerDayLimit,
+                version: version,
+                createdAtUtcMs: createdAtUtcMs,
+                updatedAtUtcMs: updatedAtUtcMs,
+                archivedAtUtcMs: archivedAtUtcMs,
+                deletedAtUtcMs: deletedAtUtcMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String title,
+                Value<String> description = const Value.absent(),
+                Value<String?> learningItemId = const Value.absent(),
+                Value<String> category = const Value.absent(),
+                Value<int> targetRetentionPercent = const Value.absent(),
+                Value<int?> newCardsPerDayLimit = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                required int createdAtUtcMs,
+                required int updatedAtUtcMs,
+                Value<int?> archivedAtUtcMs = const Value.absent(),
+                Value<int?> deletedAtUtcMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FlashcardDecksCompanion.insert(
+                id: id,
+                title: title,
+                description: description,
+                learningItemId: learningItemId,
+                category: category,
+                targetRetentionPercent: targetRetentionPercent,
+                newCardsPerDayLimit: newCardsPerDayLimit,
+                version: version,
+                createdAtUtcMs: createdAtUtcMs,
+                updatedAtUtcMs: updatedAtUtcMs,
+                archivedAtUtcMs: archivedAtUtcMs,
+                deletedAtUtcMs: deletedAtUtcMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$FlashcardDecksTable, FlashcardDeck>(table),
+                  $$FlashcardDecksTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                learningItemId = false,
+                flashcardsRefs = false,
+                flashcardReviewEventsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (flashcardsRefs) db.flashcards,
+                    if (flashcardReviewEventsRefs) db.flashcardReviewEvents,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (learningItemId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.learningItemId,
+                            referencedTable: $$FlashcardDecksTableReferences
+                                ._learningItemIdTable(db),
+                            referencedColumn: $$FlashcardDecksTableReferences
+                                ._learningItemIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (flashcardsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          FlashcardDeck,
+                          $FlashcardDecksTable,
+                          Flashcard,
+                          $FlashcardsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$FlashcardDecksTableReferences
+                              ._flashcardsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$FlashcardDecksTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).flashcardsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'deck_id',
+                          typedResults: items,
+                        ),
+                      if (flashcardReviewEventsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          FlashcardDeck,
+                          $FlashcardDecksTable,
+                          FlashcardReviewEvent,
+                          $FlashcardReviewEventsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$FlashcardDecksTableReferences
+                              ._flashcardReviewEventsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$FlashcardDecksTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).flashcardReviewEventsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'deck_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$FlashcardDecksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FlashcardDecksTable,
+      FlashcardDeck,
+      $$FlashcardDecksTableFilterComposer,
+      $$FlashcardDecksTableOrderingComposer,
+      $$FlashcardDecksTableAnnotationComposer,
+      $$FlashcardDecksTableCreateCompanionBuilder,
+      $$FlashcardDecksTableUpdateCompanionBuilder,
+      (FlashcardDeck, $$FlashcardDecksTableReferences),
+      FlashcardDeck,
+      PrefetchHooks Function({
+        bool learningItemId,
+        bool flashcardsRefs,
+        bool flashcardReviewEventsRefs,
+      })
+    >;
+typedef $$FlashcardsTableCreateCompanionBuilder = FlashcardsCompanion Function({
+  required String id,
+  required String deckId,
+  Value<String?> learningItemId,
+  required String frontMarkdown,
+  required String backMarkdown,
+  Value<String> hintText,
+  Value<String> tagsJson,
+  Value<String> cardKind,
+  Value<int> repetitionCount,
+  Value<double> easeFactor,
+  Value<int> intervalDays,
+  required int dueAtUtcMs,
+  Value<int?> lastReviewedAtUtcMs,
+  Value<int> totalReviews,
+  Value<int> lapsesCount,
+  Value<int> knownStreak,
+  Value<String> difficultyStatus,
+  Value<bool> isSuspended,
+  Value<int> version,
+  required int createdAtUtcMs,
+  required int updatedAtUtcMs,
+  Value<int?> archivedAtUtcMs,
+  Value<int?> deletedAtUtcMs,
+  Value<int> rowid,
+});
+typedef $$FlashcardsTableUpdateCompanionBuilder = FlashcardsCompanion Function({
+  Value<String> id,
+  Value<String> deckId,
+  Value<String?> learningItemId,
+  Value<String> frontMarkdown,
+  Value<String> backMarkdown,
+  Value<String> hintText,
+  Value<String> tagsJson,
+  Value<String> cardKind,
+  Value<int> repetitionCount,
+  Value<double> easeFactor,
+  Value<int> intervalDays,
+  Value<int> dueAtUtcMs,
+  Value<int?> lastReviewedAtUtcMs,
+  Value<int> totalReviews,
+  Value<int> lapsesCount,
+  Value<int> knownStreak,
+  Value<String> difficultyStatus,
+  Value<bool> isSuspended,
+  Value<int> version,
+  Value<int> createdAtUtcMs,
+  Value<int> updatedAtUtcMs,
+  Value<int?> archivedAtUtcMs,
+  Value<int?> deletedAtUtcMs,
+  Value<int> rowid,
+});
+
+final class $$FlashcardsTableReferences
+    extends BaseReferences<_$AppDatabase, $FlashcardsTable, Flashcard> {
+  $$FlashcardsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $FlashcardDecksTable _deckIdTable(_$AppDatabase db) =>
+      db.flashcardDecks.createAlias('flashcards__deck_id__flashcard_decks__id');
+
+  $$FlashcardDecksTableProcessedTableManager get deckId {
+    final $_column = $_itemColumn<String>('deck_id')!;
+
+    final manager = $$FlashcardDecksTableTableManager(
+      $_db,
+      $_db.flashcardDecks,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_deckIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $LearningItemsTable _learningItemIdTable(_$AppDatabase db) => db
+      .learningItems
+      .createAlias('flashcards__learning_item_id__learning_items__id');
+
+  $$LearningItemsTableProcessedTableManager? get learningItemId {
+    final $_column = $_itemColumn<String>('learning_item_id');
+    if ($_column == null) return null;
+    final manager = $$LearningItemsTableTableManager(
+      $_db,
+      $_db.learningItems,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_learningItemIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $FlashcardReviewEventsTable,
+    List<FlashcardReviewEvent>
+  >
+  _flashcardReviewEventsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.flashcardReviewEvents,
+        aliasName: 'flashcards__id__flashcard_review_events__card_id',
+      );
+
+  $$FlashcardReviewEventsTableProcessedTableManager
+  get flashcardReviewEventsRefs {
+    final manager = $$FlashcardReviewEventsTableTableManager(
+      $_db,
+      $_db.flashcardReviewEvents,
+    ).filter((f) => f.cardId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _flashcardReviewEventsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$FlashcardsTableFilterComposer
+    extends Composer<_$AppDatabase, $FlashcardsTable> {
+  $$FlashcardsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get frontMarkdown => $composableBuilder(
+    column: $table.frontMarkdown,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get backMarkdown => $composableBuilder(
+    column: $table.backMarkdown,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get hintText => $composableBuilder(
+    column: $table.hintText,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tagsJson => $composableBuilder(
+    column: $table.tagsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cardKind => $composableBuilder(
+    column: $table.cardKind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get repetitionCount => $composableBuilder(
+    column: $table.repetitionCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get easeFactor => $composableBuilder(
+    column: $table.easeFactor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get intervalDays => $composableBuilder(
+    column: $table.intervalDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get dueAtUtcMs => $composableBuilder(
+    column: $table.dueAtUtcMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lastReviewedAtUtcMs => $composableBuilder(
+    column: $table.lastReviewedAtUtcMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get totalReviews => $composableBuilder(
+    column: $table.totalReviews,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lapsesCount => $composableBuilder(
+    column: $table.lapsesCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get knownStreak => $composableBuilder(
+    column: $table.knownStreak,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get difficultyStatus => $composableBuilder(
+    column: $table.difficultyStatus,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isSuspended => $composableBuilder(
+    column: $table.isSuspended,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtUtcMs => $composableBuilder(
+    column: $table.createdAtUtcMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtUtcMs => $composableBuilder(
+    column: $table.updatedAtUtcMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get archivedAtUtcMs => $composableBuilder(
+    column: $table.archivedAtUtcMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAtUtcMs => $composableBuilder(
+    column: $table.deletedAtUtcMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$FlashcardDecksTableFilterComposer get deckId {
+    final $$FlashcardDecksTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.deckId,
+      referencedTable: $db.flashcardDecks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FlashcardDecksTableFilterComposer(
+            $db: $db,
+            $table: $db.flashcardDecks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$LearningItemsTableFilterComposer get learningItemId {
+    final $$LearningItemsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.learningItemId,
+      referencedTable: $db.learningItems,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LearningItemsTableFilterComposer(
+            $db: $db,
+            $table: $db.learningItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> flashcardReviewEventsRefs(
+    Expression<bool> Function($$FlashcardReviewEventsTableFilterComposer f) f,
+  ) {
+    final $$FlashcardReviewEventsTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.flashcardReviewEvents,
+          getReferencedColumn: (t) => t.cardId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$FlashcardReviewEventsTableFilterComposer(
+                $db: $db,
+                $table: $db.flashcardReviewEvents,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$FlashcardsTableOrderingComposer
+    extends Composer<_$AppDatabase, $FlashcardsTable> {
+  $$FlashcardsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get frontMarkdown => $composableBuilder(
+    column: $table.frontMarkdown,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get backMarkdown => $composableBuilder(
+    column: $table.backMarkdown,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get hintText => $composableBuilder(
+    column: $table.hintText,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get tagsJson => $composableBuilder(
+    column: $table.tagsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cardKind => $composableBuilder(
+    column: $table.cardKind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get repetitionCount => $composableBuilder(
+    column: $table.repetitionCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get easeFactor => $composableBuilder(
+    column: $table.easeFactor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get intervalDays => $composableBuilder(
+    column: $table.intervalDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get dueAtUtcMs => $composableBuilder(
+    column: $table.dueAtUtcMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lastReviewedAtUtcMs => $composableBuilder(
+    column: $table.lastReviewedAtUtcMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get totalReviews => $composableBuilder(
+    column: $table.totalReviews,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lapsesCount => $composableBuilder(
+    column: $table.lapsesCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get knownStreak => $composableBuilder(
+    column: $table.knownStreak,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get difficultyStatus => $composableBuilder(
+    column: $table.difficultyStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isSuspended => $composableBuilder(
+    column: $table.isSuspended,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtUtcMs => $composableBuilder(
+    column: $table.createdAtUtcMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtUtcMs => $composableBuilder(
+    column: $table.updatedAtUtcMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get archivedAtUtcMs => $composableBuilder(
+    column: $table.archivedAtUtcMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAtUtcMs => $composableBuilder(
+    column: $table.deletedAtUtcMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$FlashcardDecksTableOrderingComposer get deckId {
+    final $$FlashcardDecksTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.deckId,
+      referencedTable: $db.flashcardDecks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FlashcardDecksTableOrderingComposer(
+            $db: $db,
+            $table: $db.flashcardDecks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$LearningItemsTableOrderingComposer get learningItemId {
+    final $$LearningItemsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.learningItemId,
+      referencedTable: $db.learningItems,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LearningItemsTableOrderingComposer(
+            $db: $db,
+            $table: $db.learningItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$FlashcardsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FlashcardsTable> {
+  $$FlashcardsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get frontMarkdown => $composableBuilder(
+    column: $table.frontMarkdown,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get backMarkdown => $composableBuilder(
+    column: $table.backMarkdown,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get hintText =>
+      $composableBuilder(column: $table.hintText, builder: (column) => column);
+
+  GeneratedColumn<String> get tagsJson =>
+      $composableBuilder(column: $table.tagsJson, builder: (column) => column);
+
+  GeneratedColumn<String> get cardKind =>
+      $composableBuilder(column: $table.cardKind, builder: (column) => column);
+
+  GeneratedColumn<int> get repetitionCount => $composableBuilder(
+    column: $table.repetitionCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get easeFactor => $composableBuilder(
+    column: $table.easeFactor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get intervalDays => $composableBuilder(
+    column: $table.intervalDays,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get dueAtUtcMs => $composableBuilder(
+    column: $table.dueAtUtcMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get lastReviewedAtUtcMs => $composableBuilder(
+    column: $table.lastReviewedAtUtcMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get totalReviews => $composableBuilder(
+    column: $table.totalReviews,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get lapsesCount => $composableBuilder(
+    column: $table.lapsesCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get knownStreak => $composableBuilder(
+    column: $table.knownStreak,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get difficultyStatus => $composableBuilder(
+    column: $table.difficultyStatus,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isSuspended => $composableBuilder(
+    column: $table.isSuspended,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAtUtcMs => $composableBuilder(
+    column: $table.createdAtUtcMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAtUtcMs => $composableBuilder(
+    column: $table.updatedAtUtcMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get archivedAtUtcMs => $composableBuilder(
+    column: $table.archivedAtUtcMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get deletedAtUtcMs => $composableBuilder(
+    column: $table.deletedAtUtcMs,
+    builder: (column) => column,
+  );
+
+  $$FlashcardDecksTableAnnotationComposer get deckId {
+    final $$FlashcardDecksTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.deckId,
+      referencedTable: $db.flashcardDecks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FlashcardDecksTableAnnotationComposer(
+            $db: $db,
+            $table: $db.flashcardDecks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$LearningItemsTableAnnotationComposer get learningItemId {
+    final $$LearningItemsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.learningItemId,
+      referencedTable: $db.learningItems,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LearningItemsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.learningItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> flashcardReviewEventsRefs<T extends Object>(
+    Expression<T> Function($$FlashcardReviewEventsTableAnnotationComposer a) f,
+  ) {
+    final $$FlashcardReviewEventsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.flashcardReviewEvents,
+          getReferencedColumn: (t) => t.cardId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$FlashcardReviewEventsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.flashcardReviewEvents,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$FlashcardsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FlashcardsTable,
+          Flashcard,
+          $$FlashcardsTableFilterComposer,
+          $$FlashcardsTableOrderingComposer,
+          $$FlashcardsTableAnnotationComposer,
+          $$FlashcardsTableCreateCompanionBuilder,
+          $$FlashcardsTableUpdateCompanionBuilder,
+          (Flashcard, $$FlashcardsTableReferences),
+          Flashcard,
+          PrefetchHooks Function({
+            bool deckId,
+            bool learningItemId,
+            bool flashcardReviewEventsRefs,
+          })
+        > {
+  $$FlashcardsTableTableManager(_$AppDatabase db, $FlashcardsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FlashcardsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FlashcardsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FlashcardsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> deckId = const Value.absent(),
+                Value<String?> learningItemId = const Value.absent(),
+                Value<String> frontMarkdown = const Value.absent(),
+                Value<String> backMarkdown = const Value.absent(),
+                Value<String> hintText = const Value.absent(),
+                Value<String> tagsJson = const Value.absent(),
+                Value<String> cardKind = const Value.absent(),
+                Value<int> repetitionCount = const Value.absent(),
+                Value<double> easeFactor = const Value.absent(),
+                Value<int> intervalDays = const Value.absent(),
+                Value<int> dueAtUtcMs = const Value.absent(),
+                Value<int?> lastReviewedAtUtcMs = const Value.absent(),
+                Value<int> totalReviews = const Value.absent(),
+                Value<int> lapsesCount = const Value.absent(),
+                Value<int> knownStreak = const Value.absent(),
+                Value<String> difficultyStatus = const Value.absent(),
+                Value<bool> isSuspended = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<int> createdAtUtcMs = const Value.absent(),
+                Value<int> updatedAtUtcMs = const Value.absent(),
+                Value<int?> archivedAtUtcMs = const Value.absent(),
+                Value<int?> deletedAtUtcMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FlashcardsCompanion(
+                id: id,
+                deckId: deckId,
+                learningItemId: learningItemId,
+                frontMarkdown: frontMarkdown,
+                backMarkdown: backMarkdown,
+                hintText: hintText,
+                tagsJson: tagsJson,
+                cardKind: cardKind,
+                repetitionCount: repetitionCount,
+                easeFactor: easeFactor,
+                intervalDays: intervalDays,
+                dueAtUtcMs: dueAtUtcMs,
+                lastReviewedAtUtcMs: lastReviewedAtUtcMs,
+                totalReviews: totalReviews,
+                lapsesCount: lapsesCount,
+                knownStreak: knownStreak,
+                difficultyStatus: difficultyStatus,
+                isSuspended: isSuspended,
+                version: version,
+                createdAtUtcMs: createdAtUtcMs,
+                updatedAtUtcMs: updatedAtUtcMs,
+                archivedAtUtcMs: archivedAtUtcMs,
+                deletedAtUtcMs: deletedAtUtcMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String deckId,
+                Value<String?> learningItemId = const Value.absent(),
+                required String frontMarkdown,
+                required String backMarkdown,
+                Value<String> hintText = const Value.absent(),
+                Value<String> tagsJson = const Value.absent(),
+                Value<String> cardKind = const Value.absent(),
+                Value<int> repetitionCount = const Value.absent(),
+                Value<double> easeFactor = const Value.absent(),
+                Value<int> intervalDays = const Value.absent(),
+                required int dueAtUtcMs,
+                Value<int?> lastReviewedAtUtcMs = const Value.absent(),
+                Value<int> totalReviews = const Value.absent(),
+                Value<int> lapsesCount = const Value.absent(),
+                Value<int> knownStreak = const Value.absent(),
+                Value<String> difficultyStatus = const Value.absent(),
+                Value<bool> isSuspended = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                required int createdAtUtcMs,
+                required int updatedAtUtcMs,
+                Value<int?> archivedAtUtcMs = const Value.absent(),
+                Value<int?> deletedAtUtcMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FlashcardsCompanion.insert(
+                id: id,
+                deckId: deckId,
+                learningItemId: learningItemId,
+                frontMarkdown: frontMarkdown,
+                backMarkdown: backMarkdown,
+                hintText: hintText,
+                tagsJson: tagsJson,
+                cardKind: cardKind,
+                repetitionCount: repetitionCount,
+                easeFactor: easeFactor,
+                intervalDays: intervalDays,
+                dueAtUtcMs: dueAtUtcMs,
+                lastReviewedAtUtcMs: lastReviewedAtUtcMs,
+                totalReviews: totalReviews,
+                lapsesCount: lapsesCount,
+                knownStreak: knownStreak,
+                difficultyStatus: difficultyStatus,
+                isSuspended: isSuspended,
+                version: version,
+                createdAtUtcMs: createdAtUtcMs,
+                updatedAtUtcMs: updatedAtUtcMs,
+                archivedAtUtcMs: archivedAtUtcMs,
+                deletedAtUtcMs: deletedAtUtcMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$FlashcardsTable, Flashcard>(table),
+                  $$FlashcardsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                deckId = false,
+                learningItemId = false,
+                flashcardReviewEventsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (flashcardReviewEventsRefs) db.flashcardReviewEvents,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (deckId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.deckId,
+                            referencedTable: $$FlashcardsTableReferences
+                                ._deckIdTable(db),
+                            referencedColumn: $$FlashcardsTableReferences
+                                ._deckIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+                        if (learningItemId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.learningItemId,
+                            referencedTable: $$FlashcardsTableReferences
+                                ._learningItemIdTable(db),
+                            referencedColumn: $$FlashcardsTableReferences
+                                ._learningItemIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (flashcardReviewEventsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Flashcard,
+                          $FlashcardsTable,
+                          FlashcardReviewEvent,
+                          $FlashcardReviewEventsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$FlashcardsTableReferences
+                              ._flashcardReviewEventsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$FlashcardsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).flashcardReviewEventsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'card_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$FlashcardsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FlashcardsTable,
+      Flashcard,
+      $$FlashcardsTableFilterComposer,
+      $$FlashcardsTableOrderingComposer,
+      $$FlashcardsTableAnnotationComposer,
+      $$FlashcardsTableCreateCompanionBuilder,
+      $$FlashcardsTableUpdateCompanionBuilder,
+      (Flashcard, $$FlashcardsTableReferences),
+      Flashcard,
+      PrefetchHooks Function({
+        bool deckId,
+        bool learningItemId,
+        bool flashcardReviewEventsRefs,
+      })
+    >;
+typedef $$FlashcardReviewEventsTableCreateCompanionBuilder =
+    FlashcardReviewEventsCompanion Function({
+      required String id,
+      required String cardId,
+      required String deckId,
+      Value<String?> sessionId,
+      required int reviewedAtUtcMs,
+      required String rating,
+      required int qualityScore,
+      required int previousIntervalDays,
+      required int newIntervalDays,
+      required double previousEaseFactor,
+      required double newEaseFactor,
+      Value<int?> responseMillis,
+      Value<String> algorithmVersion,
+      required String algorithmExplanation,
+      Value<String?> idempotencyKey,
+      Value<int> rowid,
+    });
+typedef $$FlashcardReviewEventsTableUpdateCompanionBuilder =
+    FlashcardReviewEventsCompanion Function({
+      Value<String> id,
+      Value<String> cardId,
+      Value<String> deckId,
+      Value<String?> sessionId,
+      Value<int> reviewedAtUtcMs,
+      Value<String> rating,
+      Value<int> qualityScore,
+      Value<int> previousIntervalDays,
+      Value<int> newIntervalDays,
+      Value<double> previousEaseFactor,
+      Value<double> newEaseFactor,
+      Value<int?> responseMillis,
+      Value<String> algorithmVersion,
+      Value<String> algorithmExplanation,
+      Value<String?> idempotencyKey,
+      Value<int> rowid,
+    });
+
+final class $$FlashcardReviewEventsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $FlashcardReviewEventsTable,
+          FlashcardReviewEvent
+        > {
+  $$FlashcardReviewEventsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $FlashcardsTable _cardIdTable(_$AppDatabase db) => db.flashcards
+      .createAlias('flashcard_review_events__card_id__flashcards__id');
+
+  $$FlashcardsTableProcessedTableManager get cardId {
+    final $_column = $_itemColumn<String>('card_id')!;
+
+    final manager = $$FlashcardsTableTableManager(
+      $_db,
+      $_db.flashcards,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_cardIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $FlashcardDecksTable _deckIdTable(_$AppDatabase db) => db
+      .flashcardDecks
+      .createAlias('flashcard_review_events__deck_id__flashcard_decks__id');
+
+  $$FlashcardDecksTableProcessedTableManager get deckId {
+    final $_column = $_itemColumn<String>('deck_id')!;
+
+    final manager = $$FlashcardDecksTableTableManager(
+      $_db,
+      $_db.flashcardDecks,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_deckIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $LearningSessionsTable _sessionIdTable(_$AppDatabase db) =>
+      db.learningSessions.createAlias(
+        'flashcard_review_events__session_id__learning_sessions__id',
+      );
+
+  $$LearningSessionsTableProcessedTableManager? get sessionId {
+    final $_column = $_itemColumn<String>('session_id');
+    if ($_column == null) return null;
+    final manager = $$LearningSessionsTableTableManager(
+      $_db,
+      $_db.learningSessions,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_sessionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$FlashcardReviewEventsTableFilterComposer
+    extends Composer<_$AppDatabase, $FlashcardReviewEventsTable> {
+  $$FlashcardReviewEventsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get reviewedAtUtcMs => $composableBuilder(
+    column: $table.reviewedAtUtcMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get rating => $composableBuilder(
+    column: $table.rating,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get qualityScore => $composableBuilder(
+    column: $table.qualityScore,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get previousIntervalDays => $composableBuilder(
+    column: $table.previousIntervalDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get newIntervalDays => $composableBuilder(
+    column: $table.newIntervalDays,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get previousEaseFactor => $composableBuilder(
+    column: $table.previousEaseFactor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get newEaseFactor => $composableBuilder(
+    column: $table.newEaseFactor,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get responseMillis => $composableBuilder(
+    column: $table.responseMillis,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get algorithmVersion => $composableBuilder(
+    column: $table.algorithmVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get algorithmExplanation => $composableBuilder(
+    column: $table.algorithmExplanation,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get idempotencyKey => $composableBuilder(
+    column: $table.idempotencyKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$FlashcardsTableFilterComposer get cardId {
+    final $$FlashcardsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.cardId,
+      referencedTable: $db.flashcards,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FlashcardsTableFilterComposer(
+            $db: $db,
+            $table: $db.flashcards,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$FlashcardDecksTableFilterComposer get deckId {
+    final $$FlashcardDecksTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.deckId,
+      referencedTable: $db.flashcardDecks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FlashcardDecksTableFilterComposer(
+            $db: $db,
+            $table: $db.flashcardDecks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$LearningSessionsTableFilterComposer get sessionId {
+    final $$LearningSessionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sessionId,
+      referencedTable: $db.learningSessions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LearningSessionsTableFilterComposer(
+            $db: $db,
+            $table: $db.learningSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$FlashcardReviewEventsTableOrderingComposer
+    extends Composer<_$AppDatabase, $FlashcardReviewEventsTable> {
+  $$FlashcardReviewEventsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get reviewedAtUtcMs => $composableBuilder(
+    column: $table.reviewedAtUtcMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get rating => $composableBuilder(
+    column: $table.rating,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get qualityScore => $composableBuilder(
+    column: $table.qualityScore,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get previousIntervalDays => $composableBuilder(
+    column: $table.previousIntervalDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get newIntervalDays => $composableBuilder(
+    column: $table.newIntervalDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get previousEaseFactor => $composableBuilder(
+    column: $table.previousEaseFactor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get newEaseFactor => $composableBuilder(
+    column: $table.newEaseFactor,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get responseMillis => $composableBuilder(
+    column: $table.responseMillis,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get algorithmVersion => $composableBuilder(
+    column: $table.algorithmVersion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get algorithmExplanation => $composableBuilder(
+    column: $table.algorithmExplanation,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get idempotencyKey => $composableBuilder(
+    column: $table.idempotencyKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$FlashcardsTableOrderingComposer get cardId {
+    final $$FlashcardsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.cardId,
+      referencedTable: $db.flashcards,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FlashcardsTableOrderingComposer(
+            $db: $db,
+            $table: $db.flashcards,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$FlashcardDecksTableOrderingComposer get deckId {
+    final $$FlashcardDecksTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.deckId,
+      referencedTable: $db.flashcardDecks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FlashcardDecksTableOrderingComposer(
+            $db: $db,
+            $table: $db.flashcardDecks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$LearningSessionsTableOrderingComposer get sessionId {
+    final $$LearningSessionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sessionId,
+      referencedTable: $db.learningSessions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LearningSessionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.learningSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$FlashcardReviewEventsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FlashcardReviewEventsTable> {
+  $$FlashcardReviewEventsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get reviewedAtUtcMs => $composableBuilder(
+    column: $table.reviewedAtUtcMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get rating =>
+      $composableBuilder(column: $table.rating, builder: (column) => column);
+
+  GeneratedColumn<int> get qualityScore => $composableBuilder(
+    column: $table.qualityScore,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get previousIntervalDays => $composableBuilder(
+    column: $table.previousIntervalDays,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get newIntervalDays => $composableBuilder(
+    column: $table.newIntervalDays,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get previousEaseFactor => $composableBuilder(
+    column: $table.previousEaseFactor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get newEaseFactor => $composableBuilder(
+    column: $table.newEaseFactor,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get responseMillis => $composableBuilder(
+    column: $table.responseMillis,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get algorithmVersion => $composableBuilder(
+    column: $table.algorithmVersion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get algorithmExplanation => $composableBuilder(
+    column: $table.algorithmExplanation,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get idempotencyKey => $composableBuilder(
+    column: $table.idempotencyKey,
+    builder: (column) => column,
+  );
+
+  $$FlashcardsTableAnnotationComposer get cardId {
+    final $$FlashcardsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.cardId,
+      referencedTable: $db.flashcards,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FlashcardsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.flashcards,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$FlashcardDecksTableAnnotationComposer get deckId {
+    final $$FlashcardDecksTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.deckId,
+      referencedTable: $db.flashcardDecks,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FlashcardDecksTableAnnotationComposer(
+            $db: $db,
+            $table: $db.flashcardDecks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$LearningSessionsTableAnnotationComposer get sessionId {
+    final $$LearningSessionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sessionId,
+      referencedTable: $db.learningSessions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LearningSessionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.learningSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$FlashcardReviewEventsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FlashcardReviewEventsTable,
+          FlashcardReviewEvent,
+          $$FlashcardReviewEventsTableFilterComposer,
+          $$FlashcardReviewEventsTableOrderingComposer,
+          $$FlashcardReviewEventsTableAnnotationComposer,
+          $$FlashcardReviewEventsTableCreateCompanionBuilder,
+          $$FlashcardReviewEventsTableUpdateCompanionBuilder,
+          (FlashcardReviewEvent, $$FlashcardReviewEventsTableReferences),
+          FlashcardReviewEvent,
+          PrefetchHooks Function({bool cardId, bool deckId, bool sessionId})
+        > {
+  $$FlashcardReviewEventsTableTableManager(
+    _$AppDatabase db,
+    $FlashcardReviewEventsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FlashcardReviewEventsTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$FlashcardReviewEventsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$FlashcardReviewEventsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> cardId = const Value.absent(),
+                Value<String> deckId = const Value.absent(),
+                Value<String?> sessionId = const Value.absent(),
+                Value<int> reviewedAtUtcMs = const Value.absent(),
+                Value<String> rating = const Value.absent(),
+                Value<int> qualityScore = const Value.absent(),
+                Value<int> previousIntervalDays = const Value.absent(),
+                Value<int> newIntervalDays = const Value.absent(),
+                Value<double> previousEaseFactor = const Value.absent(),
+                Value<double> newEaseFactor = const Value.absent(),
+                Value<int?> responseMillis = const Value.absent(),
+                Value<String> algorithmVersion = const Value.absent(),
+                Value<String> algorithmExplanation = const Value.absent(),
+                Value<String?> idempotencyKey = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FlashcardReviewEventsCompanion(
+                id: id,
+                cardId: cardId,
+                deckId: deckId,
+                sessionId: sessionId,
+                reviewedAtUtcMs: reviewedAtUtcMs,
+                rating: rating,
+                qualityScore: qualityScore,
+                previousIntervalDays: previousIntervalDays,
+                newIntervalDays: newIntervalDays,
+                previousEaseFactor: previousEaseFactor,
+                newEaseFactor: newEaseFactor,
+                responseMillis: responseMillis,
+                algorithmVersion: algorithmVersion,
+                algorithmExplanation: algorithmExplanation,
+                idempotencyKey: idempotencyKey,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String cardId,
+                required String deckId,
+                Value<String?> sessionId = const Value.absent(),
+                required int reviewedAtUtcMs,
+                required String rating,
+                required int qualityScore,
+                required int previousIntervalDays,
+                required int newIntervalDays,
+                required double previousEaseFactor,
+                required double newEaseFactor,
+                Value<int?> responseMillis = const Value.absent(),
+                Value<String> algorithmVersion = const Value.absent(),
+                required String algorithmExplanation,
+                Value<String?> idempotencyKey = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => FlashcardReviewEventsCompanion.insert(
+                id: id,
+                cardId: cardId,
+                deckId: deckId,
+                sessionId: sessionId,
+                reviewedAtUtcMs: reviewedAtUtcMs,
+                rating: rating,
+                qualityScore: qualityScore,
+                previousIntervalDays: previousIntervalDays,
+                newIntervalDays: newIntervalDays,
+                previousEaseFactor: previousEaseFactor,
+                newEaseFactor: newEaseFactor,
+                responseMillis: responseMillis,
+                algorithmVersion: algorithmVersion,
+                algorithmExplanation: algorithmExplanation,
+                idempotencyKey: idempotencyKey,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $FlashcardReviewEventsTable,
+                    FlashcardReviewEvent
+                  >(table),
+                  $$FlashcardReviewEventsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({cardId = false, deckId = false, sessionId = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (cardId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.cardId,
+                            referencedTable:
+                                $$FlashcardReviewEventsTableReferences
+                                    ._cardIdTable(db),
+                            referencedColumn:
+                                $$FlashcardReviewEventsTableReferences
+                                    ._cardIdTable(db)
+                                    .id,
+                          ) as T;
+                        }
+                        if (deckId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.deckId,
+                            referencedTable:
+                                $$FlashcardReviewEventsTableReferences
+                                    ._deckIdTable(db),
+                            referencedColumn:
+                                $$FlashcardReviewEventsTableReferences
+                                    ._deckIdTable(db)
+                                    .id,
+                          ) as T;
+                        }
+                        if (sessionId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.sessionId,
+                            referencedTable:
+                                $$FlashcardReviewEventsTableReferences
+                                    ._sessionIdTable(db),
+                            referencedColumn:
+                                $$FlashcardReviewEventsTableReferences
+                                    ._sessionIdTable(db)
+                                    .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$FlashcardReviewEventsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FlashcardReviewEventsTable,
+      FlashcardReviewEvent,
+      $$FlashcardReviewEventsTableFilterComposer,
+      $$FlashcardReviewEventsTableOrderingComposer,
+      $$FlashcardReviewEventsTableAnnotationComposer,
+      $$FlashcardReviewEventsTableCreateCompanionBuilder,
+      $$FlashcardReviewEventsTableUpdateCompanionBuilder,
+      (FlashcardReviewEvent, $$FlashcardReviewEventsTableReferences),
+      FlashcardReviewEvent,
+      PrefetchHooks Function({bool cardId, bool deckId, bool sessionId})
+    >;
+typedef $$SkillRubricCriteriaTableCreateCompanionBuilder =
+    SkillRubricCriteriaCompanion Function({
+      required String id,
+      required String learningItemId,
+      required String title,
+      Value<String> description,
+      Value<int> weight,
+      Value<double> passingThresholdPercent,
+      Value<String> targetLevel,
+      Value<int> sortOrder,
+      required int createdAtUtcMs,
+      required int updatedAtUtcMs,
+      Value<int> rowid,
+    });
+typedef $$SkillRubricCriteriaTableUpdateCompanionBuilder =
+    SkillRubricCriteriaCompanion Function({
+      Value<String> id,
+      Value<String> learningItemId,
+      Value<String> title,
+      Value<String> description,
+      Value<int> weight,
+      Value<double> passingThresholdPercent,
+      Value<String> targetLevel,
+      Value<int> sortOrder,
+      Value<int> createdAtUtcMs,
+      Value<int> updatedAtUtcMs,
+      Value<int> rowid,
+    });
+
+final class $$SkillRubricCriteriaTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $SkillRubricCriteriaTable,
+          SkillRubricCriteriaData
+        > {
+  $$SkillRubricCriteriaTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $LearningItemsTable _learningItemIdTable(_$AppDatabase db) =>
+      db.learningItems.createAlias(
+        'skill_rubric_criteria__learning_item_id__learning_items__id',
+      );
+
+  $$LearningItemsTableProcessedTableManager get learningItemId {
+    final $_column = $_itemColumn<String>('learning_item_id')!;
+
+    final manager = $$LearningItemsTableTableManager(
+      $_db,
+      $_db.learningItems,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_learningItemIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$SkillRubricCriteriaTableFilterComposer
+    extends Composer<_$AppDatabase, $SkillRubricCriteriaTable> {
+  $$SkillRubricCriteriaTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get weight => $composableBuilder(
+    column: $table.weight,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get passingThresholdPercent => $composableBuilder(
+    column: $table.passingThresholdPercent,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get targetLevel => $composableBuilder(
+    column: $table.targetLevel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAtUtcMs => $composableBuilder(
+    column: $table.createdAtUtcMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtUtcMs => $composableBuilder(
+    column: $table.updatedAtUtcMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$LearningItemsTableFilterComposer get learningItemId {
+    final $$LearningItemsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.learningItemId,
+      referencedTable: $db.learningItems,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LearningItemsTableFilterComposer(
+            $db: $db,
+            $table: $db.learningItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SkillRubricCriteriaTableOrderingComposer
+    extends Composer<_$AppDatabase, $SkillRubricCriteriaTable> {
+  $$SkillRubricCriteriaTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get weight => $composableBuilder(
+    column: $table.weight,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get passingThresholdPercent => $composableBuilder(
+    column: $table.passingThresholdPercent,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get targetLevel => $composableBuilder(
+    column: $table.targetLevel,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAtUtcMs => $composableBuilder(
+    column: $table.createdAtUtcMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtUtcMs => $composableBuilder(
+    column: $table.updatedAtUtcMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$LearningItemsTableOrderingComposer get learningItemId {
+    final $$LearningItemsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.learningItemId,
+      referencedTable: $db.learningItems,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LearningItemsTableOrderingComposer(
+            $db: $db,
+            $table: $db.learningItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SkillRubricCriteriaTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SkillRubricCriteriaTable> {
+  $$SkillRubricCriteriaTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get weight =>
+      $composableBuilder(column: $table.weight, builder: (column) => column);
+
+  GeneratedColumn<double> get passingThresholdPercent => $composableBuilder(
+    column: $table.passingThresholdPercent,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get targetLevel => $composableBuilder(
+    column: $table.targetLevel,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAtUtcMs => $composableBuilder(
+    column: $table.createdAtUtcMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAtUtcMs => $composableBuilder(
+    column: $table.updatedAtUtcMs,
+    builder: (column) => column,
+  );
+
+  $$LearningItemsTableAnnotationComposer get learningItemId {
+    final $$LearningItemsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.learningItemId,
+      referencedTable: $db.learningItems,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$LearningItemsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.learningItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SkillRubricCriteriaTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SkillRubricCriteriaTable,
+          SkillRubricCriteriaData,
+          $$SkillRubricCriteriaTableFilterComposer,
+          $$SkillRubricCriteriaTableOrderingComposer,
+          $$SkillRubricCriteriaTableAnnotationComposer,
+          $$SkillRubricCriteriaTableCreateCompanionBuilder,
+          $$SkillRubricCriteriaTableUpdateCompanionBuilder,
+          (SkillRubricCriteriaData, $$SkillRubricCriteriaTableReferences),
+          SkillRubricCriteriaData,
+          PrefetchHooks Function({bool learningItemId})
+        > {
+  $$SkillRubricCriteriaTableTableManager(
+    _$AppDatabase db,
+    $SkillRubricCriteriaTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SkillRubricCriteriaTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SkillRubricCriteriaTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$SkillRubricCriteriaTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> learningItemId = const Value.absent(),
+                Value<String> title = const Value.absent(),
+                Value<String> description = const Value.absent(),
+                Value<int> weight = const Value.absent(),
+                Value<double> passingThresholdPercent = const Value.absent(),
+                Value<String> targetLevel = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<int> createdAtUtcMs = const Value.absent(),
+                Value<int> updatedAtUtcMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SkillRubricCriteriaCompanion(
+                id: id,
+                learningItemId: learningItemId,
+                title: title,
+                description: description,
+                weight: weight,
+                passingThresholdPercent: passingThresholdPercent,
+                targetLevel: targetLevel,
+                sortOrder: sortOrder,
+                createdAtUtcMs: createdAtUtcMs,
+                updatedAtUtcMs: updatedAtUtcMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String learningItemId,
+                required String title,
+                Value<String> description = const Value.absent(),
+                Value<int> weight = const Value.absent(),
+                Value<double> passingThresholdPercent = const Value.absent(),
+                Value<String> targetLevel = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                required int createdAtUtcMs,
+                required int updatedAtUtcMs,
+                Value<int> rowid = const Value.absent(),
+              }) => SkillRubricCriteriaCompanion.insert(
+                id: id,
+                learningItemId: learningItemId,
+                title: title,
+                description: description,
+                weight: weight,
+                passingThresholdPercent: passingThresholdPercent,
+                targetLevel: targetLevel,
+                sortOrder: sortOrder,
+                createdAtUtcMs: createdAtUtcMs,
+                updatedAtUtcMs: updatedAtUtcMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $SkillRubricCriteriaTable,
+                    SkillRubricCriteriaData
+                  >(table),
+                  $$SkillRubricCriteriaTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({learningItemId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (learningItemId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.learningItemId,
+                        referencedTable: $$SkillRubricCriteriaTableReferences
+                            ._learningItemIdTable(db),
+                        referencedColumn: $$SkillRubricCriteriaTableReferences
+                            ._learningItemIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$SkillRubricCriteriaTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SkillRubricCriteriaTable,
+      SkillRubricCriteriaData,
+      $$SkillRubricCriteriaTableFilterComposer,
+      $$SkillRubricCriteriaTableOrderingComposer,
+      $$SkillRubricCriteriaTableAnnotationComposer,
+      $$SkillRubricCriteriaTableCreateCompanionBuilder,
+      $$SkillRubricCriteriaTableUpdateCompanionBuilder,
+      (SkillRubricCriteriaData, $$SkillRubricCriteriaTableReferences),
+      SkillRubricCriteriaData,
+      PrefetchHooks Function({bool learningItemId})
+    >;
+typedef $$AchievementPreferencesTableCreateCompanionBuilder =
+    AchievementPreferencesCompanion Function({
+      required String id,
+      Value<bool> achievementsEnabled,
+      Value<bool> showCelebrationBanners,
+      required int updatedAtUtcMs,
+      Value<int> rowid,
+    });
+typedef $$AchievementPreferencesTableUpdateCompanionBuilder =
+    AchievementPreferencesCompanion Function({
+      Value<String> id,
+      Value<bool> achievementsEnabled,
+      Value<bool> showCelebrationBanners,
+      Value<int> updatedAtUtcMs,
+      Value<int> rowid,
+    });
+
+class $$AchievementPreferencesTableFilterComposer
+    extends Composer<_$AppDatabase, $AchievementPreferencesTable> {
+  $$AchievementPreferencesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get achievementsEnabled => $composableBuilder(
+    column: $table.achievementsEnabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get showCelebrationBanners => $composableBuilder(
+    column: $table.showCelebrationBanners,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtUtcMs => $composableBuilder(
+    column: $table.updatedAtUtcMs,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$AchievementPreferencesTableOrderingComposer
+    extends Composer<_$AppDatabase, $AchievementPreferencesTable> {
+  $$AchievementPreferencesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get achievementsEnabled => $composableBuilder(
+    column: $table.achievementsEnabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get showCelebrationBanners => $composableBuilder(
+    column: $table.showCelebrationBanners,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtUtcMs => $composableBuilder(
+    column: $table.updatedAtUtcMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$AchievementPreferencesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AchievementPreferencesTable> {
+  $$AchievementPreferencesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<bool> get achievementsEnabled => $composableBuilder(
+    column: $table.achievementsEnabled,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get showCelebrationBanners => $composableBuilder(
+    column: $table.showCelebrationBanners,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAtUtcMs => $composableBuilder(
+    column: $table.updatedAtUtcMs,
+    builder: (column) => column,
+  );
+}
+
+class $$AchievementPreferencesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AchievementPreferencesTable,
+          AchievementPreference,
+          $$AchievementPreferencesTableFilterComposer,
+          $$AchievementPreferencesTableOrderingComposer,
+          $$AchievementPreferencesTableAnnotationComposer,
+          $$AchievementPreferencesTableCreateCompanionBuilder,
+          $$AchievementPreferencesTableUpdateCompanionBuilder,
+          (
+            AchievementPreference,
+            BaseReferences<
+              _$AppDatabase,
+              $AchievementPreferencesTable,
+              AchievementPreference
+            >,
+          ),
+          AchievementPreference,
+          PrefetchHooks Function()
+        > {
+  $$AchievementPreferencesTableTableManager(
+    _$AppDatabase db,
+    $AchievementPreferencesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AchievementPreferencesTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$AchievementPreferencesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$AchievementPreferencesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<bool> achievementsEnabled = const Value.absent(),
+                Value<bool> showCelebrationBanners = const Value.absent(),
+                Value<int> updatedAtUtcMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AchievementPreferencesCompanion(
+                id: id,
+                achievementsEnabled: achievementsEnabled,
+                showCelebrationBanners: showCelebrationBanners,
+                updatedAtUtcMs: updatedAtUtcMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<bool> achievementsEnabled = const Value.absent(),
+                Value<bool> showCelebrationBanners = const Value.absent(),
+                required int updatedAtUtcMs,
+                Value<int> rowid = const Value.absent(),
+              }) => AchievementPreferencesCompanion.insert(
+                id: id,
+                achievementsEnabled: achievementsEnabled,
+                showCelebrationBanners: showCelebrationBanners,
+                updatedAtUtcMs: updatedAtUtcMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $AchievementPreferencesTable,
+                    AchievementPreference
+                  >(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $AchievementPreferencesTable,
+                    AchievementPreference
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$AchievementPreferencesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AchievementPreferencesTable,
+      AchievementPreference,
+      $$AchievementPreferencesTableFilterComposer,
+      $$AchievementPreferencesTableOrderingComposer,
+      $$AchievementPreferencesTableAnnotationComposer,
+      $$AchievementPreferencesTableCreateCompanionBuilder,
+      $$AchievementPreferencesTableUpdateCompanionBuilder,
+      (
+        AchievementPreference,
+        BaseReferences<
+          _$AppDatabase,
+          $AchievementPreferencesTable,
+          AchievementPreference
+        >,
+      ),
+      AchievementPreference,
+      PrefetchHooks Function()
+    >;
+typedef $$AchievementUnlockEventsTableCreateCompanionBuilder =
+    AchievementUnlockEventsCompanion Function({
+      required String id,
+      required String achievementKey,
+      required int unlockedAtUtcMs,
+      required String evidenceSummary,
+      Value<int?> acknowledgedAtUtcMs,
+      Value<int> rowid,
+    });
+typedef $$AchievementUnlockEventsTableUpdateCompanionBuilder =
+    AchievementUnlockEventsCompanion Function({
+      Value<String> id,
+      Value<String> achievementKey,
+      Value<int> unlockedAtUtcMs,
+      Value<String> evidenceSummary,
+      Value<int?> acknowledgedAtUtcMs,
+      Value<int> rowid,
+    });
+
+class $$AchievementUnlockEventsTableFilterComposer
+    extends Composer<_$AppDatabase, $AchievementUnlockEventsTable> {
+  $$AchievementUnlockEventsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get achievementKey => $composableBuilder(
+    column: $table.achievementKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get unlockedAtUtcMs => $composableBuilder(
+    column: $table.unlockedAtUtcMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get evidenceSummary => $composableBuilder(
+    column: $table.evidenceSummary,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get acknowledgedAtUtcMs => $composableBuilder(
+    column: $table.acknowledgedAtUtcMs,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$AchievementUnlockEventsTableOrderingComposer
+    extends Composer<_$AppDatabase, $AchievementUnlockEventsTable> {
+  $$AchievementUnlockEventsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get achievementKey => $composableBuilder(
+    column: $table.achievementKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get unlockedAtUtcMs => $composableBuilder(
+    column: $table.unlockedAtUtcMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get evidenceSummary => $composableBuilder(
+    column: $table.evidenceSummary,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get acknowledgedAtUtcMs => $composableBuilder(
+    column: $table.acknowledgedAtUtcMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$AchievementUnlockEventsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AchievementUnlockEventsTable> {
+  $$AchievementUnlockEventsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get achievementKey => $composableBuilder(
+    column: $table.achievementKey,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get unlockedAtUtcMs => $composableBuilder(
+    column: $table.unlockedAtUtcMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get evidenceSummary => $composableBuilder(
+    column: $table.evidenceSummary,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get acknowledgedAtUtcMs => $composableBuilder(
+    column: $table.acknowledgedAtUtcMs,
+    builder: (column) => column,
+  );
+}
+
+class $$AchievementUnlockEventsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AchievementUnlockEventsTable,
+          AchievementUnlockEvent,
+          $$AchievementUnlockEventsTableFilterComposer,
+          $$AchievementUnlockEventsTableOrderingComposer,
+          $$AchievementUnlockEventsTableAnnotationComposer,
+          $$AchievementUnlockEventsTableCreateCompanionBuilder,
+          $$AchievementUnlockEventsTableUpdateCompanionBuilder,
+          (
+            AchievementUnlockEvent,
+            BaseReferences<
+              _$AppDatabase,
+              $AchievementUnlockEventsTable,
+              AchievementUnlockEvent
+            >,
+          ),
+          AchievementUnlockEvent,
+          PrefetchHooks Function()
+        > {
+  $$AchievementUnlockEventsTableTableManager(
+    _$AppDatabase db,
+    $AchievementUnlockEventsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AchievementUnlockEventsTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$AchievementUnlockEventsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$AchievementUnlockEventsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> achievementKey = const Value.absent(),
+                Value<int> unlockedAtUtcMs = const Value.absent(),
+                Value<String> evidenceSummary = const Value.absent(),
+                Value<int?> acknowledgedAtUtcMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AchievementUnlockEventsCompanion(
+                id: id,
+                achievementKey: achievementKey,
+                unlockedAtUtcMs: unlockedAtUtcMs,
+                evidenceSummary: evidenceSummary,
+                acknowledgedAtUtcMs: acknowledgedAtUtcMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String achievementKey,
+                required int unlockedAtUtcMs,
+                required String evidenceSummary,
+                Value<int?> acknowledgedAtUtcMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AchievementUnlockEventsCompanion.insert(
+                id: id,
+                achievementKey: achievementKey,
+                unlockedAtUtcMs: unlockedAtUtcMs,
+                evidenceSummary: evidenceSummary,
+                acknowledgedAtUtcMs: acknowledgedAtUtcMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $AchievementUnlockEventsTable,
+                    AchievementUnlockEvent
+                  >(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $AchievementUnlockEventsTable,
+                    AchievementUnlockEvent
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$AchievementUnlockEventsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AchievementUnlockEventsTable,
+      AchievementUnlockEvent,
+      $$AchievementUnlockEventsTableFilterComposer,
+      $$AchievementUnlockEventsTableOrderingComposer,
+      $$AchievementUnlockEventsTableAnnotationComposer,
+      $$AchievementUnlockEventsTableCreateCompanionBuilder,
+      $$AchievementUnlockEventsTableUpdateCompanionBuilder,
+      (
+        AchievementUnlockEvent,
+        BaseReferences<
+          _$AppDatabase,
+          $AchievementUnlockEventsTable,
+          AchievementUnlockEvent
+        >,
+      ),
+      AchievementUnlockEvent,
+      PrefetchHooks Function()
     >;
 typedef $$ProjectsTableCreateCompanionBuilder = ProjectsCompanion Function({
   required String id,
@@ -81554,6 +89719,24 @@ class $AppDatabaseManager {
       $$LearningResourcesTableTableManager(_db, _db.learningResources);
   $$LearningAssessmentsTableTableManager get learningAssessments =>
       $$LearningAssessmentsTableTableManager(_db, _db.learningAssessments);
+  $$FlashcardDecksTableTableManager get flashcardDecks =>
+      $$FlashcardDecksTableTableManager(_db, _db.flashcardDecks);
+  $$FlashcardsTableTableManager get flashcards =>
+      $$FlashcardsTableTableManager(_db, _db.flashcards);
+  $$FlashcardReviewEventsTableTableManager get flashcardReviewEvents =>
+      $$FlashcardReviewEventsTableTableManager(_db, _db.flashcardReviewEvents);
+  $$SkillRubricCriteriaTableTableManager get skillRubricCriteria =>
+      $$SkillRubricCriteriaTableTableManager(_db, _db.skillRubricCriteria);
+  $$AchievementPreferencesTableTableManager get achievementPreferences =>
+      $$AchievementPreferencesTableTableManager(
+        _db,
+        _db.achievementPreferences,
+      );
+  $$AchievementUnlockEventsTableTableManager get achievementUnlockEvents =>
+      $$AchievementUnlockEventsTableTableManager(
+        _db,
+        _db.achievementUnlockEvents,
+      );
   $$ProjectsTableTableManager get projects =>
       $$ProjectsTableTableManager(_db, _db.projects);
   $$MilestonesTableTableManager get milestones =>

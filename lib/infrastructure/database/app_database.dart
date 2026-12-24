@@ -281,7 +281,137 @@ class LearningAssessments extends Table {
   BoolColumn get passed => boolean()();
   RealColumn get scorePercent => real().nullable()();
   TextColumn get evidenceNotes => text().withDefault(const Constant(''))();
+  TextColumn get rubricScoresJson => text().withDefault(const Constant('[]'))();
+  TextColumn get awardedSkillLevel => text().nullable()();
   IntColumn get assessedAtUtcMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class FlashcardDecks extends Table {
+  TextColumn get id => text()();
+  TextColumn get title => text()();
+  TextColumn get description => text().withDefault(const Constant(''))();
+  TextColumn get learningItemId => text().nullable().references(
+    LearningItems,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+  TextColumn get category => text().withDefault(const Constant(''))();
+  IntColumn get targetRetentionPercent =>
+      integer().withDefault(const Constant(90))();
+  IntColumn get newCardsPerDayLimit => integer().nullable()();
+  IntColumn get version => integer().withDefault(const Constant(1))();
+  IntColumn get createdAtUtcMs => integer()();
+  IntColumn get updatedAtUtcMs => integer()();
+  IntColumn get archivedAtUtcMs => integer().nullable()();
+  IntColumn get deletedAtUtcMs => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class Flashcards extends Table {
+  TextColumn get id => text()();
+  TextColumn get deckId =>
+      text().references(FlashcardDecks, #id, onDelete: KeyAction.cascade)();
+  TextColumn get learningItemId => text().nullable().references(
+    LearningItems,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+  TextColumn get frontMarkdown => text()();
+  TextColumn get backMarkdown => text()();
+  TextColumn get hintText => text().withDefault(const Constant(''))();
+  TextColumn get tagsJson => text().withDefault(const Constant('[]'))();
+  TextColumn get cardKind => text().withDefault(const Constant('basic'))();
+  IntColumn get repetitionCount => integer().withDefault(const Constant(0))();
+  RealColumn get easeFactor => real().withDefault(const Constant(2.5))();
+  IntColumn get intervalDays => integer().withDefault(const Constant(0))();
+  IntColumn get dueAtUtcMs => integer()();
+  IntColumn get lastReviewedAtUtcMs => integer().nullable()();
+  IntColumn get totalReviews => integer().withDefault(const Constant(0))();
+  IntColumn get lapsesCount => integer().withDefault(const Constant(0))();
+  IntColumn get knownStreak => integer().withDefault(const Constant(0))();
+  TextColumn get difficultyStatus =>
+      text().withDefault(const Constant('newCard'))();
+  BoolColumn get isSuspended => boolean().withDefault(const Constant(false))();
+  IntColumn get version => integer().withDefault(const Constant(1))();
+  IntColumn get createdAtUtcMs => integer()();
+  IntColumn get updatedAtUtcMs => integer()();
+  IntColumn get archivedAtUtcMs => integer().nullable()();
+  IntColumn get deletedAtUtcMs => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class FlashcardReviewEvents extends Table {
+  TextColumn get id => text()();
+  TextColumn get cardId =>
+      text().references(Flashcards, #id, onDelete: KeyAction.cascade)();
+  TextColumn get deckId =>
+      text().references(FlashcardDecks, #id, onDelete: KeyAction.cascade)();
+  TextColumn get sessionId => text().nullable().references(
+    LearningSessions,
+    #id,
+    onDelete: KeyAction.setNull,
+  )();
+  IntColumn get reviewedAtUtcMs => integer()();
+  TextColumn get rating => text()();
+  IntColumn get qualityScore => integer()();
+  IntColumn get previousIntervalDays => integer()();
+  IntColumn get newIntervalDays => integer()();
+  RealColumn get previousEaseFactor => real()();
+  RealColumn get newEaseFactor => real()();
+  IntColumn get responseMillis => integer().nullable()();
+  TextColumn get algorithmVersion =>
+      text().withDefault(const Constant('sm2-v1'))();
+  TextColumn get algorithmExplanation => text()();
+  TextColumn get idempotencyKey => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class SkillRubricCriteria extends Table {
+  TextColumn get id => text()();
+  TextColumn get learningItemId =>
+      text().references(LearningItems, #id, onDelete: KeyAction.cascade)();
+  TextColumn get title => text()();
+  TextColumn get description => text().withDefault(const Constant(''))();
+  IntColumn get weight => integer().withDefault(const Constant(1))();
+  RealColumn get passingThresholdPercent =>
+      real().withDefault(const Constant(70.0))();
+  TextColumn get targetLevel =>
+      text().withDefault(const Constant('proficient'))();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  IntColumn get createdAtUtcMs => integer()();
+  IntColumn get updatedAtUtcMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class AchievementPreferences extends Table {
+  TextColumn get id => text()();
+  BoolColumn get achievementsEnabled =>
+      boolean().withDefault(const Constant(true))();
+  BoolColumn get showCelebrationBanners =>
+      boolean().withDefault(const Constant(true))();
+  IntColumn get updatedAtUtcMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class AchievementUnlockEvents extends Table {
+  TextColumn get id => text()();
+  TextColumn get achievementKey => text()();
+  IntColumn get unlockedAtUtcMs => integer()();
+  TextColumn get evidenceSummary => text()();
+  IntColumn get acknowledgedAtUtcMs => integer().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -1343,7 +1473,7 @@ class AutomationExecutions extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
-/// Canonical Drift relational database with ordered migrations v1 -> v2 -> v3 -> v4 -> v5 -> v6 -> v7 -> v8 -> v9 -> v10 -> v11 -> v12 -> v13.
+/// Canonical Drift relational database with ordered migrations v1 -> v2 -> v3 -> v4 -> v5 -> v6 -> v7 -> v8 -> v9 -> v10 -> v11 -> v12 -> v13 -> v14.
 @DriftDatabase(
   tables: [
     Categories,
@@ -1361,6 +1491,12 @@ class AutomationExecutions extends Table {
     LearningSessions,
     LearningResources,
     LearningAssessments,
+    FlashcardDecks,
+    Flashcards,
+    FlashcardReviewEvents,
+    SkillRubricCriteria,
+    AchievementPreferences,
+    AchievementUnlockEvents,
     Goals,
     Milestones,
     Projects,
@@ -1414,7 +1550,7 @@ class AppDatabase extends _$AppDatabase {
   final bool simulateFailOnMigrationToV3;
 
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 14;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -1978,6 +2114,47 @@ class AppDatabase extends _$AppDatabase {
           await m.createTable(appearancePreferences);
         }
       }
+      if (from < 14) {
+        if (await _tableExists('learning_assessments')) {
+          await _addColumnIfMissing(
+            m,
+            'learning_assessments',
+            'rubric_scores_json',
+            () => m.addColumn(
+              learningAssessments,
+              learningAssessments.rubricScoresJson,
+            ),
+          );
+          await _addColumnIfMissing(
+            m,
+            'learning_assessments',
+            'awarded_skill_level',
+            () => m.addColumn(
+              learningAssessments,
+              learningAssessments.awardedSkillLevel,
+            ),
+          );
+        }
+        if (!await _tableExists('flashcard_decks')) {
+          await m.createTable(flashcardDecks);
+        }
+        if (!await _tableExists('flashcards')) {
+          await m.createTable(flashcards);
+        }
+        if (!await _tableExists('flashcard_review_events')) {
+          await m.createTable(flashcardReviewEvents);
+        }
+        if (!await _tableExists('skill_rubric_criteria')) {
+          await m.createTable(skillRubricCriteria);
+        }
+        if (!await _tableExists('achievement_preferences')) {
+          await m.createTable(achievementPreferences);
+        }
+        if (!await _tableExists('achievement_unlock_events')) {
+          await m.createTable(achievementUnlockEvents);
+        }
+        await _createV14Indexes();
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON;');
@@ -2092,6 +2269,42 @@ class AppDatabase extends _$AppDatabase {
     await _createV10Indexes();
     await _createV11Indexes();
     await _createV12Indexes();
+    await _createV14Indexes();
+  }
+
+  Future<void> _createV14Indexes() async {
+    if (await _tableExists('flashcards')) {
+      await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_flashcards_deck_due '
+        'ON flashcards(deck_id, due_at_utc_ms);',
+      );
+      await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_flashcards_deck_status '
+        'ON flashcards(deck_id, difficulty_status);',
+      );
+    }
+    if (await _tableExists('flashcard_review_events')) {
+      await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_flashcard_reviews_card_time '
+        'ON flashcard_review_events(card_id, reviewed_at_utc_ms DESC);',
+      );
+      await customStatement(
+        'CREATE UNIQUE INDEX IF NOT EXISTS idx_flashcard_reviews_idempotency '
+        'ON flashcard_review_events(idempotency_key) WHERE idempotency_key IS NOT NULL;',
+      );
+    }
+    if (await _tableExists('skill_rubric_criteria')) {
+      await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_skill_rubric_item_order '
+        'ON skill_rubric_criteria(learning_item_id, sort_order);',
+      );
+    }
+    if (await _tableExists('achievement_unlock_events')) {
+      await customStatement(
+        'CREATE UNIQUE INDEX IF NOT EXISTS idx_achievement_unlock_key '
+        'ON achievement_unlock_events(achievement_key);',
+      );
+    }
   }
 
   Future<void> _createV12Indexes() async {

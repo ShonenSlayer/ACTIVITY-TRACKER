@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:activity_learning_tracker/core/identifiers/id_generator.dart';
 import 'package:activity_learning_tracker/domain/entities/learning.dart';
+import 'package:activity_learning_tracker/domain/entities/skill_competency.dart';
 import 'package:activity_learning_tracker/domain/entities/system_records.dart';
 import 'package:activity_learning_tracker/domain/repositories/repositories.dart';
 import 'package:activity_learning_tracker/infrastructure/database/app_database.dart'
@@ -388,6 +391,12 @@ final class DriftLearningRepository implements LearningRepository {
             passed: assessment.passed,
             scorePercent: Value(assessment.scorePercent),
             evidenceNotes: Value(assessment.evidenceNotes),
+            rubricScoresJson: Value(
+              jsonEncode(
+                assessment.rubricScores.map((s) => s.toJson()).toList(),
+              ),
+            ),
+            awardedSkillLevel: Value(assessment.awardedSkillLevel?.name),
             assessedAtUtcMs: assessment.assessedAtUtc.millisecondsSinceEpoch,
           ),
         );
@@ -427,6 +436,76 @@ final class DriftLearningRepository implements LearningRepository {
         occurredAtUtc: DateTime.now().toUtc(),
       );
     });
+  }
+
+  @override
+  Future<void> saveRubricCriterion(RubricCriterion criterion) async {
+    await db
+        .into(db.skillRubricCriteria)
+        .insertOnConflictUpdate(
+          db_schema.SkillRubricCriteriaCompanion.insert(
+            id: criterion.id,
+            learningItemId: criterion.learningItemId,
+            title: criterion.title,
+            description: Value(criterion.description),
+            weight: Value(criterion.weight),
+            passingThresholdPercent: Value(criterion.passingThresholdPercent),
+            targetLevel: Value(criterion.targetLevel.name),
+            sortOrder: Value(criterion.sortOrder),
+            createdAtUtcMs: criterion.createdAtUtc.millisecondsSinceEpoch,
+            updatedAtUtcMs: criterion.updatedAtUtc.millisecondsSinceEpoch,
+          ),
+        );
+  }
+
+  @override
+  Future<List<RubricCriterion>> listRubricCriteriaForItem(
+    String learningItemId,
+  ) async {
+    final rows =
+        await (db.select(db.skillRubricCriteria)
+              ..where((t) => t.learningItemId.equals(learningItemId))
+              ..orderBy([(t) => OrderingTerm(expression: t.sortOrder)]))
+            .get();
+    return rows.map(_mapRubricCriterion).toList();
+  }
+
+  @override
+  Future<List<RubricCriterion>> listAllRubricCriteria() async {
+    final rows = await (db.select(
+      db.skillRubricCriteria,
+    )..orderBy([(t) => OrderingTerm(expression: t.sortOrder)])).get();
+    return rows.map(_mapRubricCriterion).toList();
+  }
+
+  @override
+  Future<void> deleteRubricCriterion(String criterionId) {
+    return (db.delete(
+      db.skillRubricCriteria,
+    )..where((t) => t.id.equals(criterionId))).go();
+  }
+
+  RubricCriterion _mapRubricCriterion(db_schema.SkillRubricCriteriaData r) {
+    return RubricCriterion(
+      id: r.id,
+      learningItemId: r.learningItemId,
+      title: r.title,
+      description: r.description,
+      weight: r.weight,
+      passingThresholdPercent: r.passingThresholdPercent,
+      targetLevel:
+          SkillCompetencyLevel.tryParse(r.targetLevel) ??
+          SkillCompetencyLevel.proficient,
+      sortOrder: r.sortOrder,
+      createdAtUtc: DateTime.fromMillisecondsSinceEpoch(
+        r.createdAtUtcMs,
+        isUtc: true,
+      ),
+      updatedAtUtc: DateTime.fromMillisecondsSinceEpoch(
+        r.updatedAtUtcMs,
+        isUtc: true,
+      ),
+    );
   }
 
   LearningSpace _mapSpace(db_schema.LearningSpace r) {
@@ -497,6 +576,19 @@ final class DriftLearningRepository implements LearningRepository {
   }
 
   LearningAssessmentRecord _mapAssessment(db_schema.LearningAssessment r) {
+    final scores = <RubricCriterionScore>[];
+    try {
+      final decoded = jsonDecode(r.rubricScoresJson);
+      if (decoded is List) {
+        for (final entry in decoded) {
+          if (entry is Map) {
+            scores.add(
+              RubricCriterionScore.fromJson(Map<String, dynamic>.from(entry)),
+            );
+          }
+        }
+      }
+    } catch (_) {}
     return LearningAssessmentRecord(
       id: r.id,
       learningItemId: r.learningItemId,
@@ -504,6 +596,8 @@ final class DriftLearningRepository implements LearningRepository {
       passed: r.passed,
       scorePercent: r.scorePercent,
       evidenceNotes: r.evidenceNotes,
+      rubricScores: scores,
+      awardedSkillLevel: SkillCompetencyLevel.tryParse(r.awardedSkillLevel),
       assessedAtUtc: DateTime.fromMillisecondsSinceEpoch(
         r.assessedAtUtcMs,
         isUtc: true,

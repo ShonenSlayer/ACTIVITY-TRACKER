@@ -1129,7 +1129,15 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                 Text(
                   'Assessments: ${report.learning.assessmentsPassedCount}/${report.learning.assessmentsCount} passed • '
                   'Avg score: ${report.learning.averageAssessmentScore == null ? "N/A" : "${report.learning.averageAssessmentScore!.toStringAsFixed(1)}%"} • '
-                  'Verified mastery proof: ${report.learning.topicsWithEvidenceCount} item(s)',
+                  'Verified mastery proof: ${report.learning.topicsWithEvidenceCount} item(s) • '
+                  'Verified skills: ${report.learning.verifiedSkillsCount}',
+                ),
+                Text(
+                  'SRS Flashcards: ${report.learning.srsDueCardsCount} due now • '
+                  '${report.learning.srsKnownCardsCount} known • '
+                  '${report.learning.srsMissedOrDifficultCount} missed/difficult • '
+                  '${report.learning.srsTotalReviewsCount} reviews in range • '
+                  'Achievements unlocked: ${report.learning.achievementsUnlockedCount}',
                 ),
                 Text(
                   'Topics needing review: ${report.learning.topicsNeedingReviewCount}'
