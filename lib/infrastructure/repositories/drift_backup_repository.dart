@@ -392,18 +392,19 @@ class DriftBackupRepository {
           if (mode != BackupRestoreMode.replaceAll) {
             final key = _extractCanonicalKey(table, row);
             if (key != null && existingKeys.contains(key)) {
-              if (mode == BackupRestoreMode.mergePreserveExisting ||
-                  mode == BackupRestoreMode.selectiveModules &&
-                      table != 'calendar_preferences' &&
-                      table != 'dashboard_preferences') {
-                // Skip conflicting existing row unless selective preference or
-                // explicit newer update applies.
-                if (mode == BackupRestoreMode.mergePreserveExisting) {
-                  skipped++;
-                  continue;
-                }
-                // Selective mode defaults to preserve existing unless absent.
+              if (mode == BackupRestoreMode.mergePreserveExisting) {
                 skipped++;
+                continue;
+              }
+              if (mode == BackupRestoreMode.selectiveModules) {
+                if (table == 'calendar_preferences' ||
+                    table == 'dashboard_preferences' ||
+                    table == 'appearance_preferences') {
+                  await _upsertRow(table, row, validColumns);
+                  updated++;
+                } else {
+                  skipped++;
+                }
                 continue;
               }
               if (mode == BackupRestoreMode.mergeUpdateNewer) {

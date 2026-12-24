@@ -46,7 +46,7 @@ void main() {
   });
 
   group('Phase 14 Upgrade, Rollback, Retention & Release Invariants', () {
-    test('upgrades real v1 SQLite database directly to v12 preserving legacy records cleanly', () async {
+    test('upgrades real v1 SQLite database directly to v13 preserving legacy records cleanly', () async {
       final tempDir = Directory.systemTemp.createTempSync('alt_p14_v1_v12_');
       addTearDown(() {
         if (tempDir.existsSync()) tempDir.deleteSync(recursive: true);
@@ -101,7 +101,7 @@ void main() {
       addTearDown(db.close);
 
       final userVer = await db.customSelect('PRAGMA user_version;').getSingle();
-      expect(userVer.read<int>('user_version'), 12);
+      expect(userVer.read<int>('user_version'), 13);
 
       final integrity = await db
           .customSelect('PRAGMA integrity_check;')
@@ -208,7 +208,7 @@ void main() {
 
       final created = await backupSvc.createBackup(kind: BackupKind.full);
       final tampered = created.serializedPayload.replaceFirst(
-        '"schemaVersion":12',
+        '"schemaVersion":13',
         '"schemaVersion":99',
       );
       final previewFuture = await backupSvc.verifyAndPreview(

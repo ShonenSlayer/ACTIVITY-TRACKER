@@ -48,6 +48,7 @@ class NativeBackupFileAdapter implements BackupFileAdapter {
     if (!dir.existsSync()) {
       dir.createSync(recursive: true);
     }
+    restrictPrivatePathPermissions(dir, isDirectory: true);
 
     final finalPath = _containedPath(dirPath, safeName);
     final tempPath =
@@ -56,6 +57,7 @@ class NativeBackupFileAdapter implements BackupFileAdapter {
 
     try {
       tempFile.writeAsStringSync(content, flush: true);
+      restrictPrivatePathPermissions(tempFile);
 
       final writtenBytes = tempFile.lengthSync();
       if (writtenBytes == 0 && content.isNotEmpty) {
@@ -69,6 +71,7 @@ class NativeBackupFileAdapter implements BackupFileAdapter {
         targetFile.deleteSync();
       }
       tempFile.renameSync(finalPath);
+      restrictPrivatePathPermissions(File(finalPath));
 
       return BackupWriteOutcome(
         fileName: safeName,
@@ -111,6 +114,8 @@ class NativeBackupFileAdapter implements BackupFileAdapter {
     required AppDatabase db,
     required String fileName,
     String? targetDirectory,
+    String? hexKey256,
+    bool requireEncryptedOutput = false,
   }) async {
     final safeName = _sanitizeFileName(fileName);
     final dirPath = _resolveDirectory(targetDirectory);
@@ -118,6 +123,7 @@ class NativeBackupFileAdapter implements BackupFileAdapter {
     if (!dir.existsSync()) {
       dir.createSync(recursive: true);
     }
+    restrictPrivatePathPermissions(dir, isDirectory: true);
 
     final finalPath = _containedPath(dirPath, safeName);
     final tempPath =
@@ -125,7 +131,12 @@ class NativeBackupFileAdapter implements BackupFileAdapter {
     final tempFile = File(tempPath);
 
     try {
-      await createNativePreMigrationBackup(db, tempFile);
+      await createNativePreMigrationBackup(
+        db,
+        tempFile,
+        hexKey256: hexKey256,
+        requireEncryptedOutput: requireEncryptedOutput,
+      );
       if (!tempFile.existsSync()) {
         throw FileSystemException(
           'SQLite snapshot did not produce an output file.',
@@ -138,9 +149,10 @@ class NativeBackupFileAdapter implements BackupFileAdapter {
       }
       final targetFile = File(finalPath);
       if (targetFile.existsSync()) {
-        targetFile.deleteSync();
+        secureDeleteFile(targetFile);
       }
       tempFile.renameSync(finalPath);
+      restrictPrivatePathPermissions(File(finalPath));
       return BackupWriteOutcome(
         fileName: safeName,
         sizeBytes: bytes,
@@ -149,7 +161,7 @@ class NativeBackupFileAdapter implements BackupFileAdapter {
     } catch (_) {
       if (tempFile.existsSync()) {
         try {
-          tempFile.deleteSync();
+          secureDeleteFile(tempFile);
         } catch (_) {}
       }
       rethrow;

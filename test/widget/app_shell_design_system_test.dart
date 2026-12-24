@@ -1,11 +1,11 @@
 import 'package:activity_learning_tracker/app/bootstrap/app_state_providers.dart';
+import 'package:activity_learning_tracker/app/design_system/app_components.dart';
 import 'package:activity_learning_tracker/app/design_system/design_tokens.dart';
 import 'package:activity_learning_tracker/app/routing/app_destinations.dart';
 import 'package:activity_learning_tracker/app/routing/app_router.dart';
 import 'package:activity_learning_tracker/app/theme/app_theme.dart';
 import 'package:activity_learning_tracker/features/analytics/analytics_screen.dart';
 import 'package:activity_learning_tracker/features/dashboard/dashboard_screen.dart';
-import 'package:activity_learning_tracker/features/placeholders/module_shell_screens.dart';
 import 'package:activity_learning_tracker/features/search/global_search_screen.dart';
 import 'package:activity_learning_tracker/infrastructure/database/connection/db_connection.dart';
 import 'package:activity_learning_tracker/main.dart';
@@ -201,12 +201,28 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(AnalyticsScreen), findsOneWidget);
 
-        // Accessible Bar View <-> Table View switch on AnalyticsShellScreen pattern
+        // Accessible Bar View <-> Table View switch on AppAccessibleChartPlaceholder pattern
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pumpAndSettle();
         await tester.pumpWidget(
           const ProviderScope(
-            child: MaterialApp(home: Scaffold(body: AnalyticsShellScreen())),
+            child: MaterialApp(
+              home: Scaffold(
+                body: SingleChildScrollView(
+                  child: AppAccessibleChartPlaceholder(
+                    title: 'Weekly Focus Pattern (Accessible Chart Pattern)',
+                    isSampleData: true,
+                    rows: [
+                      (label: 'Mon', value: 45, unit: 'min'),
+                      (label: 'Tue', value: 60, unit: 'min'),
+                      (label: 'Wed', value: 30, unit: 'min'),
+                      (label: 'Thu', value: 75, unit: 'min'),
+                      (label: 'Fri', value: 50, unit: 'min'),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           ),
         );
         await tester.pumpAndSettle();

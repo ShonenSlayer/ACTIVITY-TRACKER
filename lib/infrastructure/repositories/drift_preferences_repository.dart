@@ -1,8 +1,25 @@
 import 'dart:convert';
 
+import 'package:activity_learning_tracker/app/design_system/design_tokens.dart';
 import 'package:activity_learning_tracker/infrastructure/database/app_database.dart'
     as db_schema;
 import 'package:drift/drift.dart';
+
+final class AppearancePreferencesRecord {
+  const AppearancePreferencesRecord({
+    this.themePreference = AppThemePreference.system,
+    this.density = AppDensityMode.comfortable,
+    this.accent = AppAccentPreset.tealSlate,
+    this.textScale = 1.0,
+    this.reduceMotion = false,
+  });
+
+  final AppThemePreference themePreference;
+  final AppDensityMode density;
+  final AppAccentPreset accent;
+  final double textScale;
+  final bool reduceMotion;
+}
 
 final class DashboardPreferencesRecord {
   const DashboardPreferencesRecord({
@@ -166,5 +183,87 @@ final class DriftPreferencesRepository {
       }
     } catch (_) {}
     return const <String>[];
+  }
+
+  /// Loads persisted appearance and accessibility preferences safely, falling back
+  /// to accessible defaults if missing, malformed, or out-of-range.
+  Future<AppearancePreferencesRecord?> loadAppearancePreferences() async {
+    try {
+      final row = await (db.select(
+        db.appearancePreferences,
+      )..where((t) => t.id.equals(defaultId))).getSingleOrNull();
+      if (row == null) return null;
+      return AppearancePreferencesRecord(
+        themePreference: _parseEnum(
+          AppThemePreference.values,
+          row.themePreference,
+          AppThemePreference.system,
+        ),
+        density: _parseEnum(
+          AppDensityMode.values,
+          row.densityMode,
+          AppDensityMode.comfortable,
+        ),
+        accent: _parseEnum(
+          AppAccentPreset.values,
+          row.accentPreset,
+          AppAccentPreset.tealSlate,
+        ),
+        textScale: _sanitizeTextScale(row.textScale),
+        reduceMotion: row.reduceMotion,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> saveAppearancePreferences({
+    required AppThemePreference themePreference,
+    required AppDensityMode density,
+    required AppAccentPreset accent,
+    required double textScale,
+    required bool reduceMotion,
+    required DateTime nowUtc,
+  }) async {
+    final safeScale = _sanitizeTextScale(textScale);
+    await db.transaction(() async {
+      await db
+          .into(db.appearancePreferences)
+          .insertOnConflictUpdate(
+            db_schema.AppearancePreferencesCompanion.insert(
+              id: defaultId,
+              themePreference: Value(themePreference.name),
+              densityMode: Value(density.name),
+              accentPreset: Value(accent.name),
+              textScale: Value(safeScale),
+              reduceMotion: Value(reduceMotion),
+              updatedAtUtcMs: nowUtc.toUtc().millisecondsSinceEpoch,
+            ),
+          );
+    });
+  }
+
+  Future<void> resetAppearancePreferences({required DateTime nowUtc}) async {
+    await saveAppearancePreferences(
+      themePreference: AppThemePreference.system,
+      density: AppDensityMode.comfortable,
+      accent: AppAccentPreset.tealSlate,
+      textScale: 1.0,
+      reduceMotion: false,
+      nowUtc: nowUtc,
+    );
+  }
+
+  T _parseEnum<T extends Enum>(List<T> values, String raw, T fallback) {
+    final trimmed = raw.trim();
+    for (final v in values) {
+      if (v.name == trimmed) return v;
+    }
+    return fallback;
+  }
+
+  double _sanitizeTextScale(double raw) {
+    if (!raw.isFinite) return 1.0;
+    return raw.clamp(0.85, 2.0);
   }
 }

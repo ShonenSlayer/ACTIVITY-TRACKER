@@ -87,6 +87,8 @@ class BackupRecoveryService {
     BackupCryptoCodec? cryptoCodec,
     this.csvCodec = const CsvPortabilityCodec(),
     this.applicationVersion = '1.0.0+1',
+    this.isDatabaseEncrypted = false,
+    this.databaseHexKey256Provider,
   }) : _db = db,
        _backupRepo = DriftBackupRepository(db),
        _cryptoCodec = cryptoCodec ?? BackupCryptoCodec();
@@ -106,6 +108,8 @@ class BackupRecoveryService {
   final BackupCryptoCodec _cryptoCodec;
   final CsvPortabilityCodec csvCodec;
   final String applicationVersion;
+  final bool isDatabaseEncrypted;
+  final String? Function()? databaseHexKey256Provider;
 
   Future<BackupPreferencesEntry> getPreferences() =>
       _backupRepo.getPreferences();
@@ -138,18 +142,28 @@ class BackupRecoveryService {
 
     try {
       if (kind == BackupKind.databaseSnapshot) {
+        final activeHex = databaseHexKey256Provider?.call();
+        final shouldEncryptSnapshot = isDatabaseEncrypted || encrypt;
+        if (shouldEncryptSnapshot && (activeHex == null || activeHex.isEmpty)) {
+          throw const BackupCryptoException(
+            'Database snapshot encryption requires an unlocked 256-bit database key; '
+            'refusing unencrypted SQLite snapshot fallback. Use Full Encrypted Backup (.altbak.enc) instead.',
+          );
+        }
         final fileName = 'activity_tracker_snapshot_$stamp.sqlite';
         final outcome = await fileAdapter.writeSqliteSnapshot(
           db: _db,
           fileName: fileName,
           targetDirectory: effectiveDir,
+          hexKey256: shouldEncryptSnapshot ? activeHex : null,
+          requireEncryptedOutput: shouldEncryptSnapshot,
         );
         final entry = BackupRecordEntry(
           id: recordId,
           backupKind: BackupKind.databaseSnapshot.wireValue,
           fileName: outcome.fileName,
           filePath: outcome.savedFilePath,
-          isEncrypted: false,
+          isEncrypted: shouldEncryptSnapshot,
           isAutoBackup: false,
           schemaVersionAtCreation: _db.schemaVersion,
           bundleFormatVersion: 'sqlite-vacuum-into',
@@ -159,7 +173,9 @@ class BackupRecoveryService {
           includedModules: const <String>[],
           manifestSha256: '',
           status: 'verified',
-          notes: 'Database-only SQLite snapshot (external disk attachments excluded).',
+          notes: shouldEncryptSnapshot
+              ? 'Encrypted SQLite3MultipleCiphers snapshot (external disk attachments excluded).'
+              : 'Database-only SQLite snapshot (external disk attachments excluded).',
           createdAtUtcMs: nowMs,
           verifiedAtUtcMs: nowMs,
         );
@@ -504,12 +520,13 @@ class BackupRecoveryService {
   }
 
   /// Restores a verified backup after first creating an automatic pre-restore
-  /// safety snapshot so any failure preserves user recoverability.
+  /// safety snapshot preserving at-rest encryption whenever active.
   Future<BackupRestoreOutcome> executeRestore({
     required BackupRestoreMode mode,
     String? rawPayload,
     String? filePath,
     String? passphrase,
+    String? safetySnapshotPassphrase,
     Set<BackupModuleCategory>? selectiveModules,
   }) async {
     final preview = await verifyAndPreview(
@@ -532,10 +549,70 @@ class BackupRecoveryService {
     final bundle = preview.bundle!;
     final now = DateTime.now().toUtc();
     final nowMs = now.millisecondsSinceEpoch;
+    final requiresEncryptedSafety =
+        isDatabaseEncrypted || bundle.manifest.isEncrypted;
+    final activeHex = databaseHexKey256Provider?.call();
+    final safetyPass =
+        (safetySnapshotPassphrase != null &&
+            safetySnapshotPassphrase.trim().isNotEmpty)
+        ? safetySnapshotPassphrase
+        : ((passphrase != null && passphrase.isNotEmpty) ? passphrase : null);
 
     // 1. Always create a pre-restore safety snapshot before modifying DB.
+    // Never fall back to plaintext (`encrypt: false` or unkeyed VACUUM INTO)
+    // when the live DB is encrypted or the incoming backup is encrypted.
     final String safetyFileName;
-    if (fileAdapter.supportsDatabaseSnapshot) {
+    if (requiresEncryptedSafety) {
+      if (fileAdapter.supportsDatabaseSnapshot &&
+          isDatabaseEncrypted &&
+          activeHex != null &&
+          activeHex.isNotEmpty) {
+        final outcome = await fileAdapter.writeSqliteSnapshot(
+          db: _db,
+          fileName: 'pre_restore_safety_${_fileTimestamp(now)}.sqlite',
+          hexKey256: activeHex,
+          requireEncryptedOutput: true,
+        );
+        safetyFileName = outcome.fileName;
+        await _backupRepo.recordBackupHistory(
+          BackupRecordEntry(
+            id: ids.nextId(),
+            backupKind: 'preRestoreSafety',
+            fileName: outcome.fileName,
+            filePath: outcome.savedFilePath,
+            isEncrypted: true,
+            isAutoBackup: false,
+            schemaVersionAtCreation: _db.schemaVersion,
+            bundleFormatVersion: 'sqlite-vacuum-into',
+            sizeBytes: outcome.sizeBytes,
+            recordCount: 0,
+            attachmentCount: 0,
+            includedModules: const <String>[],
+            manifestSha256: '',
+            status: 'verified',
+            notes:
+                'Automatic encrypted pre-restore safety snapshot (sqlite3mc).',
+            createdAtUtcMs: nowMs,
+            verifiedAtUtcMs: nowMs,
+          ),
+        );
+      } else if (safetyPass != null) {
+        final safety = await createBackup(
+          kind: BackupKind.full,
+          encrypt: true,
+          passphrase: safetyPass,
+          isAutoBackup: false,
+          triggerBrowserDownload: false,
+        );
+        safetyFileName = safety.record.fileName;
+      } else {
+        throw const BackupCryptoException(
+          'Cannot create a protected pre-restore safety snapshot without an active '
+          'database encryption key or >= 8 char safety passphrase; aborting restore '
+          'to avoid plaintext snapshot exposure.',
+        );
+      }
+    } else if (fileAdapter.supportsDatabaseSnapshot) {
       final outcome = await fileAdapter.writeSqliteSnapshot(
         db: _db,
         fileName: 'pre_restore_safety_${_fileTimestamp(now)}.sqlite',

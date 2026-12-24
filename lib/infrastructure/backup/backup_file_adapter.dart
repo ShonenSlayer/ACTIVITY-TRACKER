@@ -52,6 +52,8 @@ abstract class BackupFileAdapter {
     required AppDatabase db,
     required String fileName,
     String? targetDirectory,
+    String? hexKey256,
+    bool requireEncryptedOutput = false,
   });
 
   Future<List<BackupRetentionDeletion>> enforceAutoBackupRetention({

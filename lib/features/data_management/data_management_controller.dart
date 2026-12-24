@@ -116,12 +116,13 @@ class DataManagementController extends Notifier<DataManagementState> {
     if (db == null) {
       return null;
     }
+    final notifier = ref.read(storageBootstrapProvider.notifier);
     return createBackupRecoveryService(
       db,
-      analyticsService: ref
-          .read(storageBootstrapProvider.notifier)
-          .activeAnalyticsService,
+      analyticsService: notifier.activeAnalyticsService,
       fileAdapter: ref.read(backupFileAdapterOverrideProvider),
+      isDatabaseEncrypted: bootstrap.securitySummary.encryptionActive,
+      databaseHexKey256Provider: notifier.revealRecoveryHexKeyIfUnlocked,
     );
   }
 
@@ -259,6 +260,7 @@ class DataManagementController extends Notifier<DataManagementState> {
     String? rawPayload,
     String? filePath,
     String? passphrase,
+    String? safetySnapshotPassphrase,
     Set<BackupModuleCategory>? selectiveModules,
   }) async {
     return _runGuard<BackupRestoreOutcome?>(
@@ -269,6 +271,7 @@ class DataManagementController extends Notifier<DataManagementState> {
           rawPayload: rawPayload,
           filePath: filePath,
           passphrase: passphrase,
+          safetySnapshotPassphrase: safetySnapshotPassphrase,
           selectiveModules: selectiveModules,
         );
         await _reloadLists(svc);

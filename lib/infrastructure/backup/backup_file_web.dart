@@ -102,6 +102,8 @@ class WebBackupFileAdapter implements BackupFileAdapter {
     required AppDatabase db,
     required String fileName,
     String? targetDirectory,
+    String? hexKey256,
+    bool requireEncryptedOutput = false,
   }) async {
     throw UnsupportedError(
       'Raw SQLite VACUUM INTO file snapshots are only available on native desktop/mobile builds. '

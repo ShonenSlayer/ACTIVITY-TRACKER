@@ -267,6 +267,23 @@ class _DataManagementScreenState extends ConsumerState<DataManagementScreen> {
                 tone: AppSemanticTone.neutral,
                 icon: Icons.storage_outlined,
               ),
+              AppStatusBadge(
+                label:
+                    ref
+                        .watch(storageBootstrapProvider)
+                        .securitySummary
+                        .encryptionActive
+                    ? 'DB Encrypted at Rest'
+                    : 'DB Unencrypted / Sandbox',
+                tone:
+                    ref
+                        .watch(storageBootstrapProvider)
+                        .securitySummary
+                        .encryptionActive
+                    ? AppSemanticTone.success
+                    : AppSemanticTone.warning,
+                icon: Icons.enhanced_encryption_outlined,
+              ),
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -329,8 +346,14 @@ class _DataManagementScreenState extends ConsumerState<DataManagementScreen> {
             const SizedBox(height: AppSpacing.xs),
             Text(
               _adapterInfo.supportsDatabaseSnapshot
-                  ? 'Uses SQLite VACUUM INTO for a consistent point-in-time relational DB file. '
-                        'External attachment binaries on disk are NOT embedded.'
+                  ? (ref
+                            .watch(storageBootstrapProvider)
+                            .securitySummary
+                            .encryptionActive
+                        ? 'Uses SQLite VACUUM INTO encrypted with your active SQLite3MultipleCiphers key. '
+                              'External attachment binaries on disk are NOT embedded.'
+                        : 'Uses SQLite VACUUM INTO for a consistent point-in-time relational DB file. '
+                              'External attachment binaries on disk are NOT embedded.')
                   : 'Raw SQLite snapshots are unavailable in Web browsers. Choose Full Application Backup (.altbak) instead.',
               style: Theme.of(context).textTheme.bodySmall,
             ),
@@ -1075,13 +1098,22 @@ class _DataManagementScreenState extends ConsumerState<DataManagementScreen> {
   }
 
   Future<void> _confirmAndRestore(DataManagementController controller) async {
+    final isEncrypted = ref
+        .read(storageBootstrapProvider)
+        .securitySummary
+        .encryptionActive;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        scrollable: true,
         title: Text('Confirm ${_restoreMode.label}'),
-        content: const Text(
-          'An automatic pre-restore safety snapshot will be created before '
-          'modifying the database. Proceed with restoring this verified backup?',
+        content: Text(
+          isEncrypted
+              ? 'An automatic encrypted pre-restore safety snapshot inheriting your '
+                    'workspace protection will be created before modifying the database. '
+                    'Proceed with restoring this verified backup?'
+              : 'An automatic pre-restore safety snapshot will be created before '
+                    'modifying the database. Proceed with restoring this verified backup?',
         ),
         actions: [
           TextButton(

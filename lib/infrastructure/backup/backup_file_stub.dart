@@ -57,6 +57,8 @@ class StubBackupFileAdapter implements BackupFileAdapter {
     required AppDatabase db,
     required String fileName,
     String? targetDirectory,
+    String? hexKey256,
+    bool requireEncryptedOutput = false,
   }) async {
     throw UnsupportedError('Database snapshot is unavailable in stub mode.');
   }

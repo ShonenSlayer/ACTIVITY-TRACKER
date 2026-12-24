@@ -1,7 +1,6 @@
 import 'dart:async' show unawaited;
 
 import 'package:activity_learning_tracker/app/app_identity.dart';
-import 'package:activity_learning_tracker/app/design_system/design_tokens.dart';
 import 'package:activity_learning_tracker/app/states/universal_state_widgets.dart';
 import 'package:activity_learning_tracker/application/services/ai_assistant_service.dart';
 import 'package:activity_learning_tracker/application/services/analytics_service.dart';
@@ -19,10 +18,12 @@ import 'package:activity_learning_tracker/domain/entities/ai_assistant.dart';
 import 'package:activity_learning_tracker/domain/entities/automation.dart';
 import 'package:activity_learning_tracker/domain/services/ai_provider_contract.dart';
 import 'package:activity_learning_tracker/domain/services/analytics_engine.dart';
+import 'package:activity_learning_tracker/domain/services/db_key_envelope_codec.dart';
 import 'package:activity_learning_tracker/infrastructure/attachments/attachment_storage_adapter.dart';
 import 'package:activity_learning_tracker/infrastructure/backup/backup_file_adapter.dart';
 import 'package:activity_learning_tracker/infrastructure/database/app_database.dart';
 import 'package:activity_learning_tracker/infrastructure/database/connection/db_connection.dart';
+import 'package:activity_learning_tracker/infrastructure/database/connection/platform_database_opener.dart';
 import 'package:activity_learning_tracker/infrastructure/repositories/drift_activity_repository.dart';
 import 'package:activity_learning_tracker/infrastructure/repositories/drift_ai_automation_repository.dart';
 import 'package:activity_learning_tracker/infrastructure/repositories/drift_calendar_reminder_repository.dart';
@@ -33,7 +34,10 @@ import 'package:activity_learning_tracker/infrastructure/repositories/drift_note
 import 'package:activity_learning_tracker/infrastructure/repositories/drift_preferences_repository.dart';
 import 'package:activity_learning_tracker/infrastructure/repositories/drift_routine_repository.dart';
 import 'package:activity_learning_tracker/infrastructure/repositories/drift_transaction_runner.dart';
+import 'package:activity_learning_tracker/infrastructure/security/db_key_lifecycle.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+export 'package:activity_learning_tracker/app/bootstrap/theme_settings_provider.dart';
 
 typedef PlatformDatabaseOpener = Future<DatabaseConnectionResult> Function({
   required String databaseName,
@@ -62,68 +66,16 @@ final appIdentityProvider = Provider<AppIdentityConfig>(
 /// Optional platform database opener injected at startup (null in isolated widget tests).
 final databaseOpenerProvider = Provider<PlatformDatabaseOpener?>((ref) => null);
 
-/// Immutable UI appearance and accessibility preferences.
-final class ThemeSettingsState {
-  const ThemeSettingsState({
-    this.themePreference = AppThemePreference.system,
-    this.density = AppDensityMode.comfortable,
-    this.accent = AppAccentPreset.tealSlate,
-    this.textScale = 1.0,
-    this.reduceMotion = false,
-  });
+/// Optional native storage directory override (for isolated integration tests).
+final nativeDirectoryOverrideProvider = Provider<String?>((ref) => null);
 
-  final AppThemePreference themePreference;
-  final AppDensityMode density;
-  final AppAccentPreset accent;
-  final double textScale;
-  final bool reduceMotion;
+/// Optional key-lifecycle manager override for native encryption verification tests.
+final dbKeyLifecycleManagerProvider = Provider<DbKeyLifecycleManager?>(
+  (ref) => null,
+);
 
-  ThemeSettingsState copyWith({
-    AppThemePreference? themePreference,
-    AppDensityMode? density,
-    AppAccentPreset? accent,
-    double? textScale,
-    bool? reduceMotion,
-  }) {
-    return ThemeSettingsState(
-      themePreference: themePreference ?? this.themePreference,
-      density: density ?? this.density,
-      accent: accent ?? this.accent,
-      textScale: textScale ?? this.textScale,
-      reduceMotion: reduceMotion ?? this.reduceMotion,
-    );
-  }
-}
-
-final class ThemeSettingsNotifier extends Notifier<ThemeSettingsState> {
-  @override
-  ThemeSettingsState build() => const ThemeSettingsState();
-
-  void setThemePreference(AppThemePreference value) =>
-      state = state.copyWith(themePreference: value);
-
-  void setDensity(AppDensityMode value) =>
-      state = state.copyWith(density: value);
-
-  void setAccent(AppAccentPreset value) =>
-      state = state.copyWith(accent: value);
-
-  void setTextScale(double value) =>
-      state = state.copyWith(textScale: value.clamp(0.85, 2.0));
-
-  void setReduceMotion(bool value) =>
-      state = state.copyWith(reduceMotion: value);
-
-  void resetDefaults() => state = const ThemeSettingsState();
-}
-
-final themeSettingsProvider =
-    NotifierProvider<ThemeSettingsNotifier, ThemeSettingsState>(
-      ThemeSettingsNotifier.new,
-    );
-
-/// Tracks local storage initialization and simulation flags for universal states.
-enum StorageInitPhase { idle, loading, ready, unavailable, error }
+/// Tracks local storage initialization, lock state, and simulation flags.
+enum StorageInitPhase { idle, loading, locked, ready, unavailable, error }
 
 final class StorageBootstrapState {
   const StorageBootstrapState({
@@ -134,6 +86,8 @@ final class StorageBootstrapState {
     this.isPermissionDenied = false,
     this.savePhase = PersistenceSavePhase.idle,
     this.errorMessage,
+    this.securitySummary = const DatabaseSecuritySummary(),
+    this.hydratedAppearance,
     this.persistedActivityCount,
     this.persistedLearningCount,
     this.persistedGoalCount,
@@ -165,6 +119,8 @@ final class StorageBootstrapState {
   final bool isPermissionDenied;
   final PersistenceSavePhase savePhase;
   final String? errorMessage;
+  final DatabaseSecuritySummary securitySummary;
+  final AppearancePreferencesRecord? hydratedAppearance;
   final int? persistedActivityCount;
   final int? persistedLearningCount;
   final int? persistedGoalCount;
@@ -197,6 +153,8 @@ final class StorageBootstrapState {
     PersistenceSavePhase? savePhase,
     String? errorMessage,
     bool clearError = false,
+    DatabaseSecuritySummary? securitySummary,
+    AppearancePreferencesRecord? hydratedAppearance,
     int? persistedActivityCount,
     int? persistedLearningCount,
     int? persistedGoalCount,
@@ -218,6 +176,7 @@ final class StorageBootstrapState {
     List<String>? recentTaskCompletions,
     List<String>? recentFocusSummaries,
     List<String>? recentNoteSummaries,
+    bool clearDatabase = false,
     AppDatabase? database,
   }) {
     return StorageBootstrapState(
@@ -228,6 +187,8 @@ final class StorageBootstrapState {
       isPermissionDenied: isPermissionDenied ?? this.isPermissionDenied,
       savePhase: savePhase ?? this.savePhase,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
+      securitySummary: securitySummary ?? this.securitySummary,
+      hydratedAppearance: hydratedAppearance ?? this.hydratedAppearance,
       persistedActivityCount:
           persistedActivityCount ?? this.persistedActivityCount,
       persistedLearningCount:
@@ -256,7 +217,7 @@ final class StorageBootstrapState {
           recentTaskCompletions ?? this.recentTaskCompletions,
       recentFocusSummaries: recentFocusSummaries ?? this.recentFocusSummaries,
       recentNoteSummaries: recentNoteSummaries ?? this.recentNoteSummaries,
-      database: database ?? this.database,
+      database: clearDatabase ? null : (database ?? this.database),
     );
   }
 }
@@ -264,6 +225,7 @@ final class StorageBootstrapState {
 final class StorageBootstrapNotifier extends Notifier<StorageBootstrapState> {
   AppDatabase? _activeDb;
   AnalyticsService? _analyticsService;
+  String? _activeHexKey256;
 
   AnalyticsService? get activeAnalyticsService => _analyticsService;
 
@@ -272,6 +234,7 @@ final class StorageBootstrapNotifier extends Notifier<StorageBootstrapState> {
     ref.onDispose(() {
       final db = _activeDb;
       _activeDb = null;
+      _activeHexKey256 = null;
       if (db != null) {
         unawaited(db.close());
       }
@@ -279,7 +242,25 @@ final class StorageBootstrapNotifier extends Notifier<StorageBootstrapState> {
     return const StorageBootstrapState();
   }
 
-  Future<void> initialize() async {
+  DbKeyLifecycleManager? _resolveLifecycleIfEnabled(
+    PlatformDatabaseOpener opener,
+  ) {
+    final overrideMgr = ref.read(dbKeyLifecycleManagerProvider);
+    if (overrideMgr != null) {
+      return overrideMgr;
+    }
+    final customDir = ref.read(nativeDirectoryOverrideProvider);
+    if (identical(opener, openPlatformDatabase) || customDir != null) {
+      final mgr = createDbKeyLifecycleManager();
+      return mgr.isPlatformSupported ? mgr : null;
+    }
+    return null;
+  }
+
+  Future<void> initialize({
+    String? passphrase,
+    String? recoveryHexKey256,
+  }) async {
     final opener = ref.read(databaseOpenerProvider);
     if (opener == null) {
       state = state.copyWith(
@@ -293,7 +274,44 @@ final class StorageBootstrapNotifier extends Notifier<StorageBootstrapState> {
 
     state = state.copyWith(phase: StorageInitPhase.loading, clearError: true);
     try {
-      final conn = await opener(databaseName: 'alt_main_db');
+      final nativeDir = ref.read(nativeDirectoryOverrideProvider);
+      final lifecycle = _resolveLifecycleIfEnabled(opener);
+      String? resolvedHexKey;
+      DbStartupResolution? keyResolution;
+
+      if (lifecycle != null) {
+        keyResolution = await lifecycle.resolveStartupOpen(
+          databaseName: 'alt_main_db',
+          nativeDirectoryPath: nativeDir,
+          passphrase: passphrase,
+          recoveryHexKey256: recoveryHexKey256,
+        );
+        if (!keyResolution.canOpenDatabase) {
+          _activeHexKey256 = null;
+          final prevDb = _activeDb;
+          _activeDb = null;
+          _analyticsService = null;
+          if (prevDb != null) {
+            await prevDb.close();
+          }
+          state = state.copyWith(
+            phase: StorageInitPhase.locked,
+            isDurable: true,
+            clearDatabase: true,
+            securitySummary: keyResolution.toSafeSummary(),
+            errorMessage: keyResolution.message,
+          );
+          return;
+        }
+        resolvedHexKey = keyResolution.hexKey256;
+      }
+
+      _activeHexKey256 = resolvedHexKey;
+      final conn = await opener(
+        databaseName: 'alt_main_db',
+        nativeDirectoryPath: nativeDir,
+        hexKey256: resolvedHexKey,
+      );
       final db = AppDatabase(conn.executor);
       final prevDb = _activeDb;
       _activeDb = db;
@@ -301,17 +319,38 @@ final class StorageBootstrapNotifier extends Notifier<StorageBootstrapState> {
       if (prevDb != null && !identical(prevDb, db)) {
         unawaited(prevDb.close());
       }
+      final hydratedAppearance = await DriftPreferencesRepository(db)
+          .loadAppearancePreferences();
       final bootNowUtc = DateTime.now().toUtc();
       final focusService = createFocusRoutineService(db);
       await focusService.recoverInterruptedFocusOnStartup(bootNowUtc);
       await focusService.recoverInterruptedRoutinesOnStartup(bootNowUtc);
       final metrics = await _loadMetrics(db, _analyticsService!);
+      // Verify actual cipher activation post-open when native encryption is enabled.
+      final actualCipher = conn.readCipherName?.call();
+      final summary = keyResolution != null
+          ? keyResolution.toSafeSummary(cipherName: actualCipher)
+          : DatabaseSecuritySummary(
+              supportedOnPlatform: conn.encryptionActive,
+              encryptionActive: conn.encryptionActive,
+              mode: conn.encryptionActive
+                  ? DbProtectionMode.osProtected
+                  : DbProtectionMode.legacyUnencrypted,
+              cipherName: actualCipher,
+              status: conn.encryptionActive
+                  ? DbStartupStatus.readyEncrypted
+                  : DbStartupStatus.notApplicable,
+            );
       // Defer background auto-backup and scheduled automation until initial metrics are ready.
       unawaited(
         createBackupRecoveryService(
-          db,
-          analyticsService: _analyticsService,
-        ).runAutoBackupIfDue(nowUtc: bootNowUtc).catchError((_) => null),
+              db,
+              analyticsService: _analyticsService,
+              isDatabaseEncrypted: conn.encryptionActive,
+              databaseHexKey256Provider: () => _activeHexKey256,
+            )
+            .runAutoBackupIfDue(nowUtc: bootNowUtc, passphrase: passphrase)
+            .catchError((_) => null),
       );
       unawaited(
         createAutomationEngineService(db, analyticsService: _analyticsService)
@@ -322,6 +361,8 @@ final class StorageBootstrapNotifier extends Notifier<StorageBootstrapState> {
         phase: StorageInitPhase.ready,
         backendName: conn.backendName,
         isDurable: conn.isDurable,
+        securitySummary: summary,
+        hydratedAppearance: hydratedAppearance,
         persistedActivityCount: metrics.activityCount,
         persistedLearningCount: metrics.learningCount,
         persistedGoalCount: metrics.goalCount,
@@ -347,13 +388,127 @@ final class StorageBootstrapNotifier extends Notifier<StorageBootstrapState> {
         clearError: true,
       );
     } catch (e) {
+      _activeHexKey256 = null;
       state = state.copyWith(
         phase: StorageInitPhase.error,
         isDurable: false,
+        clearDatabase: true,
         errorMessage: SensitiveDataRedactor.redactError(e),
       );
     }
   }
+
+  /// Attempts unlock with a user passphrase without silently falling back to plaintext.
+  Future<void> unlockWithPassphrase(String passphrase) =>
+      initialize(passphrase: passphrase);
+
+  /// Attempts recovery unlock using an exported 64-character hex recovery key.
+  Future<void> unlockWithRecoveryKey(
+    String recoveryHexKey256, {
+    String? newPassphrase,
+  }) => initialize(
+    passphrase: newPassphrase,
+    recoveryHexKey256: recoveryHexKey256,
+  );
+
+  /// Clears in-memory key material, closes SQLite, and enters lock screen state.
+  Future<void> lockDatabase() async {
+    _activeHexKey256 = null;
+    final db = _activeDb;
+    _activeDb = null;
+    _analyticsService = null;
+    if (db != null) {
+      await db.close();
+    }
+    final nextMode =
+        state.securitySummary.mode == DbProtectionMode.legacyUnencrypted
+        ? DbProtectionMode.passphrase
+        : state.securitySummary.mode;
+    state = StorageBootstrapState(
+      phase: StorageInitPhase.locked,
+      backendName: state.backendName,
+      isDurable: state.isDurable,
+      isOfflineMode: state.isOfflineMode,
+      isPermissionDenied: state.isPermissionDenied,
+      securitySummary: DatabaseSecuritySummary(
+        supportedOnPlatform: state.securitySummary.supportedOnPlatform,
+        encryptionActive: false,
+        mode: nextMode,
+        osKeyProtectorAvailable: state.securitySummary.osKeyProtectorAvailable,
+        keyId: state.securitySummary.keyId,
+        status: nextMode == DbProtectionMode.passphrase
+            ? DbStartupStatus.passphraseRequired
+            : DbStartupStatus.osKeyUnavailable,
+        statusMessage: 'Workspace locked by user.',
+      ),
+    );
+  }
+
+  /// Upgrades an existing legacy unencrypted database to encrypted `sqlite3mc`
+  /// atomically, reopening immediately with verified encryption.
+  Future<void> enableEncryptionOnLegacyDatabase({
+    required DbProtectionMode targetMode,
+    String? passphrase,
+  }) async {
+    final opener = ref.read(databaseOpenerProvider);
+    if (opener == null) return;
+    final lifecycle = _resolveLifecycleIfEnabled(opener);
+    if (lifecycle == null) return;
+
+    final nativeDir = ref.read(nativeDirectoryOverrideProvider);
+    final db = _activeDb;
+    _activeDb = null;
+    _analyticsService = null;
+    if (db != null) {
+      await db.close();
+    }
+    try {
+      await lifecycle.encryptPlaintextDatabase(
+        databaseName: 'alt_main_db',
+        targetMode: targetMode,
+        nativeDirectoryPath: nativeDir,
+        passphrase: passphrase,
+      );
+    } catch (_) {
+      // Reopen the rolled-back legacy database cleanly so state.database never
+      // retains a closed AppDatabase instance when modal upgrade errors out.
+      await initialize();
+      rethrow;
+    }
+    await initialize(passphrase: passphrase);
+  }
+
+  /// Switches key protection mode (`osProtected <-> passphrase`) or rotates passphrase
+  /// for the currently unlocked encrypted database without altering DB pages.
+  Future<void> switchEncryptionProtection({
+    required DbProtectionMode targetMode,
+    String? newPassphrase,
+  }) async {
+    final opener = ref.read(databaseOpenerProvider);
+    if (opener == null) return;
+    final lifecycle = _resolveLifecycleIfEnabled(opener);
+    final activeKey = _activeHexKey256;
+    if (lifecycle == null || activeKey == null) {
+      throw StateError('No active unlocked encrypted key is present.');
+    }
+    final nativeDir = ref.read(nativeDirectoryOverrideProvider);
+    final resolution = await lifecycle.switchProtectionMode(
+      databaseName: 'alt_main_db',
+      currentHexKey256: activeKey,
+      targetMode: targetMode,
+      nativeDirectoryPath: nativeDir,
+      newPassphrase: newPassphrase,
+    );
+    state = state.copyWith(
+      securitySummary: resolution.toSafeSummary(
+        cipherName: state.securitySummary.cipherName,
+      ),
+    );
+  }
+
+  /// Returns the current 256-bit DEK only on explicit user recovery confirmation;
+  /// never stored in logs or immutable state objects.
+  String? revealRecoveryHexKeyIfUnlocked() => _activeHexKey256;
 
   /// Refreshes reconciled counts from the open database after domain mutations
   /// and invalidates any cached analytics reports cleanly.
@@ -659,6 +814,8 @@ BackupRecoveryService createBackupRecoveryService(
   AnalyticsService? analyticsService,
   BackupFileAdapter? fileAdapter,
   AttachmentStorageAdapter? attachmentStorage,
+  bool isDatabaseEncrypted = false,
+  String? Function()? databaseHexKey256Provider,
 }) {
   const ids = UuidV4Generator();
   return BackupRecoveryService(
@@ -672,6 +829,8 @@ BackupRecoveryService createBackupRecoveryService(
     calendarService: createCalendarReminderService(db),
     notesService: createNotesJournalService(db),
     analyticsService: analyticsService ?? createAnalyticsService(db),
+    isDatabaseEncrypted: isDatabaseEncrypted,
+    databaseHexKey256Provider: databaseHexKey256Provider,
   );
 }
 

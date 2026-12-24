@@ -2,6 +2,7 @@ import 'package:activity_learning_tracker/app/bootstrap/app_state_providers.dart
 import 'package:activity_learning_tracker/app/design_system/app_components.dart';
 import 'package:activity_learning_tracker/app/design_system/design_tokens.dart';
 import 'package:activity_learning_tracker/app/routing/app_destinations.dart';
+import 'package:activity_learning_tracker/app/states/database_unlock_view.dart';
 import 'package:activity_learning_tracker/app/states/universal_state_widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -80,6 +81,7 @@ class _AdaptiveAppShellState extends ConsumerState<AdaptiveAppShell> {
                 StorageInitPhase.loading => const AppLoadingView(
                   message: 'Opening local storage...',
                 ),
+                StorageInitPhase.locked => const DatabaseUnlockView(),
                 StorageInitPhase.error => AppErrorView(
                   title: 'Storage Unavailable',
                   message:

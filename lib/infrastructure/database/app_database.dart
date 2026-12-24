@@ -1156,6 +1156,22 @@ class DashboardPreferences extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+class AppearancePreferences extends Table {
+  TextColumn get id => text()();
+  TextColumn get themePreference =>
+      text().withDefault(const Constant('system'))();
+  TextColumn get densityMode =>
+      text().withDefault(const Constant('comfortable'))();
+  TextColumn get accentPreset =>
+      text().withDefault(const Constant('tealSlate'))();
+  RealColumn get textScale => real().withDefault(const Constant(1.0))();
+  BoolColumn get reduceMotion => boolean().withDefault(const Constant(false))();
+  IntColumn get updatedAtUtcMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 class BackupRecords extends Table {
   TextColumn get id => text()();
   TextColumn get backupKind => text()();
@@ -1327,7 +1343,7 @@ class AutomationExecutions extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
-/// Canonical Drift relational database with ordered migrations v1 -> v2 -> v3 -> v4 -> v5 -> v6 -> v7 -> v8 -> v9 -> v10 -> v11 -> v12.
+/// Canonical Drift relational database with ordered migrations v1 -> v2 -> v3 -> v4 -> v5 -> v6 -> v7 -> v8 -> v9 -> v10 -> v11 -> v12 -> v13.
 @DriftDatabase(
   tables: [
     Categories,
@@ -1382,6 +1398,7 @@ class AutomationExecutions extends Table {
     ReminderHistoryEvents,
     CalendarPreferences,
     DashboardPreferences,
+    AppearancePreferences,
     BackupRecords,
     BackupPreferences,
     AiPreferences,
@@ -1397,7 +1414,7 @@ class AppDatabase extends _$AppDatabase {
   final bool simulateFailOnMigrationToV3;
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -1955,6 +1972,11 @@ class AppDatabase extends _$AppDatabase {
           await m.createTable(automationExecutions);
         }
         await _createV12Indexes();
+      }
+      if (from < 13) {
+        if (!await _tableExists('appearance_preferences')) {
+          await m.createTable(appearancePreferences);
+        }
       }
     },
     beforeOpen: (details) async {

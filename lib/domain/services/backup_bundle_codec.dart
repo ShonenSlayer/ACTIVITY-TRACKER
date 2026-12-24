@@ -37,7 +37,7 @@ enum BackupModuleCategory {
   focusAndRoutines('focus_routines', 'Focus & Routines'),
   notesAndJournal('notes_journal', 'Notes & Daily Journal'),
   attachments('attachments', 'Attachment Files'),
-  preferences('preferences', 'Dashboard & Calendar Preferences'),
+  preferences('preferences', 'Dashboard, Appearance & Calendar Preferences'),
   aiAndAutomation('ai_automation', 'Optional AI & Automation Rules'),
   auditHistory('audit_history', 'Audit & Change History');
 
@@ -509,6 +509,7 @@ class BackupBundleCodec {
     'note_links',
     // Preferences, AI/Automation Metadata & Audit History
     'dashboard_preferences',
+    'appearance_preferences',
     'ai_preferences',
     'automation_rules',
     'automation_executions',
@@ -562,6 +563,7 @@ class BackupBundleCodec {
         'reminder_history_events': BackupModuleCategory.calendarAndReminders,
         'calendar_preferences': BackupModuleCategory.preferences,
         'dashboard_preferences': BackupModuleCategory.preferences,
+        'appearance_preferences': BackupModuleCategory.preferences,
         'ai_preferences': BackupModuleCategory.aiAndAutomation,
         'automation_rules': BackupModuleCategory.aiAndAutomation,
         'automation_executions': BackupModuleCategory.aiAndAutomation,

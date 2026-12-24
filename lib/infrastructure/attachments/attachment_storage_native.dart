@@ -50,7 +50,9 @@ final class NativeAttachmentStorageAdapter implements AttachmentStorageAdapter {
     }
     final file = _resolveSafeFile(relativeStoragePath);
     await file.parent.create(recursive: true);
+    restrictPrivatePathPermissions(file.parent, isDirectory: true);
     await file.writeAsBytes(bytes, flush: true);
+    restrictPrivatePathPermissions(file);
     return true;
   }
 

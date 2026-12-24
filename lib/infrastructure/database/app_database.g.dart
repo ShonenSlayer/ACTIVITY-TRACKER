@@ -35220,6 +35220,490 @@ class DashboardPreferencesCompanion
   }
 }
 
+class $AppearancePreferencesTable extends AppearancePreferences
+    with TableInfo<$AppearancePreferencesTable, AppearancePreference> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $AppearancePreferencesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _themePreferenceMeta = const VerificationMeta(
+    'themePreference',
+  );
+  @override
+  late final GeneratedColumn<String> themePreference = GeneratedColumn<String>(
+    'theme_preference',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('system'),
+  );
+  static const VerificationMeta _densityModeMeta = const VerificationMeta(
+    'densityMode',
+  );
+  @override
+  late final GeneratedColumn<String> densityMode = GeneratedColumn<String>(
+    'density_mode',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('comfortable'),
+  );
+  static const VerificationMeta _accentPresetMeta = const VerificationMeta(
+    'accentPreset',
+  );
+  @override
+  late final GeneratedColumn<String> accentPreset = GeneratedColumn<String>(
+    'accent_preset',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('tealSlate'),
+  );
+  static const VerificationMeta _textScaleMeta = const VerificationMeta(
+    'textScale',
+  );
+  @override
+  late final GeneratedColumn<double> textScale = GeneratedColumn<double>(
+    'text_scale',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1.0),
+  );
+  static const VerificationMeta _reduceMotionMeta = const VerificationMeta(
+    'reduceMotion',
+  );
+  @override
+  late final GeneratedColumn<bool> reduceMotion = GeneratedColumn<bool>(
+    'reduce_motion',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("reduce_motion" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _updatedAtUtcMsMeta = const VerificationMeta(
+    'updatedAtUtcMs',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtUtcMs = GeneratedColumn<int>(
+    'updated_at_utc_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    themePreference,
+    densityMode,
+    accentPreset,
+    textScale,
+    reduceMotion,
+    updatedAtUtcMs,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'appearance_preferences';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AppearancePreference> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('theme_preference')) {
+      context.handle(
+        _themePreferenceMeta,
+        themePreference.isAcceptableOrUnknown(
+          data['theme_preference']!,
+          _themePreferenceMeta,
+        ),
+      );
+    }
+    if (data.containsKey('density_mode')) {
+      context.handle(
+        _densityModeMeta,
+        densityMode.isAcceptableOrUnknown(
+          data['density_mode']!,
+          _densityModeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('accent_preset')) {
+      context.handle(
+        _accentPresetMeta,
+        accentPreset.isAcceptableOrUnknown(
+          data['accent_preset']!,
+          _accentPresetMeta,
+        ),
+      );
+    }
+    if (data.containsKey('text_scale')) {
+      context.handle(
+        _textScaleMeta,
+        textScale.isAcceptableOrUnknown(data['text_scale']!, _textScaleMeta),
+      );
+    }
+    if (data.containsKey('reduce_motion')) {
+      context.handle(
+        _reduceMotionMeta,
+        reduceMotion.isAcceptableOrUnknown(
+          data['reduce_motion']!,
+          _reduceMotionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('updated_at_utc_ms')) {
+      context.handle(
+        _updatedAtUtcMsMeta,
+        updatedAtUtcMs.isAcceptableOrUnknown(
+          data['updated_at_utc_ms']!,
+          _updatedAtUtcMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtUtcMsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  AppearancePreference map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AppearancePreference(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      themePreference: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}theme_preference'],
+      )!,
+      densityMode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}density_mode'],
+      )!,
+      accentPreset: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}accent_preset'],
+      )!,
+      textScale: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}text_scale'],
+      )!,
+      reduceMotion: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}reduce_motion'],
+      )!,
+      updatedAtUtcMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_utc_ms'],
+      )!,
+    );
+  }
+
+  @override
+  $AppearancePreferencesTable createAlias(String alias) {
+    return $AppearancePreferencesTable(attachedDatabase, alias);
+  }
+}
+
+class AppearancePreference extends DataClass
+    implements Insertable<AppearancePreference> {
+  final String id;
+  final String themePreference;
+  final String densityMode;
+  final String accentPreset;
+  final double textScale;
+  final bool reduceMotion;
+  final int updatedAtUtcMs;
+  const AppearancePreference({
+    required this.id,
+    required this.themePreference,
+    required this.densityMode,
+    required this.accentPreset,
+    required this.textScale,
+    required this.reduceMotion,
+    required this.updatedAtUtcMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['theme_preference'] = Variable<String>(themePreference);
+    map['density_mode'] = Variable<String>(densityMode);
+    map['accent_preset'] = Variable<String>(accentPreset);
+    map['text_scale'] = Variable<double>(textScale);
+    map['reduce_motion'] = Variable<bool>(reduceMotion);
+    map['updated_at_utc_ms'] = Variable<int>(updatedAtUtcMs);
+    return map;
+  }
+
+  AppearancePreferencesCompanion toCompanion(bool nullToAbsent) {
+    return AppearancePreferencesCompanion(
+      id: Value(id),
+      themePreference: Value(themePreference),
+      densityMode: Value(densityMode),
+      accentPreset: Value(accentPreset),
+      textScale: Value(textScale),
+      reduceMotion: Value(reduceMotion),
+      updatedAtUtcMs: Value(updatedAtUtcMs),
+    );
+  }
+
+  factory AppearancePreference.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AppearancePreference(
+      id: serializer.fromJson<String>(json['id']),
+      themePreference: serializer.fromJson<String>(json['themePreference']),
+      densityMode: serializer.fromJson<String>(json['densityMode']),
+      accentPreset: serializer.fromJson<String>(json['accentPreset']),
+      textScale: serializer.fromJson<double>(json['textScale']),
+      reduceMotion: serializer.fromJson<bool>(json['reduceMotion']),
+      updatedAtUtcMs: serializer.fromJson<int>(json['updatedAtUtcMs']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'themePreference': serializer.toJson<String>(themePreference),
+      'densityMode': serializer.toJson<String>(densityMode),
+      'accentPreset': serializer.toJson<String>(accentPreset),
+      'textScale': serializer.toJson<double>(textScale),
+      'reduceMotion': serializer.toJson<bool>(reduceMotion),
+      'updatedAtUtcMs': serializer.toJson<int>(updatedAtUtcMs),
+    };
+  }
+
+  AppearancePreference copyWith({
+    String? id,
+    String? themePreference,
+    String? densityMode,
+    String? accentPreset,
+    double? textScale,
+    bool? reduceMotion,
+    int? updatedAtUtcMs,
+  }) => AppearancePreference(
+    id: id ?? this.id,
+    themePreference: themePreference ?? this.themePreference,
+    densityMode: densityMode ?? this.densityMode,
+    accentPreset: accentPreset ?? this.accentPreset,
+    textScale: textScale ?? this.textScale,
+    reduceMotion: reduceMotion ?? this.reduceMotion,
+    updatedAtUtcMs: updatedAtUtcMs ?? this.updatedAtUtcMs,
+  );
+  AppearancePreference copyWithCompanion(AppearancePreferencesCompanion data) {
+    return AppearancePreference(
+      id: data.id.present ? data.id.value : this.id,
+      themePreference: data.themePreference.present
+          ? data.themePreference.value
+          : this.themePreference,
+      densityMode: data.densityMode.present
+          ? data.densityMode.value
+          : this.densityMode,
+      accentPreset: data.accentPreset.present
+          ? data.accentPreset.value
+          : this.accentPreset,
+      textScale: data.textScale.present ? data.textScale.value : this.textScale,
+      reduceMotion: data.reduceMotion.present
+          ? data.reduceMotion.value
+          : this.reduceMotion,
+      updatedAtUtcMs: data.updatedAtUtcMs.present
+          ? data.updatedAtUtcMs.value
+          : this.updatedAtUtcMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AppearancePreference(')
+          ..write('id: $id, ')
+          ..write('themePreference: $themePreference, ')
+          ..write('densityMode: $densityMode, ')
+          ..write('accentPreset: $accentPreset, ')
+          ..write('textScale: $textScale, ')
+          ..write('reduceMotion: $reduceMotion, ')
+          ..write('updatedAtUtcMs: $updatedAtUtcMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    themePreference,
+    densityMode,
+    accentPreset,
+    textScale,
+    reduceMotion,
+    updatedAtUtcMs,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AppearancePreference &&
+          other.id == this.id &&
+          other.themePreference == this.themePreference &&
+          other.densityMode == this.densityMode &&
+          other.accentPreset == this.accentPreset &&
+          other.textScale == this.textScale &&
+          other.reduceMotion == this.reduceMotion &&
+          other.updatedAtUtcMs == this.updatedAtUtcMs);
+}
+
+class AppearancePreferencesCompanion
+    extends UpdateCompanion<AppearancePreference> {
+  final Value<String> id;
+  final Value<String> themePreference;
+  final Value<String> densityMode;
+  final Value<String> accentPreset;
+  final Value<double> textScale;
+  final Value<bool> reduceMotion;
+  final Value<int> updatedAtUtcMs;
+  final Value<int> rowid;
+  const AppearancePreferencesCompanion({
+    this.id = const Value.absent(),
+    this.themePreference = const Value.absent(),
+    this.densityMode = const Value.absent(),
+    this.accentPreset = const Value.absent(),
+    this.textScale = const Value.absent(),
+    this.reduceMotion = const Value.absent(),
+    this.updatedAtUtcMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AppearancePreferencesCompanion.insert({
+    required String id,
+    this.themePreference = const Value.absent(),
+    this.densityMode = const Value.absent(),
+    this.accentPreset = const Value.absent(),
+    this.textScale = const Value.absent(),
+    this.reduceMotion = const Value.absent(),
+    required int updatedAtUtcMs,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       updatedAtUtcMs = Value(updatedAtUtcMs);
+  static Insertable<AppearancePreference> custom({
+    Expression<String>? id,
+    Expression<String>? themePreference,
+    Expression<String>? densityMode,
+    Expression<String>? accentPreset,
+    Expression<double>? textScale,
+    Expression<bool>? reduceMotion,
+    Expression<int>? updatedAtUtcMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (themePreference != null) 'theme_preference': themePreference,
+      if (densityMode != null) 'density_mode': densityMode,
+      if (accentPreset != null) 'accent_preset': accentPreset,
+      if (textScale != null) 'text_scale': textScale,
+      if (reduceMotion != null) 'reduce_motion': reduceMotion,
+      if (updatedAtUtcMs != null) 'updated_at_utc_ms': updatedAtUtcMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AppearancePreferencesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? themePreference,
+    Value<String>? densityMode,
+    Value<String>? accentPreset,
+    Value<double>? textScale,
+    Value<bool>? reduceMotion,
+    Value<int>? updatedAtUtcMs,
+    Value<int>? rowid,
+  }) {
+    return AppearancePreferencesCompanion(
+      id: id ?? this.id,
+      themePreference: themePreference ?? this.themePreference,
+      densityMode: densityMode ?? this.densityMode,
+      accentPreset: accentPreset ?? this.accentPreset,
+      textScale: textScale ?? this.textScale,
+      reduceMotion: reduceMotion ?? this.reduceMotion,
+      updatedAtUtcMs: updatedAtUtcMs ?? this.updatedAtUtcMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (themePreference.present) {
+      map['theme_preference'] = Variable<String>(themePreference.value);
+    }
+    if (densityMode.present) {
+      map['density_mode'] = Variable<String>(densityMode.value);
+    }
+    if (accentPreset.present) {
+      map['accent_preset'] = Variable<String>(accentPreset.value);
+    }
+    if (textScale.present) {
+      map['text_scale'] = Variable<double>(textScale.value);
+    }
+    if (reduceMotion.present) {
+      map['reduce_motion'] = Variable<bool>(reduceMotion.value);
+    }
+    if (updatedAtUtcMs.present) {
+      map['updated_at_utc_ms'] = Variable<int>(updatedAtUtcMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AppearancePreferencesCompanion(')
+          ..write('id: $id, ')
+          ..write('themePreference: $themePreference, ')
+          ..write('densityMode: $densityMode, ')
+          ..write('accentPreset: $accentPreset, ')
+          ..write('textScale: $textScale, ')
+          ..write('reduceMotion: $reduceMotion, ')
+          ..write('updatedAtUtcMs: $updatedAtUtcMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $BackupRecordsTable extends BackupRecords
     with TableInfo<$BackupRecordsTable, BackupRecord> {
   @override
@@ -41539,6 +42023,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $CalendarPreferencesTable(this);
   late final $DashboardPreferencesTable dashboardPreferences =
       $DashboardPreferencesTable(this);
+  late final $AppearancePreferencesTable appearancePreferences =
+      $AppearancePreferencesTable(this);
   late final $BackupRecordsTable backupRecords = $BackupRecordsTable(this);
   late final $BackupPreferencesTable backupPreferences =
       $BackupPreferencesTable(this);
@@ -41609,6 +42095,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     reminderHistoryEvents,
     calendarPreferences,
     dashboardPreferences,
+    appearancePreferences,
     backupRecords,
     backupPreferences,
     aiPreferences,
@@ -77434,6 +77921,285 @@ typedef $$DashboardPreferencesTableProcessedTableManager =
       DashboardPreference,
       PrefetchHooks Function()
     >;
+typedef $$AppearancePreferencesTableCreateCompanionBuilder =
+    AppearancePreferencesCompanion Function({
+      required String id,
+      Value<String> themePreference,
+      Value<String> densityMode,
+      Value<String> accentPreset,
+      Value<double> textScale,
+      Value<bool> reduceMotion,
+      required int updatedAtUtcMs,
+      Value<int> rowid,
+    });
+typedef $$AppearancePreferencesTableUpdateCompanionBuilder =
+    AppearancePreferencesCompanion Function({
+      Value<String> id,
+      Value<String> themePreference,
+      Value<String> densityMode,
+      Value<String> accentPreset,
+      Value<double> textScale,
+      Value<bool> reduceMotion,
+      Value<int> updatedAtUtcMs,
+      Value<int> rowid,
+    });
+
+class $$AppearancePreferencesTableFilterComposer
+    extends Composer<_$AppDatabase, $AppearancePreferencesTable> {
+  $$AppearancePreferencesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get themePreference => $composableBuilder(
+    column: $table.themePreference,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get densityMode => $composableBuilder(
+    column: $table.densityMode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get accentPreset => $composableBuilder(
+    column: $table.accentPreset,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get textScale => $composableBuilder(
+    column: $table.textScale,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get reduceMotion => $composableBuilder(
+    column: $table.reduceMotion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtUtcMs => $composableBuilder(
+    column: $table.updatedAtUtcMs,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$AppearancePreferencesTableOrderingComposer
+    extends Composer<_$AppDatabase, $AppearancePreferencesTable> {
+  $$AppearancePreferencesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get themePreference => $composableBuilder(
+    column: $table.themePreference,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get densityMode => $composableBuilder(
+    column: $table.densityMode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get accentPreset => $composableBuilder(
+    column: $table.accentPreset,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get textScale => $composableBuilder(
+    column: $table.textScale,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get reduceMotion => $composableBuilder(
+    column: $table.reduceMotion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtUtcMs => $composableBuilder(
+    column: $table.updatedAtUtcMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$AppearancePreferencesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $AppearancePreferencesTable> {
+  $$AppearancePreferencesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get themePreference => $composableBuilder(
+    column: $table.themePreference,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get densityMode => $composableBuilder(
+    column: $table.densityMode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get accentPreset => $composableBuilder(
+    column: $table.accentPreset,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get textScale =>
+      $composableBuilder(column: $table.textScale, builder: (column) => column);
+
+  GeneratedColumn<bool> get reduceMotion => $composableBuilder(
+    column: $table.reduceMotion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get updatedAtUtcMs => $composableBuilder(
+    column: $table.updatedAtUtcMs,
+    builder: (column) => column,
+  );
+}
+
+class $$AppearancePreferencesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $AppearancePreferencesTable,
+          AppearancePreference,
+          $$AppearancePreferencesTableFilterComposer,
+          $$AppearancePreferencesTableOrderingComposer,
+          $$AppearancePreferencesTableAnnotationComposer,
+          $$AppearancePreferencesTableCreateCompanionBuilder,
+          $$AppearancePreferencesTableUpdateCompanionBuilder,
+          (
+            AppearancePreference,
+            BaseReferences<
+              _$AppDatabase,
+              $AppearancePreferencesTable,
+              AppearancePreference
+            >,
+          ),
+          AppearancePreference,
+          PrefetchHooks Function()
+        > {
+  $$AppearancePreferencesTableTableManager(
+    _$AppDatabase db,
+    $AppearancePreferencesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$AppearancePreferencesTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$AppearancePreferencesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$AppearancePreferencesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> themePreference = const Value.absent(),
+                Value<String> densityMode = const Value.absent(),
+                Value<String> accentPreset = const Value.absent(),
+                Value<double> textScale = const Value.absent(),
+                Value<bool> reduceMotion = const Value.absent(),
+                Value<int> updatedAtUtcMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => AppearancePreferencesCompanion(
+                id: id,
+                themePreference: themePreference,
+                densityMode: densityMode,
+                accentPreset: accentPreset,
+                textScale: textScale,
+                reduceMotion: reduceMotion,
+                updatedAtUtcMs: updatedAtUtcMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String> themePreference = const Value.absent(),
+                Value<String> densityMode = const Value.absent(),
+                Value<String> accentPreset = const Value.absent(),
+                Value<double> textScale = const Value.absent(),
+                Value<bool> reduceMotion = const Value.absent(),
+                required int updatedAtUtcMs,
+                Value<int> rowid = const Value.absent(),
+              }) => AppearancePreferencesCompanion.insert(
+                id: id,
+                themePreference: themePreference,
+                densityMode: densityMode,
+                accentPreset: accentPreset,
+                textScale: textScale,
+                reduceMotion: reduceMotion,
+                updatedAtUtcMs: updatedAtUtcMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $AppearancePreferencesTable,
+                    AppearancePreference
+                  >(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $AppearancePreferencesTable,
+                    AppearancePreference
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$AppearancePreferencesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $AppearancePreferencesTable,
+      AppearancePreference,
+      $$AppearancePreferencesTableFilterComposer,
+      $$AppearancePreferencesTableOrderingComposer,
+      $$AppearancePreferencesTableAnnotationComposer,
+      $$AppearancePreferencesTableCreateCompanionBuilder,
+      $$AppearancePreferencesTableUpdateCompanionBuilder,
+      (
+        AppearancePreference,
+        BaseReferences<
+          _$AppDatabase,
+          $AppearancePreferencesTable,
+          AppearancePreference
+        >,
+      ),
+      AppearancePreference,
+      PrefetchHooks Function()
+    >;
 typedef $$BackupRecordsTableCreateCompanionBuilder =
     BackupRecordsCompanion Function({
       required String id,
@@ -80858,6 +81624,8 @@ class $AppDatabaseManager {
       $$CalendarPreferencesTableTableManager(_db, _db.calendarPreferences);
   $$DashboardPreferencesTableTableManager get dashboardPreferences =>
       $$DashboardPreferencesTableTableManager(_db, _db.dashboardPreferences);
+  $$AppearancePreferencesTableTableManager get appearancePreferences =>
+      $$AppearancePreferencesTableTableManager(_db, _db.appearancePreferences);
   $$BackupRecordsTableTableManager get backupRecords =>
       $$BackupRecordsTableTableManager(_db, _db.backupRecords);
   $$BackupPreferencesTableTableManager get backupPreferences =>
