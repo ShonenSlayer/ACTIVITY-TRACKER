@@ -5105,6 +5105,50 @@ class $ActivitySessionsTable extends ActivitySessions
       'REFERENCES activity_definitions (id) ON DELETE CASCADE',
     ),
   );
+  static const VerificationMeta _titleSnapshotMeta = const VerificationMeta(
+    'titleSnapshot',
+  );
+  @override
+  late final GeneratedColumn<String> titleSnapshot = GeneratedColumn<String>(
+    'title_snapshot',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _unitSnapshotMeta = const VerificationMeta(
+    'unitSnapshot',
+  );
+  @override
+  late final GeneratedColumn<String> unitSnapshot = GeneratedColumn<String>(
+    'unit_snapshot',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('min'),
+  );
+  static const VerificationMeta _plannedDurationMinutesMeta =
+      const VerificationMeta('plannedDurationMinutes');
+  @override
+  late final GeneratedColumn<int> plannedDurationMinutes = GeneratedColumn<int>(
+    'planned_duration_minutes',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('active'),
+  );
   static const VerificationMeta _startedAtUtcMsMeta = const VerificationMeta(
     'startedAtUtcMs',
   );
@@ -5127,6 +5171,137 @@ class $ActivitySessionsTable extends ActivitySessions
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _accumulatedActiveSecondsMeta =
+      const VerificationMeta('accumulatedActiveSeconds');
+  @override
+  late final GeneratedColumn<int> accumulatedActiveSeconds =
+      GeneratedColumn<int>(
+        'accumulated_active_seconds',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(0),
+      );
+  static const VerificationMeta _accumulatedPausedSecondsMeta =
+      const VerificationMeta('accumulatedPausedSeconds');
+  @override
+  late final GeneratedColumn<int> accumulatedPausedSeconds =
+      GeneratedColumn<int>(
+        'accumulated_paused_seconds',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(0),
+      );
+  static const VerificationMeta _lastResumedAtUtcMsMeta =
+      const VerificationMeta('lastResumedAtUtcMs');
+  @override
+  late final GeneratedColumn<int> lastResumedAtUtcMs = GeneratedColumn<int>(
+    'last_resumed_at_utc_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _pausedAtUtcMsMeta = const VerificationMeta(
+    'pausedAtUtcMs',
+  );
+  @override
+  late final GeneratedColumn<int> pausedAtUtcMs = GeneratedColumn<int>(
+    'paused_at_utc_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastHeartbeatUtcMsMeta =
+      const VerificationMeta('lastHeartbeatUtcMs');
+  @override
+  late final GeneratedColumn<int> lastHeartbeatUtcMs = GeneratedColumn<int>(
+    'last_heartbeat_utc_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _interruptedAtUtcMsMeta =
+      const VerificationMeta('interruptedAtUtcMs');
+  @override
+  late final GeneratedColumn<int> interruptedAtUtcMs = GeneratedColumn<int>(
+    'interrupted_at_utc_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _uncertainGapSecondsMeta =
+      const VerificationMeta('uncertainGapSeconds');
+  @override
+  late final GeneratedColumn<int> uncertainGapSeconds = GeneratedColumn<int>(
+    'uncertain_gap_seconds',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _interruptionReasonMeta =
+      const VerificationMeta('interruptionReason');
+  @override
+  late final GeneratedColumn<String> interruptionReason =
+      GeneratedColumn<String>(
+        'interruption_reason',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _correctedActiveSecondsMeta =
+      const VerificationMeta('correctedActiveSeconds');
+  @override
+  late final GeneratedColumn<int> correctedActiveSeconds = GeneratedColumn<int>(
+    'corrected_active_seconds',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _correctionReasonMeta = const VerificationMeta(
+    'correctionReason',
+  );
+  @override
+  late final GeneratedColumn<String> correctionReason = GeneratedColumn<String>(
+    'correction_reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _recoveryResolutionMeta =
+      const VerificationMeta('recoveryResolution');
+  @override
+  late final GeneratedColumn<String> recoveryResolution =
+      GeneratedColumn<String>(
+        'recovery_resolution',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _timezoneNameMeta = const VerificationMeta(
+    'timezoneName',
+  );
+  @override
+  late final GeneratedColumn<String> timezoneName = GeneratedColumn<String>(
+    'timezone_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('UTC'),
+  );
   static const VerificationMeta _notesSnapshotMeta = const VerificationMeta(
     'notesSnapshot',
   );
@@ -5139,13 +5314,55 @@ class $ActivitySessionsTable extends ActivitySessions
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _updatedAtUtcMsMeta = const VerificationMeta(
+    'updatedAtUtcMs',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAtUtcMs = GeneratedColumn<int>(
+    'updated_at_utc_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
     activityId,
+    titleSnapshot,
+    unitSnapshot,
+    plannedDurationMinutes,
+    status,
     startedAtUtcMs,
     endedAtUtcMs,
+    accumulatedActiveSeconds,
+    accumulatedPausedSeconds,
+    lastResumedAtUtcMs,
+    pausedAtUtcMs,
+    lastHeartbeatUtcMs,
+    interruptedAtUtcMs,
+    uncertainGapSeconds,
+    interruptionReason,
+    correctedActiveSeconds,
+    correctionReason,
+    recoveryResolution,
+    timezoneName,
     notesSnapshot,
+    version,
+    updatedAtUtcMs,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -5172,6 +5389,39 @@ class $ActivitySessionsTable extends ActivitySessions
     } else if (isInserting) {
       context.missing(_activityIdMeta);
     }
+    if (data.containsKey('title_snapshot')) {
+      context.handle(
+        _titleSnapshotMeta,
+        titleSnapshot.isAcceptableOrUnknown(
+          data['title_snapshot']!,
+          _titleSnapshotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('unit_snapshot')) {
+      context.handle(
+        _unitSnapshotMeta,
+        unitSnapshot.isAcceptableOrUnknown(
+          data['unit_snapshot']!,
+          _unitSnapshotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('planned_duration_minutes')) {
+      context.handle(
+        _plannedDurationMinutesMeta,
+        plannedDurationMinutes.isAcceptableOrUnknown(
+          data['planned_duration_minutes']!,
+          _plannedDurationMinutesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
     if (data.containsKey('started_at_utc_ms')) {
       context.handle(
         _startedAtUtcMsMeta,
@@ -5192,12 +5442,135 @@ class $ActivitySessionsTable extends ActivitySessions
         ),
       );
     }
+    if (data.containsKey('accumulated_active_seconds')) {
+      context.handle(
+        _accumulatedActiveSecondsMeta,
+        accumulatedActiveSeconds.isAcceptableOrUnknown(
+          data['accumulated_active_seconds']!,
+          _accumulatedActiveSecondsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('accumulated_paused_seconds')) {
+      context.handle(
+        _accumulatedPausedSecondsMeta,
+        accumulatedPausedSeconds.isAcceptableOrUnknown(
+          data['accumulated_paused_seconds']!,
+          _accumulatedPausedSecondsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_resumed_at_utc_ms')) {
+      context.handle(
+        _lastResumedAtUtcMsMeta,
+        lastResumedAtUtcMs.isAcceptableOrUnknown(
+          data['last_resumed_at_utc_ms']!,
+          _lastResumedAtUtcMsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('paused_at_utc_ms')) {
+      context.handle(
+        _pausedAtUtcMsMeta,
+        pausedAtUtcMs.isAcceptableOrUnknown(
+          data['paused_at_utc_ms']!,
+          _pausedAtUtcMsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_heartbeat_utc_ms')) {
+      context.handle(
+        _lastHeartbeatUtcMsMeta,
+        lastHeartbeatUtcMs.isAcceptableOrUnknown(
+          data['last_heartbeat_utc_ms']!,
+          _lastHeartbeatUtcMsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('interrupted_at_utc_ms')) {
+      context.handle(
+        _interruptedAtUtcMsMeta,
+        interruptedAtUtcMs.isAcceptableOrUnknown(
+          data['interrupted_at_utc_ms']!,
+          _interruptedAtUtcMsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('uncertain_gap_seconds')) {
+      context.handle(
+        _uncertainGapSecondsMeta,
+        uncertainGapSeconds.isAcceptableOrUnknown(
+          data['uncertain_gap_seconds']!,
+          _uncertainGapSecondsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('interruption_reason')) {
+      context.handle(
+        _interruptionReasonMeta,
+        interruptionReason.isAcceptableOrUnknown(
+          data['interruption_reason']!,
+          _interruptionReasonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('corrected_active_seconds')) {
+      context.handle(
+        _correctedActiveSecondsMeta,
+        correctedActiveSeconds.isAcceptableOrUnknown(
+          data['corrected_active_seconds']!,
+          _correctedActiveSecondsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('correction_reason')) {
+      context.handle(
+        _correctionReasonMeta,
+        correctionReason.isAcceptableOrUnknown(
+          data['correction_reason']!,
+          _correctionReasonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('recovery_resolution')) {
+      context.handle(
+        _recoveryResolutionMeta,
+        recoveryResolution.isAcceptableOrUnknown(
+          data['recovery_resolution']!,
+          _recoveryResolutionMeta,
+        ),
+      );
+    }
+    if (data.containsKey('timezone_name')) {
+      context.handle(
+        _timezoneNameMeta,
+        timezoneName.isAcceptableOrUnknown(
+          data['timezone_name']!,
+          _timezoneNameMeta,
+        ),
+      );
+    }
     if (data.containsKey('notes_snapshot')) {
       context.handle(
         _notesSnapshotMeta,
         notesSnapshot.isAcceptableOrUnknown(
           data['notes_snapshot']!,
           _notesSnapshotMeta,
+        ),
+      );
+    }
+    if (data.containsKey('version')) {
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
+    }
+    if (data.containsKey('updated_at_utc_ms')) {
+      context.handle(
+        _updatedAtUtcMsMeta,
+        updatedAtUtcMs.isAcceptableOrUnknown(
+          data['updated_at_utc_ms']!,
+          _updatedAtUtcMsMeta,
         ),
       );
     }
@@ -5218,6 +5591,22 @@ class $ActivitySessionsTable extends ActivitySessions
         DriftSqlType.string,
         data['${effectivePrefix}activity_id'],
       )!,
+      titleSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title_snapshot'],
+      )!,
+      unitSnapshot: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unit_snapshot'],
+      )!,
+      plannedDurationMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}planned_duration_minutes'],
+      ),
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
       startedAtUtcMs: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}started_at_utc_ms'],
@@ -5226,9 +5615,65 @@ class $ActivitySessionsTable extends ActivitySessions
         DriftSqlType.int,
         data['${effectivePrefix}ended_at_utc_ms'],
       ),
+      accumulatedActiveSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}accumulated_active_seconds'],
+      )!,
+      accumulatedPausedSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}accumulated_paused_seconds'],
+      )!,
+      lastResumedAtUtcMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}last_resumed_at_utc_ms'],
+      ),
+      pausedAtUtcMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}paused_at_utc_ms'],
+      ),
+      lastHeartbeatUtcMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}last_heartbeat_utc_ms'],
+      ),
+      interruptedAtUtcMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}interrupted_at_utc_ms'],
+      ),
+      uncertainGapSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}uncertain_gap_seconds'],
+      )!,
+      interruptionReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}interruption_reason'],
+      ),
+      correctedActiveSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}corrected_active_seconds'],
+      ),
+      correctionReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}correction_reason'],
+      ),
+      recoveryResolution: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}recovery_resolution'],
+      ),
+      timezoneName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}timezone_name'],
+      )!,
       notesSnapshot: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}notes_snapshot'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      updatedAtUtcMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at_utc_ms'],
       )!,
     );
   }
@@ -5242,26 +5687,98 @@ class $ActivitySessionsTable extends ActivitySessions
 class ActivitySession extends DataClass implements Insertable<ActivitySession> {
   final String id;
   final String activityId;
+  final String titleSnapshot;
+  final String unitSnapshot;
+  final int? plannedDurationMinutes;
+  final String status;
   final int startedAtUtcMs;
   final int? endedAtUtcMs;
+  final int accumulatedActiveSeconds;
+  final int accumulatedPausedSeconds;
+  final int? lastResumedAtUtcMs;
+  final int? pausedAtUtcMs;
+  final int? lastHeartbeatUtcMs;
+  final int? interruptedAtUtcMs;
+  final int uncertainGapSeconds;
+  final String? interruptionReason;
+  final int? correctedActiveSeconds;
+  final String? correctionReason;
+  final String? recoveryResolution;
+  final String timezoneName;
   final String notesSnapshot;
+  final int version;
+  final int updatedAtUtcMs;
   const ActivitySession({
     required this.id,
     required this.activityId,
+    required this.titleSnapshot,
+    required this.unitSnapshot,
+    this.plannedDurationMinutes,
+    required this.status,
     required this.startedAtUtcMs,
     this.endedAtUtcMs,
+    required this.accumulatedActiveSeconds,
+    required this.accumulatedPausedSeconds,
+    this.lastResumedAtUtcMs,
+    this.pausedAtUtcMs,
+    this.lastHeartbeatUtcMs,
+    this.interruptedAtUtcMs,
+    required this.uncertainGapSeconds,
+    this.interruptionReason,
+    this.correctedActiveSeconds,
+    this.correctionReason,
+    this.recoveryResolution,
+    required this.timezoneName,
     required this.notesSnapshot,
+    required this.version,
+    required this.updatedAtUtcMs,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
     map['activity_id'] = Variable<String>(activityId);
+    map['title_snapshot'] = Variable<String>(titleSnapshot);
+    map['unit_snapshot'] = Variable<String>(unitSnapshot);
+    if (!nullToAbsent || plannedDurationMinutes != null) {
+      map['planned_duration_minutes'] = Variable<int>(plannedDurationMinutes);
+    }
+    map['status'] = Variable<String>(status);
     map['started_at_utc_ms'] = Variable<int>(startedAtUtcMs);
     if (!nullToAbsent || endedAtUtcMs != null) {
       map['ended_at_utc_ms'] = Variable<int>(endedAtUtcMs);
     }
+    map['accumulated_active_seconds'] = Variable<int>(accumulatedActiveSeconds);
+    map['accumulated_paused_seconds'] = Variable<int>(accumulatedPausedSeconds);
+    if (!nullToAbsent || lastResumedAtUtcMs != null) {
+      map['last_resumed_at_utc_ms'] = Variable<int>(lastResumedAtUtcMs);
+    }
+    if (!nullToAbsent || pausedAtUtcMs != null) {
+      map['paused_at_utc_ms'] = Variable<int>(pausedAtUtcMs);
+    }
+    if (!nullToAbsent || lastHeartbeatUtcMs != null) {
+      map['last_heartbeat_utc_ms'] = Variable<int>(lastHeartbeatUtcMs);
+    }
+    if (!nullToAbsent || interruptedAtUtcMs != null) {
+      map['interrupted_at_utc_ms'] = Variable<int>(interruptedAtUtcMs);
+    }
+    map['uncertain_gap_seconds'] = Variable<int>(uncertainGapSeconds);
+    if (!nullToAbsent || interruptionReason != null) {
+      map['interruption_reason'] = Variable<String>(interruptionReason);
+    }
+    if (!nullToAbsent || correctedActiveSeconds != null) {
+      map['corrected_active_seconds'] = Variable<int>(correctedActiveSeconds);
+    }
+    if (!nullToAbsent || correctionReason != null) {
+      map['correction_reason'] = Variable<String>(correctionReason);
+    }
+    if (!nullToAbsent || recoveryResolution != null) {
+      map['recovery_resolution'] = Variable<String>(recoveryResolution);
+    }
+    map['timezone_name'] = Variable<String>(timezoneName);
     map['notes_snapshot'] = Variable<String>(notesSnapshot);
+    map['version'] = Variable<int>(version);
+    map['updated_at_utc_ms'] = Variable<int>(updatedAtUtcMs);
     return map;
   }
 
@@ -5269,11 +5786,47 @@ class ActivitySession extends DataClass implements Insertable<ActivitySession> {
     return ActivitySessionsCompanion(
       id: Value(id),
       activityId: Value(activityId),
+      titleSnapshot: Value(titleSnapshot),
+      unitSnapshot: Value(unitSnapshot),
+      plannedDurationMinutes: plannedDurationMinutes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(plannedDurationMinutes),
+      status: Value(status),
       startedAtUtcMs: Value(startedAtUtcMs),
       endedAtUtcMs: endedAtUtcMs == null && nullToAbsent
           ? const Value.absent()
           : Value(endedAtUtcMs),
+      accumulatedActiveSeconds: Value(accumulatedActiveSeconds),
+      accumulatedPausedSeconds: Value(accumulatedPausedSeconds),
+      lastResumedAtUtcMs: lastResumedAtUtcMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastResumedAtUtcMs),
+      pausedAtUtcMs: pausedAtUtcMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pausedAtUtcMs),
+      lastHeartbeatUtcMs: lastHeartbeatUtcMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastHeartbeatUtcMs),
+      interruptedAtUtcMs: interruptedAtUtcMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(interruptedAtUtcMs),
+      uncertainGapSeconds: Value(uncertainGapSeconds),
+      interruptionReason: interruptionReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(interruptionReason),
+      correctedActiveSeconds: correctedActiveSeconds == null && nullToAbsent
+          ? const Value.absent()
+          : Value(correctedActiveSeconds),
+      correctionReason: correctionReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(correctionReason),
+      recoveryResolution: recoveryResolution == null && nullToAbsent
+          ? const Value.absent()
+          : Value(recoveryResolution),
+      timezoneName: Value(timezoneName),
       notesSnapshot: Value(notesSnapshot),
+      version: Value(version),
+      updatedAtUtcMs: Value(updatedAtUtcMs),
     );
   }
 
@@ -5285,9 +5838,41 @@ class ActivitySession extends DataClass implements Insertable<ActivitySession> {
     return ActivitySession(
       id: serializer.fromJson<String>(json['id']),
       activityId: serializer.fromJson<String>(json['activityId']),
+      titleSnapshot: serializer.fromJson<String>(json['titleSnapshot']),
+      unitSnapshot: serializer.fromJson<String>(json['unitSnapshot']),
+      plannedDurationMinutes: serializer.fromJson<int?>(
+        json['plannedDurationMinutes'],
+      ),
+      status: serializer.fromJson<String>(json['status']),
       startedAtUtcMs: serializer.fromJson<int>(json['startedAtUtcMs']),
       endedAtUtcMs: serializer.fromJson<int?>(json['endedAtUtcMs']),
+      accumulatedActiveSeconds: serializer.fromJson<int>(
+        json['accumulatedActiveSeconds'],
+      ),
+      accumulatedPausedSeconds: serializer.fromJson<int>(
+        json['accumulatedPausedSeconds'],
+      ),
+      lastResumedAtUtcMs: serializer.fromJson<int?>(json['lastResumedAtUtcMs']),
+      pausedAtUtcMs: serializer.fromJson<int?>(json['pausedAtUtcMs']),
+      lastHeartbeatUtcMs: serializer.fromJson<int?>(json['lastHeartbeatUtcMs']),
+      interruptedAtUtcMs: serializer.fromJson<int?>(json['interruptedAtUtcMs']),
+      uncertainGapSeconds: serializer.fromJson<int>(
+        json['uncertainGapSeconds'],
+      ),
+      interruptionReason: serializer.fromJson<String?>(
+        json['interruptionReason'],
+      ),
+      correctedActiveSeconds: serializer.fromJson<int?>(
+        json['correctedActiveSeconds'],
+      ),
+      correctionReason: serializer.fromJson<String?>(json['correctionReason']),
+      recoveryResolution: serializer.fromJson<String?>(
+        json['recoveryResolution'],
+      ),
+      timezoneName: serializer.fromJson<String>(json['timezoneName']),
       notesSnapshot: serializer.fromJson<String>(json['notesSnapshot']),
+      version: serializer.fromJson<int>(json['version']),
+      updatedAtUtcMs: serializer.fromJson<int>(json['updatedAtUtcMs']),
     );
   }
   @override
@@ -5296,24 +5881,102 @@ class ActivitySession extends DataClass implements Insertable<ActivitySession> {
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
       'activityId': serializer.toJson<String>(activityId),
+      'titleSnapshot': serializer.toJson<String>(titleSnapshot),
+      'unitSnapshot': serializer.toJson<String>(unitSnapshot),
+      'plannedDurationMinutes': serializer.toJson<int?>(plannedDurationMinutes),
+      'status': serializer.toJson<String>(status),
       'startedAtUtcMs': serializer.toJson<int>(startedAtUtcMs),
       'endedAtUtcMs': serializer.toJson<int?>(endedAtUtcMs),
+      'accumulatedActiveSeconds': serializer.toJson<int>(
+        accumulatedActiveSeconds,
+      ),
+      'accumulatedPausedSeconds': serializer.toJson<int>(
+        accumulatedPausedSeconds,
+      ),
+      'lastResumedAtUtcMs': serializer.toJson<int?>(lastResumedAtUtcMs),
+      'pausedAtUtcMs': serializer.toJson<int?>(pausedAtUtcMs),
+      'lastHeartbeatUtcMs': serializer.toJson<int?>(lastHeartbeatUtcMs),
+      'interruptedAtUtcMs': serializer.toJson<int?>(interruptedAtUtcMs),
+      'uncertainGapSeconds': serializer.toJson<int>(uncertainGapSeconds),
+      'interruptionReason': serializer.toJson<String?>(interruptionReason),
+      'correctedActiveSeconds': serializer.toJson<int?>(correctedActiveSeconds),
+      'correctionReason': serializer.toJson<String?>(correctionReason),
+      'recoveryResolution': serializer.toJson<String?>(recoveryResolution),
+      'timezoneName': serializer.toJson<String>(timezoneName),
       'notesSnapshot': serializer.toJson<String>(notesSnapshot),
+      'version': serializer.toJson<int>(version),
+      'updatedAtUtcMs': serializer.toJson<int>(updatedAtUtcMs),
     };
   }
 
   ActivitySession copyWith({
     String? id,
     String? activityId,
+    String? titleSnapshot,
+    String? unitSnapshot,
+    Value<int?> plannedDurationMinutes = const Value.absent(),
+    String? status,
     int? startedAtUtcMs,
     Value<int?> endedAtUtcMs = const Value.absent(),
+    int? accumulatedActiveSeconds,
+    int? accumulatedPausedSeconds,
+    Value<int?> lastResumedAtUtcMs = const Value.absent(),
+    Value<int?> pausedAtUtcMs = const Value.absent(),
+    Value<int?> lastHeartbeatUtcMs = const Value.absent(),
+    Value<int?> interruptedAtUtcMs = const Value.absent(),
+    int? uncertainGapSeconds,
+    Value<String?> interruptionReason = const Value.absent(),
+    Value<int?> correctedActiveSeconds = const Value.absent(),
+    Value<String?> correctionReason = const Value.absent(),
+    Value<String?> recoveryResolution = const Value.absent(),
+    String? timezoneName,
     String? notesSnapshot,
+    int? version,
+    int? updatedAtUtcMs,
   }) => ActivitySession(
     id: id ?? this.id,
     activityId: activityId ?? this.activityId,
+    titleSnapshot: titleSnapshot ?? this.titleSnapshot,
+    unitSnapshot: unitSnapshot ?? this.unitSnapshot,
+    plannedDurationMinutes: plannedDurationMinutes.present
+        ? plannedDurationMinutes.value
+        : this.plannedDurationMinutes,
+    status: status ?? this.status,
     startedAtUtcMs: startedAtUtcMs ?? this.startedAtUtcMs,
     endedAtUtcMs: endedAtUtcMs.present ? endedAtUtcMs.value : this.endedAtUtcMs,
+    accumulatedActiveSeconds:
+        accumulatedActiveSeconds ?? this.accumulatedActiveSeconds,
+    accumulatedPausedSeconds:
+        accumulatedPausedSeconds ?? this.accumulatedPausedSeconds,
+    lastResumedAtUtcMs: lastResumedAtUtcMs.present
+        ? lastResumedAtUtcMs.value
+        : this.lastResumedAtUtcMs,
+    pausedAtUtcMs: pausedAtUtcMs.present
+        ? pausedAtUtcMs.value
+        : this.pausedAtUtcMs,
+    lastHeartbeatUtcMs: lastHeartbeatUtcMs.present
+        ? lastHeartbeatUtcMs.value
+        : this.lastHeartbeatUtcMs,
+    interruptedAtUtcMs: interruptedAtUtcMs.present
+        ? interruptedAtUtcMs.value
+        : this.interruptedAtUtcMs,
+    uncertainGapSeconds: uncertainGapSeconds ?? this.uncertainGapSeconds,
+    interruptionReason: interruptionReason.present
+        ? interruptionReason.value
+        : this.interruptionReason,
+    correctedActiveSeconds: correctedActiveSeconds.present
+        ? correctedActiveSeconds.value
+        : this.correctedActiveSeconds,
+    correctionReason: correctionReason.present
+        ? correctionReason.value
+        : this.correctionReason,
+    recoveryResolution: recoveryResolution.present
+        ? recoveryResolution.value
+        : this.recoveryResolution,
+    timezoneName: timezoneName ?? this.timezoneName,
     notesSnapshot: notesSnapshot ?? this.notesSnapshot,
+    version: version ?? this.version,
+    updatedAtUtcMs: updatedAtUtcMs ?? this.updatedAtUtcMs,
   );
   ActivitySession copyWithCompanion(ActivitySessionsCompanion data) {
     return ActivitySession(
@@ -5321,15 +5984,65 @@ class ActivitySession extends DataClass implements Insertable<ActivitySession> {
       activityId: data.activityId.present
           ? data.activityId.value
           : this.activityId,
+      titleSnapshot: data.titleSnapshot.present
+          ? data.titleSnapshot.value
+          : this.titleSnapshot,
+      unitSnapshot: data.unitSnapshot.present
+          ? data.unitSnapshot.value
+          : this.unitSnapshot,
+      plannedDurationMinutes: data.plannedDurationMinutes.present
+          ? data.plannedDurationMinutes.value
+          : this.plannedDurationMinutes,
+      status: data.status.present ? data.status.value : this.status,
       startedAtUtcMs: data.startedAtUtcMs.present
           ? data.startedAtUtcMs.value
           : this.startedAtUtcMs,
       endedAtUtcMs: data.endedAtUtcMs.present
           ? data.endedAtUtcMs.value
           : this.endedAtUtcMs,
+      accumulatedActiveSeconds: data.accumulatedActiveSeconds.present
+          ? data.accumulatedActiveSeconds.value
+          : this.accumulatedActiveSeconds,
+      accumulatedPausedSeconds: data.accumulatedPausedSeconds.present
+          ? data.accumulatedPausedSeconds.value
+          : this.accumulatedPausedSeconds,
+      lastResumedAtUtcMs: data.lastResumedAtUtcMs.present
+          ? data.lastResumedAtUtcMs.value
+          : this.lastResumedAtUtcMs,
+      pausedAtUtcMs: data.pausedAtUtcMs.present
+          ? data.pausedAtUtcMs.value
+          : this.pausedAtUtcMs,
+      lastHeartbeatUtcMs: data.lastHeartbeatUtcMs.present
+          ? data.lastHeartbeatUtcMs.value
+          : this.lastHeartbeatUtcMs,
+      interruptedAtUtcMs: data.interruptedAtUtcMs.present
+          ? data.interruptedAtUtcMs.value
+          : this.interruptedAtUtcMs,
+      uncertainGapSeconds: data.uncertainGapSeconds.present
+          ? data.uncertainGapSeconds.value
+          : this.uncertainGapSeconds,
+      interruptionReason: data.interruptionReason.present
+          ? data.interruptionReason.value
+          : this.interruptionReason,
+      correctedActiveSeconds: data.correctedActiveSeconds.present
+          ? data.correctedActiveSeconds.value
+          : this.correctedActiveSeconds,
+      correctionReason: data.correctionReason.present
+          ? data.correctionReason.value
+          : this.correctionReason,
+      recoveryResolution: data.recoveryResolution.present
+          ? data.recoveryResolution.value
+          : this.recoveryResolution,
+      timezoneName: data.timezoneName.present
+          ? data.timezoneName.value
+          : this.timezoneName,
       notesSnapshot: data.notesSnapshot.present
           ? data.notesSnapshot.value
           : this.notesSnapshot,
+      version: data.version.present ? data.version.value : this.version,
+      updatedAtUtcMs: data.updatedAtUtcMs.present
+          ? data.updatedAtUtcMs.value
+          : this.updatedAtUtcMs,
     );
   }
 
@@ -5338,48 +6051,161 @@ class ActivitySession extends DataClass implements Insertable<ActivitySession> {
     return (StringBuffer('ActivitySession(')
           ..write('id: $id, ')
           ..write('activityId: $activityId, ')
+          ..write('titleSnapshot: $titleSnapshot, ')
+          ..write('unitSnapshot: $unitSnapshot, ')
+          ..write('plannedDurationMinutes: $plannedDurationMinutes, ')
+          ..write('status: $status, ')
           ..write('startedAtUtcMs: $startedAtUtcMs, ')
           ..write('endedAtUtcMs: $endedAtUtcMs, ')
-          ..write('notesSnapshot: $notesSnapshot')
+          ..write('accumulatedActiveSeconds: $accumulatedActiveSeconds, ')
+          ..write('accumulatedPausedSeconds: $accumulatedPausedSeconds, ')
+          ..write('lastResumedAtUtcMs: $lastResumedAtUtcMs, ')
+          ..write('pausedAtUtcMs: $pausedAtUtcMs, ')
+          ..write('lastHeartbeatUtcMs: $lastHeartbeatUtcMs, ')
+          ..write('interruptedAtUtcMs: $interruptedAtUtcMs, ')
+          ..write('uncertainGapSeconds: $uncertainGapSeconds, ')
+          ..write('interruptionReason: $interruptionReason, ')
+          ..write('correctedActiveSeconds: $correctedActiveSeconds, ')
+          ..write('correctionReason: $correctionReason, ')
+          ..write('recoveryResolution: $recoveryResolution, ')
+          ..write('timezoneName: $timezoneName, ')
+          ..write('notesSnapshot: $notesSnapshot, ')
+          ..write('version: $version, ')
+          ..write('updatedAtUtcMs: $updatedAtUtcMs')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, activityId, startedAtUtcMs, endedAtUtcMs, notesSnapshot);
+  int get hashCode => Object.hashAll([
+    id,
+    activityId,
+    titleSnapshot,
+    unitSnapshot,
+    plannedDurationMinutes,
+    status,
+    startedAtUtcMs,
+    endedAtUtcMs,
+    accumulatedActiveSeconds,
+    accumulatedPausedSeconds,
+    lastResumedAtUtcMs,
+    pausedAtUtcMs,
+    lastHeartbeatUtcMs,
+    interruptedAtUtcMs,
+    uncertainGapSeconds,
+    interruptionReason,
+    correctedActiveSeconds,
+    correctionReason,
+    recoveryResolution,
+    timezoneName,
+    notesSnapshot,
+    version,
+    updatedAtUtcMs,
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is ActivitySession &&
           other.id == this.id &&
           other.activityId == this.activityId &&
+          other.titleSnapshot == this.titleSnapshot &&
+          other.unitSnapshot == this.unitSnapshot &&
+          other.plannedDurationMinutes == this.plannedDurationMinutes &&
+          other.status == this.status &&
           other.startedAtUtcMs == this.startedAtUtcMs &&
           other.endedAtUtcMs == this.endedAtUtcMs &&
-          other.notesSnapshot == this.notesSnapshot);
+          other.accumulatedActiveSeconds == this.accumulatedActiveSeconds &&
+          other.accumulatedPausedSeconds == this.accumulatedPausedSeconds &&
+          other.lastResumedAtUtcMs == this.lastResumedAtUtcMs &&
+          other.pausedAtUtcMs == this.pausedAtUtcMs &&
+          other.lastHeartbeatUtcMs == this.lastHeartbeatUtcMs &&
+          other.interruptedAtUtcMs == this.interruptedAtUtcMs &&
+          other.uncertainGapSeconds == this.uncertainGapSeconds &&
+          other.interruptionReason == this.interruptionReason &&
+          other.correctedActiveSeconds == this.correctedActiveSeconds &&
+          other.correctionReason == this.correctionReason &&
+          other.recoveryResolution == this.recoveryResolution &&
+          other.timezoneName == this.timezoneName &&
+          other.notesSnapshot == this.notesSnapshot &&
+          other.version == this.version &&
+          other.updatedAtUtcMs == this.updatedAtUtcMs);
 }
 
 class ActivitySessionsCompanion extends UpdateCompanion<ActivitySession> {
   final Value<String> id;
   final Value<String> activityId;
+  final Value<String> titleSnapshot;
+  final Value<String> unitSnapshot;
+  final Value<int?> plannedDurationMinutes;
+  final Value<String> status;
   final Value<int> startedAtUtcMs;
   final Value<int?> endedAtUtcMs;
+  final Value<int> accumulatedActiveSeconds;
+  final Value<int> accumulatedPausedSeconds;
+  final Value<int?> lastResumedAtUtcMs;
+  final Value<int?> pausedAtUtcMs;
+  final Value<int?> lastHeartbeatUtcMs;
+  final Value<int?> interruptedAtUtcMs;
+  final Value<int> uncertainGapSeconds;
+  final Value<String?> interruptionReason;
+  final Value<int?> correctedActiveSeconds;
+  final Value<String?> correctionReason;
+  final Value<String?> recoveryResolution;
+  final Value<String> timezoneName;
   final Value<String> notesSnapshot;
+  final Value<int> version;
+  final Value<int> updatedAtUtcMs;
   final Value<int> rowid;
   const ActivitySessionsCompanion({
     this.id = const Value.absent(),
     this.activityId = const Value.absent(),
+    this.titleSnapshot = const Value.absent(),
+    this.unitSnapshot = const Value.absent(),
+    this.plannedDurationMinutes = const Value.absent(),
+    this.status = const Value.absent(),
     this.startedAtUtcMs = const Value.absent(),
     this.endedAtUtcMs = const Value.absent(),
+    this.accumulatedActiveSeconds = const Value.absent(),
+    this.accumulatedPausedSeconds = const Value.absent(),
+    this.lastResumedAtUtcMs = const Value.absent(),
+    this.pausedAtUtcMs = const Value.absent(),
+    this.lastHeartbeatUtcMs = const Value.absent(),
+    this.interruptedAtUtcMs = const Value.absent(),
+    this.uncertainGapSeconds = const Value.absent(),
+    this.interruptionReason = const Value.absent(),
+    this.correctedActiveSeconds = const Value.absent(),
+    this.correctionReason = const Value.absent(),
+    this.recoveryResolution = const Value.absent(),
+    this.timezoneName = const Value.absent(),
     this.notesSnapshot = const Value.absent(),
+    this.version = const Value.absent(),
+    this.updatedAtUtcMs = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ActivitySessionsCompanion.insert({
     required String id,
     required String activityId,
+    this.titleSnapshot = const Value.absent(),
+    this.unitSnapshot = const Value.absent(),
+    this.plannedDurationMinutes = const Value.absent(),
+    this.status = const Value.absent(),
     required int startedAtUtcMs,
     this.endedAtUtcMs = const Value.absent(),
+    this.accumulatedActiveSeconds = const Value.absent(),
+    this.accumulatedPausedSeconds = const Value.absent(),
+    this.lastResumedAtUtcMs = const Value.absent(),
+    this.pausedAtUtcMs = const Value.absent(),
+    this.lastHeartbeatUtcMs = const Value.absent(),
+    this.interruptedAtUtcMs = const Value.absent(),
+    this.uncertainGapSeconds = const Value.absent(),
+    this.interruptionReason = const Value.absent(),
+    this.correctedActiveSeconds = const Value.absent(),
+    this.correctionReason = const Value.absent(),
+    this.recoveryResolution = const Value.absent(),
+    this.timezoneName = const Value.absent(),
     this.notesSnapshot = const Value.absent(),
+    this.version = const Value.absent(),
+    this.updatedAtUtcMs = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        activityId = Value(activityId),
@@ -5387,17 +6213,61 @@ class ActivitySessionsCompanion extends UpdateCompanion<ActivitySession> {
   static Insertable<ActivitySession> custom({
     Expression<String>? id,
     Expression<String>? activityId,
+    Expression<String>? titleSnapshot,
+    Expression<String>? unitSnapshot,
+    Expression<int>? plannedDurationMinutes,
+    Expression<String>? status,
     Expression<int>? startedAtUtcMs,
     Expression<int>? endedAtUtcMs,
+    Expression<int>? accumulatedActiveSeconds,
+    Expression<int>? accumulatedPausedSeconds,
+    Expression<int>? lastResumedAtUtcMs,
+    Expression<int>? pausedAtUtcMs,
+    Expression<int>? lastHeartbeatUtcMs,
+    Expression<int>? interruptedAtUtcMs,
+    Expression<int>? uncertainGapSeconds,
+    Expression<String>? interruptionReason,
+    Expression<int>? correctedActiveSeconds,
+    Expression<String>? correctionReason,
+    Expression<String>? recoveryResolution,
+    Expression<String>? timezoneName,
     Expression<String>? notesSnapshot,
+    Expression<int>? version,
+    Expression<int>? updatedAtUtcMs,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (activityId != null) 'activity_id': activityId,
+      if (titleSnapshot != null) 'title_snapshot': titleSnapshot,
+      if (unitSnapshot != null) 'unit_snapshot': unitSnapshot,
+      if (plannedDurationMinutes != null)
+        'planned_duration_minutes': plannedDurationMinutes,
+      if (status != null) 'status': status,
       if (startedAtUtcMs != null) 'started_at_utc_ms': startedAtUtcMs,
       if (endedAtUtcMs != null) 'ended_at_utc_ms': endedAtUtcMs,
+      if (accumulatedActiveSeconds != null)
+        'accumulated_active_seconds': accumulatedActiveSeconds,
+      if (accumulatedPausedSeconds != null)
+        'accumulated_paused_seconds': accumulatedPausedSeconds,
+      if (lastResumedAtUtcMs != null)
+        'last_resumed_at_utc_ms': lastResumedAtUtcMs,
+      if (pausedAtUtcMs != null) 'paused_at_utc_ms': pausedAtUtcMs,
+      if (lastHeartbeatUtcMs != null)
+        'last_heartbeat_utc_ms': lastHeartbeatUtcMs,
+      if (interruptedAtUtcMs != null)
+        'interrupted_at_utc_ms': interruptedAtUtcMs,
+      if (uncertainGapSeconds != null)
+        'uncertain_gap_seconds': uncertainGapSeconds,
+      if (interruptionReason != null) 'interruption_reason': interruptionReason,
+      if (correctedActiveSeconds != null)
+        'corrected_active_seconds': correctedActiveSeconds,
+      if (correctionReason != null) 'correction_reason': correctionReason,
+      if (recoveryResolution != null) 'recovery_resolution': recoveryResolution,
+      if (timezoneName != null) 'timezone_name': timezoneName,
       if (notesSnapshot != null) 'notes_snapshot': notesSnapshot,
+      if (version != null) 'version': version,
+      if (updatedAtUtcMs != null) 'updated_at_utc_ms': updatedAtUtcMs,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -5405,17 +6275,57 @@ class ActivitySessionsCompanion extends UpdateCompanion<ActivitySession> {
   ActivitySessionsCompanion copyWith({
     Value<String>? id,
     Value<String>? activityId,
+    Value<String>? titleSnapshot,
+    Value<String>? unitSnapshot,
+    Value<int?>? plannedDurationMinutes,
+    Value<String>? status,
     Value<int>? startedAtUtcMs,
     Value<int?>? endedAtUtcMs,
+    Value<int>? accumulatedActiveSeconds,
+    Value<int>? accumulatedPausedSeconds,
+    Value<int?>? lastResumedAtUtcMs,
+    Value<int?>? pausedAtUtcMs,
+    Value<int?>? lastHeartbeatUtcMs,
+    Value<int?>? interruptedAtUtcMs,
+    Value<int>? uncertainGapSeconds,
+    Value<String?>? interruptionReason,
+    Value<int?>? correctedActiveSeconds,
+    Value<String?>? correctionReason,
+    Value<String?>? recoveryResolution,
+    Value<String>? timezoneName,
     Value<String>? notesSnapshot,
+    Value<int>? version,
+    Value<int>? updatedAtUtcMs,
     Value<int>? rowid,
   }) {
     return ActivitySessionsCompanion(
       id: id ?? this.id,
       activityId: activityId ?? this.activityId,
+      titleSnapshot: titleSnapshot ?? this.titleSnapshot,
+      unitSnapshot: unitSnapshot ?? this.unitSnapshot,
+      plannedDurationMinutes:
+          plannedDurationMinutes ?? this.plannedDurationMinutes,
+      status: status ?? this.status,
       startedAtUtcMs: startedAtUtcMs ?? this.startedAtUtcMs,
       endedAtUtcMs: endedAtUtcMs ?? this.endedAtUtcMs,
+      accumulatedActiveSeconds:
+          accumulatedActiveSeconds ?? this.accumulatedActiveSeconds,
+      accumulatedPausedSeconds:
+          accumulatedPausedSeconds ?? this.accumulatedPausedSeconds,
+      lastResumedAtUtcMs: lastResumedAtUtcMs ?? this.lastResumedAtUtcMs,
+      pausedAtUtcMs: pausedAtUtcMs ?? this.pausedAtUtcMs,
+      lastHeartbeatUtcMs: lastHeartbeatUtcMs ?? this.lastHeartbeatUtcMs,
+      interruptedAtUtcMs: interruptedAtUtcMs ?? this.interruptedAtUtcMs,
+      uncertainGapSeconds: uncertainGapSeconds ?? this.uncertainGapSeconds,
+      interruptionReason: interruptionReason ?? this.interruptionReason,
+      correctedActiveSeconds:
+          correctedActiveSeconds ?? this.correctedActiveSeconds,
+      correctionReason: correctionReason ?? this.correctionReason,
+      recoveryResolution: recoveryResolution ?? this.recoveryResolution,
+      timezoneName: timezoneName ?? this.timezoneName,
       notesSnapshot: notesSnapshot ?? this.notesSnapshot,
+      version: version ?? this.version,
+      updatedAtUtcMs: updatedAtUtcMs ?? this.updatedAtUtcMs,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -5429,14 +6339,76 @@ class ActivitySessionsCompanion extends UpdateCompanion<ActivitySession> {
     if (activityId.present) {
       map['activity_id'] = Variable<String>(activityId.value);
     }
+    if (titleSnapshot.present) {
+      map['title_snapshot'] = Variable<String>(titleSnapshot.value);
+    }
+    if (unitSnapshot.present) {
+      map['unit_snapshot'] = Variable<String>(unitSnapshot.value);
+    }
+    if (plannedDurationMinutes.present) {
+      map['planned_duration_minutes'] = Variable<int>(
+        plannedDurationMinutes.value,
+      );
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
     if (startedAtUtcMs.present) {
       map['started_at_utc_ms'] = Variable<int>(startedAtUtcMs.value);
     }
     if (endedAtUtcMs.present) {
       map['ended_at_utc_ms'] = Variable<int>(endedAtUtcMs.value);
     }
+    if (accumulatedActiveSeconds.present) {
+      map['accumulated_active_seconds'] = Variable<int>(
+        accumulatedActiveSeconds.value,
+      );
+    }
+    if (accumulatedPausedSeconds.present) {
+      map['accumulated_paused_seconds'] = Variable<int>(
+        accumulatedPausedSeconds.value,
+      );
+    }
+    if (lastResumedAtUtcMs.present) {
+      map['last_resumed_at_utc_ms'] = Variable<int>(lastResumedAtUtcMs.value);
+    }
+    if (pausedAtUtcMs.present) {
+      map['paused_at_utc_ms'] = Variable<int>(pausedAtUtcMs.value);
+    }
+    if (lastHeartbeatUtcMs.present) {
+      map['last_heartbeat_utc_ms'] = Variable<int>(lastHeartbeatUtcMs.value);
+    }
+    if (interruptedAtUtcMs.present) {
+      map['interrupted_at_utc_ms'] = Variable<int>(interruptedAtUtcMs.value);
+    }
+    if (uncertainGapSeconds.present) {
+      map['uncertain_gap_seconds'] = Variable<int>(uncertainGapSeconds.value);
+    }
+    if (interruptionReason.present) {
+      map['interruption_reason'] = Variable<String>(interruptionReason.value);
+    }
+    if (correctedActiveSeconds.present) {
+      map['corrected_active_seconds'] = Variable<int>(
+        correctedActiveSeconds.value,
+      );
+    }
+    if (correctionReason.present) {
+      map['correction_reason'] = Variable<String>(correctionReason.value);
+    }
+    if (recoveryResolution.present) {
+      map['recovery_resolution'] = Variable<String>(recoveryResolution.value);
+    }
+    if (timezoneName.present) {
+      map['timezone_name'] = Variable<String>(timezoneName.value);
+    }
     if (notesSnapshot.present) {
       map['notes_snapshot'] = Variable<String>(notesSnapshot.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (updatedAtUtcMs.present) {
+      map['updated_at_utc_ms'] = Variable<int>(updatedAtUtcMs.value);
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -5449,9 +6421,1066 @@ class ActivitySessionsCompanion extends UpdateCompanion<ActivitySession> {
     return (StringBuffer('ActivitySessionsCompanion(')
           ..write('id: $id, ')
           ..write('activityId: $activityId, ')
+          ..write('titleSnapshot: $titleSnapshot, ')
+          ..write('unitSnapshot: $unitSnapshot, ')
+          ..write('plannedDurationMinutes: $plannedDurationMinutes, ')
+          ..write('status: $status, ')
           ..write('startedAtUtcMs: $startedAtUtcMs, ')
           ..write('endedAtUtcMs: $endedAtUtcMs, ')
+          ..write('accumulatedActiveSeconds: $accumulatedActiveSeconds, ')
+          ..write('accumulatedPausedSeconds: $accumulatedPausedSeconds, ')
+          ..write('lastResumedAtUtcMs: $lastResumedAtUtcMs, ')
+          ..write('pausedAtUtcMs: $pausedAtUtcMs, ')
+          ..write('lastHeartbeatUtcMs: $lastHeartbeatUtcMs, ')
+          ..write('interruptedAtUtcMs: $interruptedAtUtcMs, ')
+          ..write('uncertainGapSeconds: $uncertainGapSeconds, ')
+          ..write('interruptionReason: $interruptionReason, ')
+          ..write('correctedActiveSeconds: $correctedActiveSeconds, ')
+          ..write('correctionReason: $correctionReason, ')
+          ..write('recoveryResolution: $recoveryResolution, ')
+          ..write('timezoneName: $timezoneName, ')
           ..write('notesSnapshot: $notesSnapshot, ')
+          ..write('version: $version, ')
+          ..write('updatedAtUtcMs: $updatedAtUtcMs, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ActivitySessionTransitionsTable extends ActivitySessionTransitions
+    with
+        TableInfo<$ActivitySessionTransitionsTable, ActivitySessionTransition> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ActivitySessionTransitionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sessionIdMeta = const VerificationMeta(
+    'sessionId',
+  );
+  @override
+  late final GeneratedColumn<String> sessionId = GeneratedColumn<String>(
+    'session_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES activity_sessions (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _transitionKindMeta = const VerificationMeta(
+    'transitionKind',
+  );
+  @override
+  late final GeneratedColumn<String> transitionKind = GeneratedColumn<String>(
+    'transition_kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _occurredAtUtcMsMeta = const VerificationMeta(
+    'occurredAtUtcMs',
+  );
+  @override
+  late final GeneratedColumn<int> occurredAtUtcMs = GeneratedColumn<int>(
+    'occurred_at_utc_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deltaActiveSecondsMeta =
+      const VerificationMeta('deltaActiveSeconds');
+  @override
+  late final GeneratedColumn<int> deltaActiveSeconds = GeneratedColumn<int>(
+    'delta_active_seconds',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _deltaPausedSecondsMeta =
+      const VerificationMeta('deltaPausedSeconds');
+  @override
+  late final GeneratedColumn<int> deltaPausedSeconds = GeneratedColumn<int>(
+    'delta_paused_seconds',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _uncertainSecondsMeta = const VerificationMeta(
+    'uncertainSeconds',
+  );
+  @override
+  late final GeneratedColumn<int> uncertainSeconds = GeneratedColumn<int>(
+    'uncertain_seconds',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _idempotencyKeyMeta = const VerificationMeta(
+    'idempotencyKey',
+  );
+  @override
+  late final GeneratedColumn<String> idempotencyKey = GeneratedColumn<String>(
+    'idempotency_key',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    sessionId,
+    transitionKind,
+    occurredAtUtcMs,
+    deltaActiveSeconds,
+    deltaPausedSeconds,
+    uncertainSeconds,
+    note,
+    idempotencyKey,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'activity_session_transitions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ActivitySessionTransition> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('session_id')) {
+      context.handle(
+        _sessionIdMeta,
+        sessionId.isAcceptableOrUnknown(data['session_id']!, _sessionIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sessionIdMeta);
+    }
+    if (data.containsKey('transition_kind')) {
+      context.handle(
+        _transitionKindMeta,
+        transitionKind.isAcceptableOrUnknown(
+          data['transition_kind']!,
+          _transitionKindMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_transitionKindMeta);
+    }
+    if (data.containsKey('occurred_at_utc_ms')) {
+      context.handle(
+        _occurredAtUtcMsMeta,
+        occurredAtUtcMs.isAcceptableOrUnknown(
+          data['occurred_at_utc_ms']!,
+          _occurredAtUtcMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_occurredAtUtcMsMeta);
+    }
+    if (data.containsKey('delta_active_seconds')) {
+      context.handle(
+        _deltaActiveSecondsMeta,
+        deltaActiveSeconds.isAcceptableOrUnknown(
+          data['delta_active_seconds']!,
+          _deltaActiveSecondsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('delta_paused_seconds')) {
+      context.handle(
+        _deltaPausedSecondsMeta,
+        deltaPausedSeconds.isAcceptableOrUnknown(
+          data['delta_paused_seconds']!,
+          _deltaPausedSecondsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('uncertain_seconds')) {
+      context.handle(
+        _uncertainSecondsMeta,
+        uncertainSeconds.isAcceptableOrUnknown(
+          data['uncertain_seconds']!,
+          _uncertainSecondsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('idempotency_key')) {
+      context.handle(
+        _idempotencyKeyMeta,
+        idempotencyKey.isAcceptableOrUnknown(
+          data['idempotency_key']!,
+          _idempotencyKeyMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ActivitySessionTransition map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ActivitySessionTransition(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      sessionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}session_id'],
+      )!,
+      transitionKind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}transition_kind'],
+      )!,
+      occurredAtUtcMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}occurred_at_utc_ms'],
+      )!,
+      deltaActiveSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}delta_active_seconds'],
+      )!,
+      deltaPausedSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}delta_paused_seconds'],
+      )!,
+      uncertainSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}uncertain_seconds'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      )!,
+      idempotencyKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}idempotency_key'],
+      ),
+    );
+  }
+
+  @override
+  $ActivitySessionTransitionsTable createAlias(String alias) {
+    return $ActivitySessionTransitionsTable(attachedDatabase, alias);
+  }
+}
+
+class ActivitySessionTransition extends DataClass
+    implements Insertable<ActivitySessionTransition> {
+  final String id;
+  final String sessionId;
+  final String transitionKind;
+  final int occurredAtUtcMs;
+  final int deltaActiveSeconds;
+  final int deltaPausedSeconds;
+  final int uncertainSeconds;
+  final String note;
+  final String? idempotencyKey;
+  const ActivitySessionTransition({
+    required this.id,
+    required this.sessionId,
+    required this.transitionKind,
+    required this.occurredAtUtcMs,
+    required this.deltaActiveSeconds,
+    required this.deltaPausedSeconds,
+    required this.uncertainSeconds,
+    required this.note,
+    this.idempotencyKey,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['session_id'] = Variable<String>(sessionId);
+    map['transition_kind'] = Variable<String>(transitionKind);
+    map['occurred_at_utc_ms'] = Variable<int>(occurredAtUtcMs);
+    map['delta_active_seconds'] = Variable<int>(deltaActiveSeconds);
+    map['delta_paused_seconds'] = Variable<int>(deltaPausedSeconds);
+    map['uncertain_seconds'] = Variable<int>(uncertainSeconds);
+    map['note'] = Variable<String>(note);
+    if (!nullToAbsent || idempotencyKey != null) {
+      map['idempotency_key'] = Variable<String>(idempotencyKey);
+    }
+    return map;
+  }
+
+  ActivitySessionTransitionsCompanion toCompanion(bool nullToAbsent) {
+    return ActivitySessionTransitionsCompanion(
+      id: Value(id),
+      sessionId: Value(sessionId),
+      transitionKind: Value(transitionKind),
+      occurredAtUtcMs: Value(occurredAtUtcMs),
+      deltaActiveSeconds: Value(deltaActiveSeconds),
+      deltaPausedSeconds: Value(deltaPausedSeconds),
+      uncertainSeconds: Value(uncertainSeconds),
+      note: Value(note),
+      idempotencyKey: idempotencyKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(idempotencyKey),
+    );
+  }
+
+  factory ActivitySessionTransition.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ActivitySessionTransition(
+      id: serializer.fromJson<String>(json['id']),
+      sessionId: serializer.fromJson<String>(json['sessionId']),
+      transitionKind: serializer.fromJson<String>(json['transitionKind']),
+      occurredAtUtcMs: serializer.fromJson<int>(json['occurredAtUtcMs']),
+      deltaActiveSeconds: serializer.fromJson<int>(json['deltaActiveSeconds']),
+      deltaPausedSeconds: serializer.fromJson<int>(json['deltaPausedSeconds']),
+      uncertainSeconds: serializer.fromJson<int>(json['uncertainSeconds']),
+      note: serializer.fromJson<String>(json['note']),
+      idempotencyKey: serializer.fromJson<String?>(json['idempotencyKey']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'sessionId': serializer.toJson<String>(sessionId),
+      'transitionKind': serializer.toJson<String>(transitionKind),
+      'occurredAtUtcMs': serializer.toJson<int>(occurredAtUtcMs),
+      'deltaActiveSeconds': serializer.toJson<int>(deltaActiveSeconds),
+      'deltaPausedSeconds': serializer.toJson<int>(deltaPausedSeconds),
+      'uncertainSeconds': serializer.toJson<int>(uncertainSeconds),
+      'note': serializer.toJson<String>(note),
+      'idempotencyKey': serializer.toJson<String?>(idempotencyKey),
+    };
+  }
+
+  ActivitySessionTransition copyWith({
+    String? id,
+    String? sessionId,
+    String? transitionKind,
+    int? occurredAtUtcMs,
+    int? deltaActiveSeconds,
+    int? deltaPausedSeconds,
+    int? uncertainSeconds,
+    String? note,
+    Value<String?> idempotencyKey = const Value.absent(),
+  }) => ActivitySessionTransition(
+    id: id ?? this.id,
+    sessionId: sessionId ?? this.sessionId,
+    transitionKind: transitionKind ?? this.transitionKind,
+    occurredAtUtcMs: occurredAtUtcMs ?? this.occurredAtUtcMs,
+    deltaActiveSeconds: deltaActiveSeconds ?? this.deltaActiveSeconds,
+    deltaPausedSeconds: deltaPausedSeconds ?? this.deltaPausedSeconds,
+    uncertainSeconds: uncertainSeconds ?? this.uncertainSeconds,
+    note: note ?? this.note,
+    idempotencyKey: idempotencyKey.present
+        ? idempotencyKey.value
+        : this.idempotencyKey,
+  );
+  ActivitySessionTransition copyWithCompanion(
+    ActivitySessionTransitionsCompanion data,
+  ) {
+    return ActivitySessionTransition(
+      id: data.id.present ? data.id.value : this.id,
+      sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
+      transitionKind: data.transitionKind.present
+          ? data.transitionKind.value
+          : this.transitionKind,
+      occurredAtUtcMs: data.occurredAtUtcMs.present
+          ? data.occurredAtUtcMs.value
+          : this.occurredAtUtcMs,
+      deltaActiveSeconds: data.deltaActiveSeconds.present
+          ? data.deltaActiveSeconds.value
+          : this.deltaActiveSeconds,
+      deltaPausedSeconds: data.deltaPausedSeconds.present
+          ? data.deltaPausedSeconds.value
+          : this.deltaPausedSeconds,
+      uncertainSeconds: data.uncertainSeconds.present
+          ? data.uncertainSeconds.value
+          : this.uncertainSeconds,
+      note: data.note.present ? data.note.value : this.note,
+      idempotencyKey: data.idempotencyKey.present
+          ? data.idempotencyKey.value
+          : this.idempotencyKey,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ActivitySessionTransition(')
+          ..write('id: $id, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('transitionKind: $transitionKind, ')
+          ..write('occurredAtUtcMs: $occurredAtUtcMs, ')
+          ..write('deltaActiveSeconds: $deltaActiveSeconds, ')
+          ..write('deltaPausedSeconds: $deltaPausedSeconds, ')
+          ..write('uncertainSeconds: $uncertainSeconds, ')
+          ..write('note: $note, ')
+          ..write('idempotencyKey: $idempotencyKey')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    sessionId,
+    transitionKind,
+    occurredAtUtcMs,
+    deltaActiveSeconds,
+    deltaPausedSeconds,
+    uncertainSeconds,
+    note,
+    idempotencyKey,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ActivitySessionTransition &&
+          other.id == this.id &&
+          other.sessionId == this.sessionId &&
+          other.transitionKind == this.transitionKind &&
+          other.occurredAtUtcMs == this.occurredAtUtcMs &&
+          other.deltaActiveSeconds == this.deltaActiveSeconds &&
+          other.deltaPausedSeconds == this.deltaPausedSeconds &&
+          other.uncertainSeconds == this.uncertainSeconds &&
+          other.note == this.note &&
+          other.idempotencyKey == this.idempotencyKey);
+}
+
+class ActivitySessionTransitionsCompanion
+    extends UpdateCompanion<ActivitySessionTransition> {
+  final Value<String> id;
+  final Value<String> sessionId;
+  final Value<String> transitionKind;
+  final Value<int> occurredAtUtcMs;
+  final Value<int> deltaActiveSeconds;
+  final Value<int> deltaPausedSeconds;
+  final Value<int> uncertainSeconds;
+  final Value<String> note;
+  final Value<String?> idempotencyKey;
+  final Value<int> rowid;
+  const ActivitySessionTransitionsCompanion({
+    this.id = const Value.absent(),
+    this.sessionId = const Value.absent(),
+    this.transitionKind = const Value.absent(),
+    this.occurredAtUtcMs = const Value.absent(),
+    this.deltaActiveSeconds = const Value.absent(),
+    this.deltaPausedSeconds = const Value.absent(),
+    this.uncertainSeconds = const Value.absent(),
+    this.note = const Value.absent(),
+    this.idempotencyKey = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ActivitySessionTransitionsCompanion.insert({
+    required String id,
+    required String sessionId,
+    required String transitionKind,
+    required int occurredAtUtcMs,
+    this.deltaActiveSeconds = const Value.absent(),
+    this.deltaPausedSeconds = const Value.absent(),
+    this.uncertainSeconds = const Value.absent(),
+    this.note = const Value.absent(),
+    this.idempotencyKey = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       sessionId = Value(sessionId),
+       transitionKind = Value(transitionKind),
+       occurredAtUtcMs = Value(occurredAtUtcMs);
+  static Insertable<ActivitySessionTransition> custom({
+    Expression<String>? id,
+    Expression<String>? sessionId,
+    Expression<String>? transitionKind,
+    Expression<int>? occurredAtUtcMs,
+    Expression<int>? deltaActiveSeconds,
+    Expression<int>? deltaPausedSeconds,
+    Expression<int>? uncertainSeconds,
+    Expression<String>? note,
+    Expression<String>? idempotencyKey,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (sessionId != null) 'session_id': sessionId,
+      if (transitionKind != null) 'transition_kind': transitionKind,
+      if (occurredAtUtcMs != null) 'occurred_at_utc_ms': occurredAtUtcMs,
+      if (deltaActiveSeconds != null)
+        'delta_active_seconds': deltaActiveSeconds,
+      if (deltaPausedSeconds != null)
+        'delta_paused_seconds': deltaPausedSeconds,
+      if (uncertainSeconds != null) 'uncertain_seconds': uncertainSeconds,
+      if (note != null) 'note': note,
+      if (idempotencyKey != null) 'idempotency_key': idempotencyKey,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ActivitySessionTransitionsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? sessionId,
+    Value<String>? transitionKind,
+    Value<int>? occurredAtUtcMs,
+    Value<int>? deltaActiveSeconds,
+    Value<int>? deltaPausedSeconds,
+    Value<int>? uncertainSeconds,
+    Value<String>? note,
+    Value<String?>? idempotencyKey,
+    Value<int>? rowid,
+  }) {
+    return ActivitySessionTransitionsCompanion(
+      id: id ?? this.id,
+      sessionId: sessionId ?? this.sessionId,
+      transitionKind: transitionKind ?? this.transitionKind,
+      occurredAtUtcMs: occurredAtUtcMs ?? this.occurredAtUtcMs,
+      deltaActiveSeconds: deltaActiveSeconds ?? this.deltaActiveSeconds,
+      deltaPausedSeconds: deltaPausedSeconds ?? this.deltaPausedSeconds,
+      uncertainSeconds: uncertainSeconds ?? this.uncertainSeconds,
+      note: note ?? this.note,
+      idempotencyKey: idempotencyKey ?? this.idempotencyKey,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (sessionId.present) {
+      map['session_id'] = Variable<String>(sessionId.value);
+    }
+    if (transitionKind.present) {
+      map['transition_kind'] = Variable<String>(transitionKind.value);
+    }
+    if (occurredAtUtcMs.present) {
+      map['occurred_at_utc_ms'] = Variable<int>(occurredAtUtcMs.value);
+    }
+    if (deltaActiveSeconds.present) {
+      map['delta_active_seconds'] = Variable<int>(deltaActiveSeconds.value);
+    }
+    if (deltaPausedSeconds.present) {
+      map['delta_paused_seconds'] = Variable<int>(deltaPausedSeconds.value);
+    }
+    if (uncertainSeconds.present) {
+      map['uncertain_seconds'] = Variable<int>(uncertainSeconds.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (idempotencyKey.present) {
+      map['idempotency_key'] = Variable<String>(idempotencyKey.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ActivitySessionTransitionsCompanion(')
+          ..write('id: $id, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('transitionKind: $transitionKind, ')
+          ..write('occurredAtUtcMs: $occurredAtUtcMs, ')
+          ..write('deltaActiveSeconds: $deltaActiveSeconds, ')
+          ..write('deltaPausedSeconds: $deltaPausedSeconds, ')
+          ..write('uncertainSeconds: $uncertainSeconds, ')
+          ..write('note: $note, ')
+          ..write('idempotencyKey: $idempotencyKey, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ActivitySessionCorrectionsTable extends ActivitySessionCorrections
+    with
+        TableInfo<$ActivitySessionCorrectionsTable, ActivitySessionCorrection> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ActivitySessionCorrectionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sessionIdMeta = const VerificationMeta(
+    'sessionId',
+  );
+  @override
+  late final GeneratedColumn<String> sessionId = GeneratedColumn<String>(
+    'session_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES activity_sessions (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _previousActiveSecondsMeta =
+      const VerificationMeta('previousActiveSeconds');
+  @override
+  late final GeneratedColumn<int> previousActiveSeconds = GeneratedColumn<int>(
+    'previous_active_seconds',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _newActiveSecondsMeta = const VerificationMeta(
+    'newActiveSeconds',
+  );
+  @override
+  late final GeneratedColumn<int> newActiveSeconds = GeneratedColumn<int>(
+    'new_active_seconds',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _reasonMeta = const VerificationMeta('reason');
+  @override
+  late final GeneratedColumn<String> reason = GeneratedColumn<String>(
+    'reason',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _correctedAtUtcMsMeta = const VerificationMeta(
+    'correctedAtUtcMs',
+  );
+  @override
+  late final GeneratedColumn<int> correctedAtUtcMs = GeneratedColumn<int>(
+    'corrected_at_utc_ms',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    sessionId,
+    previousActiveSeconds,
+    newActiveSeconds,
+    reason,
+    correctedAtUtcMs,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'activity_session_corrections';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ActivitySessionCorrection> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('session_id')) {
+      context.handle(
+        _sessionIdMeta,
+        sessionId.isAcceptableOrUnknown(data['session_id']!, _sessionIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sessionIdMeta);
+    }
+    if (data.containsKey('previous_active_seconds')) {
+      context.handle(
+        _previousActiveSecondsMeta,
+        previousActiveSeconds.isAcceptableOrUnknown(
+          data['previous_active_seconds']!,
+          _previousActiveSecondsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_previousActiveSecondsMeta);
+    }
+    if (data.containsKey('new_active_seconds')) {
+      context.handle(
+        _newActiveSecondsMeta,
+        newActiveSeconds.isAcceptableOrUnknown(
+          data['new_active_seconds']!,
+          _newActiveSecondsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_newActiveSecondsMeta);
+    }
+    if (data.containsKey('reason')) {
+      context.handle(
+        _reasonMeta,
+        reason.isAcceptableOrUnknown(data['reason']!, _reasonMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_reasonMeta);
+    }
+    if (data.containsKey('corrected_at_utc_ms')) {
+      context.handle(
+        _correctedAtUtcMsMeta,
+        correctedAtUtcMs.isAcceptableOrUnknown(
+          data['corrected_at_utc_ms']!,
+          _correctedAtUtcMsMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_correctedAtUtcMsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ActivitySessionCorrection map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ActivitySessionCorrection(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      sessionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}session_id'],
+      )!,
+      previousActiveSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}previous_active_seconds'],
+      )!,
+      newActiveSeconds: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}new_active_seconds'],
+      )!,
+      reason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reason'],
+      )!,
+      correctedAtUtcMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}corrected_at_utc_ms'],
+      )!,
+    );
+  }
+
+  @override
+  $ActivitySessionCorrectionsTable createAlias(String alias) {
+    return $ActivitySessionCorrectionsTable(attachedDatabase, alias);
+  }
+}
+
+class ActivitySessionCorrection extends DataClass
+    implements Insertable<ActivitySessionCorrection> {
+  final String id;
+  final String sessionId;
+  final int previousActiveSeconds;
+  final int newActiveSeconds;
+  final String reason;
+  final int correctedAtUtcMs;
+  const ActivitySessionCorrection({
+    required this.id,
+    required this.sessionId,
+    required this.previousActiveSeconds,
+    required this.newActiveSeconds,
+    required this.reason,
+    required this.correctedAtUtcMs,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['session_id'] = Variable<String>(sessionId);
+    map['previous_active_seconds'] = Variable<int>(previousActiveSeconds);
+    map['new_active_seconds'] = Variable<int>(newActiveSeconds);
+    map['reason'] = Variable<String>(reason);
+    map['corrected_at_utc_ms'] = Variable<int>(correctedAtUtcMs);
+    return map;
+  }
+
+  ActivitySessionCorrectionsCompanion toCompanion(bool nullToAbsent) {
+    return ActivitySessionCorrectionsCompanion(
+      id: Value(id),
+      sessionId: Value(sessionId),
+      previousActiveSeconds: Value(previousActiveSeconds),
+      newActiveSeconds: Value(newActiveSeconds),
+      reason: Value(reason),
+      correctedAtUtcMs: Value(correctedAtUtcMs),
+    );
+  }
+
+  factory ActivitySessionCorrection.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ActivitySessionCorrection(
+      id: serializer.fromJson<String>(json['id']),
+      sessionId: serializer.fromJson<String>(json['sessionId']),
+      previousActiveSeconds: serializer.fromJson<int>(
+        json['previousActiveSeconds'],
+      ),
+      newActiveSeconds: serializer.fromJson<int>(json['newActiveSeconds']),
+      reason: serializer.fromJson<String>(json['reason']),
+      correctedAtUtcMs: serializer.fromJson<int>(json['correctedAtUtcMs']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'sessionId': serializer.toJson<String>(sessionId),
+      'previousActiveSeconds': serializer.toJson<int>(previousActiveSeconds),
+      'newActiveSeconds': serializer.toJson<int>(newActiveSeconds),
+      'reason': serializer.toJson<String>(reason),
+      'correctedAtUtcMs': serializer.toJson<int>(correctedAtUtcMs),
+    };
+  }
+
+  ActivitySessionCorrection copyWith({
+    String? id,
+    String? sessionId,
+    int? previousActiveSeconds,
+    int? newActiveSeconds,
+    String? reason,
+    int? correctedAtUtcMs,
+  }) => ActivitySessionCorrection(
+    id: id ?? this.id,
+    sessionId: sessionId ?? this.sessionId,
+    previousActiveSeconds: previousActiveSeconds ?? this.previousActiveSeconds,
+    newActiveSeconds: newActiveSeconds ?? this.newActiveSeconds,
+    reason: reason ?? this.reason,
+    correctedAtUtcMs: correctedAtUtcMs ?? this.correctedAtUtcMs,
+  );
+  ActivitySessionCorrection copyWithCompanion(
+    ActivitySessionCorrectionsCompanion data,
+  ) {
+    return ActivitySessionCorrection(
+      id: data.id.present ? data.id.value : this.id,
+      sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
+      previousActiveSeconds: data.previousActiveSeconds.present
+          ? data.previousActiveSeconds.value
+          : this.previousActiveSeconds,
+      newActiveSeconds: data.newActiveSeconds.present
+          ? data.newActiveSeconds.value
+          : this.newActiveSeconds,
+      reason: data.reason.present ? data.reason.value : this.reason,
+      correctedAtUtcMs: data.correctedAtUtcMs.present
+          ? data.correctedAtUtcMs.value
+          : this.correctedAtUtcMs,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ActivitySessionCorrection(')
+          ..write('id: $id, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('previousActiveSeconds: $previousActiveSeconds, ')
+          ..write('newActiveSeconds: $newActiveSeconds, ')
+          ..write('reason: $reason, ')
+          ..write('correctedAtUtcMs: $correctedAtUtcMs')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    sessionId,
+    previousActiveSeconds,
+    newActiveSeconds,
+    reason,
+    correctedAtUtcMs,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ActivitySessionCorrection &&
+          other.id == this.id &&
+          other.sessionId == this.sessionId &&
+          other.previousActiveSeconds == this.previousActiveSeconds &&
+          other.newActiveSeconds == this.newActiveSeconds &&
+          other.reason == this.reason &&
+          other.correctedAtUtcMs == this.correctedAtUtcMs);
+}
+
+class ActivitySessionCorrectionsCompanion
+    extends UpdateCompanion<ActivitySessionCorrection> {
+  final Value<String> id;
+  final Value<String> sessionId;
+  final Value<int> previousActiveSeconds;
+  final Value<int> newActiveSeconds;
+  final Value<String> reason;
+  final Value<int> correctedAtUtcMs;
+  final Value<int> rowid;
+  const ActivitySessionCorrectionsCompanion({
+    this.id = const Value.absent(),
+    this.sessionId = const Value.absent(),
+    this.previousActiveSeconds = const Value.absent(),
+    this.newActiveSeconds = const Value.absent(),
+    this.reason = const Value.absent(),
+    this.correctedAtUtcMs = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ActivitySessionCorrectionsCompanion.insert({
+    required String id,
+    required String sessionId,
+    required int previousActiveSeconds,
+    required int newActiveSeconds,
+    required String reason,
+    required int correctedAtUtcMs,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       sessionId = Value(sessionId),
+       previousActiveSeconds = Value(previousActiveSeconds),
+       newActiveSeconds = Value(newActiveSeconds),
+       reason = Value(reason),
+       correctedAtUtcMs = Value(correctedAtUtcMs);
+  static Insertable<ActivitySessionCorrection> custom({
+    Expression<String>? id,
+    Expression<String>? sessionId,
+    Expression<int>? previousActiveSeconds,
+    Expression<int>? newActiveSeconds,
+    Expression<String>? reason,
+    Expression<int>? correctedAtUtcMs,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (sessionId != null) 'session_id': sessionId,
+      if (previousActiveSeconds != null)
+        'previous_active_seconds': previousActiveSeconds,
+      if (newActiveSeconds != null) 'new_active_seconds': newActiveSeconds,
+      if (reason != null) 'reason': reason,
+      if (correctedAtUtcMs != null) 'corrected_at_utc_ms': correctedAtUtcMs,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ActivitySessionCorrectionsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? sessionId,
+    Value<int>? previousActiveSeconds,
+    Value<int>? newActiveSeconds,
+    Value<String>? reason,
+    Value<int>? correctedAtUtcMs,
+    Value<int>? rowid,
+  }) {
+    return ActivitySessionCorrectionsCompanion(
+      id: id ?? this.id,
+      sessionId: sessionId ?? this.sessionId,
+      previousActiveSeconds:
+          previousActiveSeconds ?? this.previousActiveSeconds,
+      newActiveSeconds: newActiveSeconds ?? this.newActiveSeconds,
+      reason: reason ?? this.reason,
+      correctedAtUtcMs: correctedAtUtcMs ?? this.correctedAtUtcMs,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (sessionId.present) {
+      map['session_id'] = Variable<String>(sessionId.value);
+    }
+    if (previousActiveSeconds.present) {
+      map['previous_active_seconds'] = Variable<int>(
+        previousActiveSeconds.value,
+      );
+    }
+    if (newActiveSeconds.present) {
+      map['new_active_seconds'] = Variable<int>(newActiveSeconds.value);
+    }
+    if (reason.present) {
+      map['reason'] = Variable<String>(reason.value);
+    }
+    if (correctedAtUtcMs.present) {
+      map['corrected_at_utc_ms'] = Variable<int>(correctedAtUtcMs.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ActivitySessionCorrectionsCompanion(')
+          ..write('id: $id, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('previousActiveSeconds: $previousActiveSeconds, ')
+          ..write('newActiveSeconds: $newActiveSeconds, ')
+          ..write('reason: $reason, ')
+          ..write('correctedAtUtcMs: $correctedAtUtcMs, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -46439,6 +48468,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ActivitySessionsTable activitySessions = $ActivitySessionsTable(
     this,
   );
+  late final $ActivitySessionTransitionsTable activitySessionTransitions =
+      $ActivitySessionTransitionsTable(this);
+  late final $ActivitySessionCorrectionsTable activitySessionCorrections =
+      $ActivitySessionCorrectionsTable(this);
   late final $LearningSpacesTable learningSpaces = $LearningSpacesTable(this);
   late final $GoalsTable goals = $GoalsTable(this);
   late final $LearningItemsTable learningItems = $LearningItemsTable(this);
@@ -46548,6 +48581,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     activityCompletionEvents,
     activityCorrections,
     activitySessions,
+    activitySessionTransitions,
+    activitySessionCorrections,
     learningSpaces,
     goals,
     learningItems,
@@ -46674,6 +48709,24 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('activity_sessions', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'activity_sessions',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [
+        TableUpdate('activity_session_transitions', kind: UpdateKind.delete),
+      ],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'activity_sessions',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [
+        TableUpdate('activity_session_corrections', kind: UpdateKind.delete),
+      ],
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
@@ -53593,18 +55646,54 @@ typedef $$ActivitySessionsTableCreateCompanionBuilder =
     ActivitySessionsCompanion Function({
       required String id,
       required String activityId,
+      Value<String> titleSnapshot,
+      Value<String> unitSnapshot,
+      Value<int?> plannedDurationMinutes,
+      Value<String> status,
       required int startedAtUtcMs,
       Value<int?> endedAtUtcMs,
+      Value<int> accumulatedActiveSeconds,
+      Value<int> accumulatedPausedSeconds,
+      Value<int?> lastResumedAtUtcMs,
+      Value<int?> pausedAtUtcMs,
+      Value<int?> lastHeartbeatUtcMs,
+      Value<int?> interruptedAtUtcMs,
+      Value<int> uncertainGapSeconds,
+      Value<String?> interruptionReason,
+      Value<int?> correctedActiveSeconds,
+      Value<String?> correctionReason,
+      Value<String?> recoveryResolution,
+      Value<String> timezoneName,
       Value<String> notesSnapshot,
+      Value<int> version,
+      Value<int> updatedAtUtcMs,
       Value<int> rowid,
     });
 typedef $$ActivitySessionsTableUpdateCompanionBuilder =
     ActivitySessionsCompanion Function({
       Value<String> id,
       Value<String> activityId,
+      Value<String> titleSnapshot,
+      Value<String> unitSnapshot,
+      Value<int?> plannedDurationMinutes,
+      Value<String> status,
       Value<int> startedAtUtcMs,
       Value<int?> endedAtUtcMs,
+      Value<int> accumulatedActiveSeconds,
+      Value<int> accumulatedPausedSeconds,
+      Value<int?> lastResumedAtUtcMs,
+      Value<int?> pausedAtUtcMs,
+      Value<int?> lastHeartbeatUtcMs,
+      Value<int?> interruptedAtUtcMs,
+      Value<int> uncertainGapSeconds,
+      Value<String?> interruptionReason,
+      Value<int?> correctedActiveSeconds,
+      Value<String?> correctionReason,
+      Value<String?> recoveryResolution,
+      Value<String> timezoneName,
       Value<String> notesSnapshot,
+      Value<int> version,
+      Value<int> updatedAtUtcMs,
       Value<int> rowid,
     });
 
@@ -53634,6 +55723,58 @@ final class $$ActivitySessionsTableReferences
       manager.$state.copyWith(prefetchedData: [item]),
     );
   }
+
+  static MultiTypedResultKey<
+    $ActivitySessionTransitionsTable,
+    List<ActivitySessionTransition>
+  >
+  _activitySessionTransitionsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.activitySessionTransitions,
+        aliasName:
+            'activity_sessions__id__activity_session_transitions__session_id',
+      );
+
+  $$ActivitySessionTransitionsTableProcessedTableManager
+  get activitySessionTransitionsRefs {
+    final manager = $$ActivitySessionTransitionsTableTableManager(
+      $_db,
+      $_db.activitySessionTransitions,
+    ).filter((f) => f.sessionId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _activitySessionTransitionsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $ActivitySessionCorrectionsTable,
+    List<ActivitySessionCorrection>
+  >
+  _activitySessionCorrectionsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.activitySessionCorrections,
+        aliasName:
+            'activity_sessions__id__activity_session_corrections__session_id',
+      );
+
+  $$ActivitySessionCorrectionsTableProcessedTableManager
+  get activitySessionCorrectionsRefs {
+    final manager = $$ActivitySessionCorrectionsTableTableManager(
+      $_db,
+      $_db.activitySessionCorrections,
+    ).filter((f) => f.sessionId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _activitySessionCorrectionsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$ActivitySessionsTableFilterComposer
@@ -53650,6 +55791,26 @@ class $$ActivitySessionsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get titleSnapshot => $composableBuilder(
+    column: $table.titleSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get unitSnapshot => $composableBuilder(
+    column: $table.unitSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get plannedDurationMinutes => $composableBuilder(
+    column: $table.plannedDurationMinutes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<int> get startedAtUtcMs => $composableBuilder(
     column: $table.startedAtUtcMs,
     builder: (column) => ColumnFilters(column),
@@ -53660,8 +55821,78 @@ class $$ActivitySessionsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<int> get accumulatedActiveSeconds => $composableBuilder(
+    column: $table.accumulatedActiveSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get accumulatedPausedSeconds => $composableBuilder(
+    column: $table.accumulatedPausedSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lastResumedAtUtcMs => $composableBuilder(
+    column: $table.lastResumedAtUtcMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pausedAtUtcMs => $composableBuilder(
+    column: $table.pausedAtUtcMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lastHeartbeatUtcMs => $composableBuilder(
+    column: $table.lastHeartbeatUtcMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get interruptedAtUtcMs => $composableBuilder(
+    column: $table.interruptedAtUtcMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get uncertainGapSeconds => $composableBuilder(
+    column: $table.uncertainGapSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get interruptionReason => $composableBuilder(
+    column: $table.interruptionReason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get correctedActiveSeconds => $composableBuilder(
+    column: $table.correctedActiveSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get correctionReason => $composableBuilder(
+    column: $table.correctionReason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get recoveryResolution => $composableBuilder(
+    column: $table.recoveryResolution,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get timezoneName => $composableBuilder(
+    column: $table.timezoneName,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get notesSnapshot => $composableBuilder(
     column: $table.notesSnapshot,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAtUtcMs => $composableBuilder(
+    column: $table.updatedAtUtcMs,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -53687,6 +55918,60 @@ class $$ActivitySessionsTableFilterComposer
     );
     return composer;
   }
+
+  Expression<bool> activitySessionTransitionsRefs(
+    Expression<bool> Function($$ActivitySessionTransitionsTableFilterComposer f)
+    f,
+  ) {
+    final $$ActivitySessionTransitionsTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.activitySessionTransitions,
+          getReferencedColumn: (t) => t.sessionId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ActivitySessionTransitionsTableFilterComposer(
+                $db: $db,
+                $table: $db.activitySessionTransitions,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<bool> activitySessionCorrectionsRefs(
+    Expression<bool> Function($$ActivitySessionCorrectionsTableFilterComposer f)
+    f,
+  ) {
+    final $$ActivitySessionCorrectionsTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.activitySessionCorrections,
+          getReferencedColumn: (t) => t.sessionId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ActivitySessionCorrectionsTableFilterComposer(
+                $db: $db,
+                $table: $db.activitySessionCorrections,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$ActivitySessionsTableOrderingComposer
@@ -53703,6 +55988,26 @@ class $$ActivitySessionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get titleSnapshot => $composableBuilder(
+    column: $table.titleSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get unitSnapshot => $composableBuilder(
+    column: $table.unitSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get plannedDurationMinutes => $composableBuilder(
+    column: $table.plannedDurationMinutes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get startedAtUtcMs => $composableBuilder(
     column: $table.startedAtUtcMs,
     builder: (column) => ColumnOrderings(column),
@@ -53713,8 +56018,78 @@ class $$ActivitySessionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get accumulatedActiveSeconds => $composableBuilder(
+    column: $table.accumulatedActiveSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get accumulatedPausedSeconds => $composableBuilder(
+    column: $table.accumulatedPausedSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lastResumedAtUtcMs => $composableBuilder(
+    column: $table.lastResumedAtUtcMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get pausedAtUtcMs => $composableBuilder(
+    column: $table.pausedAtUtcMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lastHeartbeatUtcMs => $composableBuilder(
+    column: $table.lastHeartbeatUtcMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get interruptedAtUtcMs => $composableBuilder(
+    column: $table.interruptedAtUtcMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get uncertainGapSeconds => $composableBuilder(
+    column: $table.uncertainGapSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get interruptionReason => $composableBuilder(
+    column: $table.interruptionReason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get correctedActiveSeconds => $composableBuilder(
+    column: $table.correctedActiveSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get correctionReason => $composableBuilder(
+    column: $table.correctionReason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get recoveryResolution => $composableBuilder(
+    column: $table.recoveryResolution,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get timezoneName => $composableBuilder(
+    column: $table.timezoneName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get notesSnapshot => $composableBuilder(
     column: $table.notesSnapshot,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAtUtcMs => $composableBuilder(
+    column: $table.updatedAtUtcMs,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -53755,6 +56130,24 @@ class $$ActivitySessionsTableAnnotationComposer
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
+  GeneratedColumn<String> get titleSnapshot => $composableBuilder(
+    column: $table.titleSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get unitSnapshot => $composableBuilder(
+    column: $table.unitSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get plannedDurationMinutes => $composableBuilder(
+    column: $table.plannedDurationMinutes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
   GeneratedColumn<int> get startedAtUtcMs => $composableBuilder(
     column: $table.startedAtUtcMs,
     builder: (column) => column,
@@ -53765,8 +56158,76 @@ class $$ActivitySessionsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<int> get accumulatedActiveSeconds => $composableBuilder(
+    column: $table.accumulatedActiveSeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get accumulatedPausedSeconds => $composableBuilder(
+    column: $table.accumulatedPausedSeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get lastResumedAtUtcMs => $composableBuilder(
+    column: $table.lastResumedAtUtcMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get pausedAtUtcMs => $composableBuilder(
+    column: $table.pausedAtUtcMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get lastHeartbeatUtcMs => $composableBuilder(
+    column: $table.lastHeartbeatUtcMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get interruptedAtUtcMs => $composableBuilder(
+    column: $table.interruptedAtUtcMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get uncertainGapSeconds => $composableBuilder(
+    column: $table.uncertainGapSeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get interruptionReason => $composableBuilder(
+    column: $table.interruptionReason,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get correctedActiveSeconds => $composableBuilder(
+    column: $table.correctedActiveSeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get correctionReason => $composableBuilder(
+    column: $table.correctionReason,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get recoveryResolution => $composableBuilder(
+    column: $table.recoveryResolution,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get timezoneName => $composableBuilder(
+    column: $table.timezoneName,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get notesSnapshot => $composableBuilder(
     column: $table.notesSnapshot,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAtUtcMs => $composableBuilder(
+    column: $table.updatedAtUtcMs,
     builder: (column) => column,
   );
 
@@ -53793,6 +56254,64 @@ class $$ActivitySessionsTableAnnotationComposer
         );
     return composer;
   }
+
+  Expression<T> activitySessionTransitionsRefs<T extends Object>(
+    Expression<T> Function(
+      $$ActivitySessionTransitionsTableAnnotationComposer a,
+    )
+    f,
+  ) {
+    final $$ActivitySessionTransitionsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.activitySessionTransitions,
+          getReferencedColumn: (t) => t.sessionId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ActivitySessionTransitionsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.activitySessionTransitions,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> activitySessionCorrectionsRefs<T extends Object>(
+    Expression<T> Function(
+      $$ActivitySessionCorrectionsTableAnnotationComposer a,
+    )
+    f,
+  ) {
+    final $$ActivitySessionCorrectionsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.activitySessionCorrections,
+          getReferencedColumn: (t) => t.sessionId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ActivitySessionCorrectionsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.activitySessionCorrections,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$ActivitySessionsTableTableManager
@@ -53808,7 +56327,11 @@ class $$ActivitySessionsTableTableManager
           $$ActivitySessionsTableUpdateCompanionBuilder,
           (ActivitySession, $$ActivitySessionsTableReferences),
           ActivitySession,
-          PrefetchHooks Function({bool activityId})
+          PrefetchHooks Function({
+            bool activityId,
+            bool activitySessionTransitionsRefs,
+            bool activitySessionCorrectionsRefs,
+          })
         > {
   $$ActivitySessionsTableTableManager(
     _$AppDatabase db,
@@ -53827,32 +56350,104 @@ class $$ActivitySessionsTableTableManager
               ({
                 Value<String> id = const Value.absent(),
                 Value<String> activityId = const Value.absent(),
+                Value<String> titleSnapshot = const Value.absent(),
+                Value<String> unitSnapshot = const Value.absent(),
+                Value<int?> plannedDurationMinutes = const Value.absent(),
+                Value<String> status = const Value.absent(),
                 Value<int> startedAtUtcMs = const Value.absent(),
                 Value<int?> endedAtUtcMs = const Value.absent(),
+                Value<int> accumulatedActiveSeconds = const Value.absent(),
+                Value<int> accumulatedPausedSeconds = const Value.absent(),
+                Value<int?> lastResumedAtUtcMs = const Value.absent(),
+                Value<int?> pausedAtUtcMs = const Value.absent(),
+                Value<int?> lastHeartbeatUtcMs = const Value.absent(),
+                Value<int?> interruptedAtUtcMs = const Value.absent(),
+                Value<int> uncertainGapSeconds = const Value.absent(),
+                Value<String?> interruptionReason = const Value.absent(),
+                Value<int?> correctedActiveSeconds = const Value.absent(),
+                Value<String?> correctionReason = const Value.absent(),
+                Value<String?> recoveryResolution = const Value.absent(),
+                Value<String> timezoneName = const Value.absent(),
                 Value<String> notesSnapshot = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<int> updatedAtUtcMs = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ActivitySessionsCompanion(
                 id: id,
                 activityId: activityId,
+                titleSnapshot: titleSnapshot,
+                unitSnapshot: unitSnapshot,
+                plannedDurationMinutes: plannedDurationMinutes,
+                status: status,
                 startedAtUtcMs: startedAtUtcMs,
                 endedAtUtcMs: endedAtUtcMs,
+                accumulatedActiveSeconds: accumulatedActiveSeconds,
+                accumulatedPausedSeconds: accumulatedPausedSeconds,
+                lastResumedAtUtcMs: lastResumedAtUtcMs,
+                pausedAtUtcMs: pausedAtUtcMs,
+                lastHeartbeatUtcMs: lastHeartbeatUtcMs,
+                interruptedAtUtcMs: interruptedAtUtcMs,
+                uncertainGapSeconds: uncertainGapSeconds,
+                interruptionReason: interruptionReason,
+                correctedActiveSeconds: correctedActiveSeconds,
+                correctionReason: correctionReason,
+                recoveryResolution: recoveryResolution,
+                timezoneName: timezoneName,
                 notesSnapshot: notesSnapshot,
+                version: version,
+                updatedAtUtcMs: updatedAtUtcMs,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 required String id,
                 required String activityId,
+                Value<String> titleSnapshot = const Value.absent(),
+                Value<String> unitSnapshot = const Value.absent(),
+                Value<int?> plannedDurationMinutes = const Value.absent(),
+                Value<String> status = const Value.absent(),
                 required int startedAtUtcMs,
                 Value<int?> endedAtUtcMs = const Value.absent(),
+                Value<int> accumulatedActiveSeconds = const Value.absent(),
+                Value<int> accumulatedPausedSeconds = const Value.absent(),
+                Value<int?> lastResumedAtUtcMs = const Value.absent(),
+                Value<int?> pausedAtUtcMs = const Value.absent(),
+                Value<int?> lastHeartbeatUtcMs = const Value.absent(),
+                Value<int?> interruptedAtUtcMs = const Value.absent(),
+                Value<int> uncertainGapSeconds = const Value.absent(),
+                Value<String?> interruptionReason = const Value.absent(),
+                Value<int?> correctedActiveSeconds = const Value.absent(),
+                Value<String?> correctionReason = const Value.absent(),
+                Value<String?> recoveryResolution = const Value.absent(),
+                Value<String> timezoneName = const Value.absent(),
                 Value<String> notesSnapshot = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<int> updatedAtUtcMs = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ActivitySessionsCompanion.insert(
                 id: id,
                 activityId: activityId,
+                titleSnapshot: titleSnapshot,
+                unitSnapshot: unitSnapshot,
+                plannedDurationMinutes: plannedDurationMinutes,
+                status: status,
                 startedAtUtcMs: startedAtUtcMs,
                 endedAtUtcMs: endedAtUtcMs,
+                accumulatedActiveSeconds: accumulatedActiveSeconds,
+                accumulatedPausedSeconds: accumulatedPausedSeconds,
+                lastResumedAtUtcMs: lastResumedAtUtcMs,
+                pausedAtUtcMs: pausedAtUtcMs,
+                lastHeartbeatUtcMs: lastHeartbeatUtcMs,
+                interruptedAtUtcMs: interruptedAtUtcMs,
+                uncertainGapSeconds: uncertainGapSeconds,
+                interruptionReason: interruptionReason,
+                correctedActiveSeconds: correctedActiveSeconds,
+                correctionReason: correctionReason,
+                recoveryResolution: recoveryResolution,
+                timezoneName: timezoneName,
                 notesSnapshot: notesSnapshot,
+                version: version,
+                updatedAtUtcMs: updatedAtUtcMs,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -53863,7 +56458,493 @@ class $$ActivitySessionsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({activityId = false}) {
+          prefetchHooksCallback:
+              ({
+                activityId = false,
+                activitySessionTransitionsRefs = false,
+                activitySessionCorrectionsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (activitySessionTransitionsRefs)
+                      db.activitySessionTransitions,
+                    if (activitySessionCorrectionsRefs)
+                      db.activitySessionCorrections,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (activityId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.activityId,
+                            referencedTable: $$ActivitySessionsTableReferences
+                                ._activityIdTable(db),
+                            referencedColumn: $$ActivitySessionsTableReferences
+                                ._activityIdTable(db)
+                                .id,
+                          ) as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (activitySessionTransitionsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          ActivitySession,
+                          $ActivitySessionsTable,
+                          ActivitySessionTransition,
+                          $ActivitySessionTransitionsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ActivitySessionsTableReferences
+                              ._activitySessionTransitionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ActivitySessionsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).activitySessionTransitionsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'session_id',
+                          typedResults: items,
+                        ),
+                      if (activitySessionCorrectionsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          ActivitySession,
+                          $ActivitySessionsTable,
+                          ActivitySessionCorrection,
+                          $ActivitySessionCorrectionsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ActivitySessionsTableReferences
+                              ._activitySessionCorrectionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ActivitySessionsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).activitySessionCorrectionsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'session_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$ActivitySessionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ActivitySessionsTable,
+      ActivitySession,
+      $$ActivitySessionsTableFilterComposer,
+      $$ActivitySessionsTableOrderingComposer,
+      $$ActivitySessionsTableAnnotationComposer,
+      $$ActivitySessionsTableCreateCompanionBuilder,
+      $$ActivitySessionsTableUpdateCompanionBuilder,
+      (ActivitySession, $$ActivitySessionsTableReferences),
+      ActivitySession,
+      PrefetchHooks Function({
+        bool activityId,
+        bool activitySessionTransitionsRefs,
+        bool activitySessionCorrectionsRefs,
+      })
+    >;
+typedef $$ActivitySessionTransitionsTableCreateCompanionBuilder =
+    ActivitySessionTransitionsCompanion Function({
+      required String id,
+      required String sessionId,
+      required String transitionKind,
+      required int occurredAtUtcMs,
+      Value<int> deltaActiveSeconds,
+      Value<int> deltaPausedSeconds,
+      Value<int> uncertainSeconds,
+      Value<String> note,
+      Value<String?> idempotencyKey,
+      Value<int> rowid,
+    });
+typedef $$ActivitySessionTransitionsTableUpdateCompanionBuilder =
+    ActivitySessionTransitionsCompanion Function({
+      Value<String> id,
+      Value<String> sessionId,
+      Value<String> transitionKind,
+      Value<int> occurredAtUtcMs,
+      Value<int> deltaActiveSeconds,
+      Value<int> deltaPausedSeconds,
+      Value<int> uncertainSeconds,
+      Value<String> note,
+      Value<String?> idempotencyKey,
+      Value<int> rowid,
+    });
+
+final class $$ActivitySessionTransitionsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $ActivitySessionTransitionsTable,
+          ActivitySessionTransition
+        > {
+  $$ActivitySessionTransitionsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $ActivitySessionsTable _sessionIdTable(_$AppDatabase db) =>
+      db.activitySessions.createAlias(
+        'activity_session_transitions__session_id__activity_sessions__id',
+      );
+
+  $$ActivitySessionsTableProcessedTableManager get sessionId {
+    final $_column = $_itemColumn<String>('session_id')!;
+
+    final manager = $$ActivitySessionsTableTableManager(
+      $_db,
+      $_db.activitySessions,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_sessionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ActivitySessionTransitionsTableFilterComposer
+    extends Composer<_$AppDatabase, $ActivitySessionTransitionsTable> {
+  $$ActivitySessionTransitionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get transitionKind => $composableBuilder(
+    column: $table.transitionKind,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get occurredAtUtcMs => $composableBuilder(
+    column: $table.occurredAtUtcMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deltaActiveSeconds => $composableBuilder(
+    column: $table.deltaActiveSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deltaPausedSeconds => $composableBuilder(
+    column: $table.deltaPausedSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get uncertainSeconds => $composableBuilder(
+    column: $table.uncertainSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get idempotencyKey => $composableBuilder(
+    column: $table.idempotencyKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ActivitySessionsTableFilterComposer get sessionId {
+    final $$ActivitySessionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sessionId,
+      referencedTable: $db.activitySessions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ActivitySessionsTableFilterComposer(
+            $db: $db,
+            $table: $db.activitySessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ActivitySessionTransitionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ActivitySessionTransitionsTable> {
+  $$ActivitySessionTransitionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get transitionKind => $composableBuilder(
+    column: $table.transitionKind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get occurredAtUtcMs => $composableBuilder(
+    column: $table.occurredAtUtcMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deltaActiveSeconds => $composableBuilder(
+    column: $table.deltaActiveSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deltaPausedSeconds => $composableBuilder(
+    column: $table.deltaPausedSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get uncertainSeconds => $composableBuilder(
+    column: $table.uncertainSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get idempotencyKey => $composableBuilder(
+    column: $table.idempotencyKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ActivitySessionsTableOrderingComposer get sessionId {
+    final $$ActivitySessionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sessionId,
+      referencedTable: $db.activitySessions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ActivitySessionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.activitySessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ActivitySessionTransitionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ActivitySessionTransitionsTable> {
+  $$ActivitySessionTransitionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get transitionKind => $composableBuilder(
+    column: $table.transitionKind,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get occurredAtUtcMs => $composableBuilder(
+    column: $table.occurredAtUtcMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get deltaActiveSeconds => $composableBuilder(
+    column: $table.deltaActiveSeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get deltaPausedSeconds => $composableBuilder(
+    column: $table.deltaPausedSeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get uncertainSeconds => $composableBuilder(
+    column: $table.uncertainSeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get idempotencyKey => $composableBuilder(
+    column: $table.idempotencyKey,
+    builder: (column) => column,
+  );
+
+  $$ActivitySessionsTableAnnotationComposer get sessionId {
+    final $$ActivitySessionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sessionId,
+      referencedTable: $db.activitySessions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ActivitySessionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.activitySessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ActivitySessionTransitionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ActivitySessionTransitionsTable,
+          ActivitySessionTransition,
+          $$ActivitySessionTransitionsTableFilterComposer,
+          $$ActivitySessionTransitionsTableOrderingComposer,
+          $$ActivitySessionTransitionsTableAnnotationComposer,
+          $$ActivitySessionTransitionsTableCreateCompanionBuilder,
+          $$ActivitySessionTransitionsTableUpdateCompanionBuilder,
+          (
+            ActivitySessionTransition,
+            $$ActivitySessionTransitionsTableReferences,
+          ),
+          ActivitySessionTransition,
+          PrefetchHooks Function({bool sessionId})
+        > {
+  $$ActivitySessionTransitionsTableTableManager(
+    _$AppDatabase db,
+    $ActivitySessionTransitionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ActivitySessionTransitionsTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$ActivitySessionTransitionsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$ActivitySessionTransitionsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> sessionId = const Value.absent(),
+                Value<String> transitionKind = const Value.absent(),
+                Value<int> occurredAtUtcMs = const Value.absent(),
+                Value<int> deltaActiveSeconds = const Value.absent(),
+                Value<int> deltaPausedSeconds = const Value.absent(),
+                Value<int> uncertainSeconds = const Value.absent(),
+                Value<String> note = const Value.absent(),
+                Value<String?> idempotencyKey = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ActivitySessionTransitionsCompanion(
+                id: id,
+                sessionId: sessionId,
+                transitionKind: transitionKind,
+                occurredAtUtcMs: occurredAtUtcMs,
+                deltaActiveSeconds: deltaActiveSeconds,
+                deltaPausedSeconds: deltaPausedSeconds,
+                uncertainSeconds: uncertainSeconds,
+                note: note,
+                idempotencyKey: idempotencyKey,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String sessionId,
+                required String transitionKind,
+                required int occurredAtUtcMs,
+                Value<int> deltaActiveSeconds = const Value.absent(),
+                Value<int> deltaPausedSeconds = const Value.absent(),
+                Value<int> uncertainSeconds = const Value.absent(),
+                Value<String> note = const Value.absent(),
+                Value<String?> idempotencyKey = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ActivitySessionTransitionsCompanion.insert(
+                id: id,
+                sessionId: sessionId,
+                transitionKind: transitionKind,
+                occurredAtUtcMs: occurredAtUtcMs,
+                deltaActiveSeconds: deltaActiveSeconds,
+                deltaPausedSeconds: deltaPausedSeconds,
+                uncertainSeconds: uncertainSeconds,
+                note: note,
+                idempotencyKey: idempotencyKey,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $ActivitySessionTransitionsTable,
+                    ActivitySessionTransition
+                  >(table),
+                  $$ActivitySessionTransitionsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({sessionId = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [],
@@ -53883,15 +56964,17 @@ class $$ActivitySessionsTableTableManager
                       dynamic
                     >
                   >(state) {
-                    if (activityId) {
+                    if (sessionId) {
                       state = state.withJoin(
                         currentTable: table,
-                        currentColumn: table.activityId,
-                        referencedTable: $$ActivitySessionsTableReferences
-                            ._activityIdTable(db),
-                        referencedColumn: $$ActivitySessionsTableReferences
-                            ._activityIdTable(db)
-                            .id,
+                        currentColumn: table.sessionId,
+                        referencedTable:
+                            $$ActivitySessionTransitionsTableReferences
+                                ._sessionIdTable(db),
+                        referencedColumn:
+                            $$ActivitySessionTransitionsTableReferences
+                                ._sessionIdTable(db)
+                                .id,
                       ) as T;
                     }
 
@@ -53906,19 +56989,389 @@ class $$ActivitySessionsTableTableManager
       );
 }
 
-typedef $$ActivitySessionsTableProcessedTableManager =
+typedef $$ActivitySessionTransitionsTableProcessedTableManager =
     ProcessedTableManager<
       _$AppDatabase,
-      $ActivitySessionsTable,
-      ActivitySession,
-      $$ActivitySessionsTableFilterComposer,
-      $$ActivitySessionsTableOrderingComposer,
-      $$ActivitySessionsTableAnnotationComposer,
-      $$ActivitySessionsTableCreateCompanionBuilder,
-      $$ActivitySessionsTableUpdateCompanionBuilder,
-      (ActivitySession, $$ActivitySessionsTableReferences),
-      ActivitySession,
-      PrefetchHooks Function({bool activityId})
+      $ActivitySessionTransitionsTable,
+      ActivitySessionTransition,
+      $$ActivitySessionTransitionsTableFilterComposer,
+      $$ActivitySessionTransitionsTableOrderingComposer,
+      $$ActivitySessionTransitionsTableAnnotationComposer,
+      $$ActivitySessionTransitionsTableCreateCompanionBuilder,
+      $$ActivitySessionTransitionsTableUpdateCompanionBuilder,
+      (ActivitySessionTransition, $$ActivitySessionTransitionsTableReferences),
+      ActivitySessionTransition,
+      PrefetchHooks Function({bool sessionId})
+    >;
+typedef $$ActivitySessionCorrectionsTableCreateCompanionBuilder =
+    ActivitySessionCorrectionsCompanion Function({
+      required String id,
+      required String sessionId,
+      required int previousActiveSeconds,
+      required int newActiveSeconds,
+      required String reason,
+      required int correctedAtUtcMs,
+      Value<int> rowid,
+    });
+typedef $$ActivitySessionCorrectionsTableUpdateCompanionBuilder =
+    ActivitySessionCorrectionsCompanion Function({
+      Value<String> id,
+      Value<String> sessionId,
+      Value<int> previousActiveSeconds,
+      Value<int> newActiveSeconds,
+      Value<String> reason,
+      Value<int> correctedAtUtcMs,
+      Value<int> rowid,
+    });
+
+final class $$ActivitySessionCorrectionsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $ActivitySessionCorrectionsTable,
+          ActivitySessionCorrection
+        > {
+  $$ActivitySessionCorrectionsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $ActivitySessionsTable _sessionIdTable(_$AppDatabase db) =>
+      db.activitySessions.createAlias(
+        'activity_session_corrections__session_id__activity_sessions__id',
+      );
+
+  $$ActivitySessionsTableProcessedTableManager get sessionId {
+    final $_column = $_itemColumn<String>('session_id')!;
+
+    final manager = $$ActivitySessionsTableTableManager(
+      $_db,
+      $_db.activitySessions,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_sessionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ActivitySessionCorrectionsTableFilterComposer
+    extends Composer<_$AppDatabase, $ActivitySessionCorrectionsTable> {
+  $$ActivitySessionCorrectionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get previousActiveSeconds => $composableBuilder(
+    column: $table.previousActiveSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get newActiveSeconds => $composableBuilder(
+    column: $table.newActiveSeconds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get correctedAtUtcMs => $composableBuilder(
+    column: $table.correctedAtUtcMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ActivitySessionsTableFilterComposer get sessionId {
+    final $$ActivitySessionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sessionId,
+      referencedTable: $db.activitySessions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ActivitySessionsTableFilterComposer(
+            $db: $db,
+            $table: $db.activitySessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ActivitySessionCorrectionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ActivitySessionCorrectionsTable> {
+  $$ActivitySessionCorrectionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get previousActiveSeconds => $composableBuilder(
+    column: $table.previousActiveSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get newActiveSeconds => $composableBuilder(
+    column: $table.newActiveSeconds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get correctedAtUtcMs => $composableBuilder(
+    column: $table.correctedAtUtcMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ActivitySessionsTableOrderingComposer get sessionId {
+    final $$ActivitySessionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sessionId,
+      referencedTable: $db.activitySessions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ActivitySessionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.activitySessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ActivitySessionCorrectionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ActivitySessionCorrectionsTable> {
+  $$ActivitySessionCorrectionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get previousActiveSeconds => $composableBuilder(
+    column: $table.previousActiveSeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get newActiveSeconds => $composableBuilder(
+    column: $table.newActiveSeconds,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get reason =>
+      $composableBuilder(column: $table.reason, builder: (column) => column);
+
+  GeneratedColumn<int> get correctedAtUtcMs => $composableBuilder(
+    column: $table.correctedAtUtcMs,
+    builder: (column) => column,
+  );
+
+  $$ActivitySessionsTableAnnotationComposer get sessionId {
+    final $$ActivitySessionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.sessionId,
+      referencedTable: $db.activitySessions,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ActivitySessionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.activitySessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ActivitySessionCorrectionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ActivitySessionCorrectionsTable,
+          ActivitySessionCorrection,
+          $$ActivitySessionCorrectionsTableFilterComposer,
+          $$ActivitySessionCorrectionsTableOrderingComposer,
+          $$ActivitySessionCorrectionsTableAnnotationComposer,
+          $$ActivitySessionCorrectionsTableCreateCompanionBuilder,
+          $$ActivitySessionCorrectionsTableUpdateCompanionBuilder,
+          (
+            ActivitySessionCorrection,
+            $$ActivitySessionCorrectionsTableReferences,
+          ),
+          ActivitySessionCorrection,
+          PrefetchHooks Function({bool sessionId})
+        > {
+  $$ActivitySessionCorrectionsTableTableManager(
+    _$AppDatabase db,
+    $ActivitySessionCorrectionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ActivitySessionCorrectionsTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$ActivitySessionCorrectionsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$ActivitySessionCorrectionsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> sessionId = const Value.absent(),
+                Value<int> previousActiveSeconds = const Value.absent(),
+                Value<int> newActiveSeconds = const Value.absent(),
+                Value<String> reason = const Value.absent(),
+                Value<int> correctedAtUtcMs = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ActivitySessionCorrectionsCompanion(
+                id: id,
+                sessionId: sessionId,
+                previousActiveSeconds: previousActiveSeconds,
+                newActiveSeconds: newActiveSeconds,
+                reason: reason,
+                correctedAtUtcMs: correctedAtUtcMs,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String sessionId,
+                required int previousActiveSeconds,
+                required int newActiveSeconds,
+                required String reason,
+                required int correctedAtUtcMs,
+                Value<int> rowid = const Value.absent(),
+              }) => ActivitySessionCorrectionsCompanion.insert(
+                id: id,
+                sessionId: sessionId,
+                previousActiveSeconds: previousActiveSeconds,
+                newActiveSeconds: newActiveSeconds,
+                reason: reason,
+                correctedAtUtcMs: correctedAtUtcMs,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $ActivitySessionCorrectionsTable,
+                    ActivitySessionCorrection
+                  >(table),
+                  $$ActivitySessionCorrectionsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({sessionId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (sessionId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.sessionId,
+                        referencedTable:
+                            $$ActivitySessionCorrectionsTableReferences
+                                ._sessionIdTable(db),
+                        referencedColumn:
+                            $$ActivitySessionCorrectionsTableReferences
+                                ._sessionIdTable(db)
+                                .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ActivitySessionCorrectionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ActivitySessionCorrectionsTable,
+      ActivitySessionCorrection,
+      $$ActivitySessionCorrectionsTableFilterComposer,
+      $$ActivitySessionCorrectionsTableOrderingComposer,
+      $$ActivitySessionCorrectionsTableAnnotationComposer,
+      $$ActivitySessionCorrectionsTableCreateCompanionBuilder,
+      $$ActivitySessionCorrectionsTableUpdateCompanionBuilder,
+      (ActivitySessionCorrection, $$ActivitySessionCorrectionsTableReferences),
+      ActivitySessionCorrection,
+      PrefetchHooks Function({bool sessionId})
     >;
 typedef $$LearningSpacesTableCreateCompanionBuilder =
     LearningSpacesCompanion Function({
@@ -89697,6 +93150,18 @@ class $AppDatabaseManager {
       $$ActivityCorrectionsTableTableManager(_db, _db.activityCorrections);
   $$ActivitySessionsTableTableManager get activitySessions =>
       $$ActivitySessionsTableTableManager(_db, _db.activitySessions);
+  $$ActivitySessionTransitionsTableTableManager
+  get activitySessionTransitions =>
+      $$ActivitySessionTransitionsTableTableManager(
+        _db,
+        _db.activitySessionTransitions,
+      );
+  $$ActivitySessionCorrectionsTableTableManager
+  get activitySessionCorrections =>
+      $$ActivitySessionCorrectionsTableTableManager(
+        _db,
+        _db.activitySessionCorrections,
+      );
   $$LearningSpacesTableTableManager get learningSpaces =>
       $$LearningSpacesTableTableManager(_db, _db.learningSpaces);
   $$GoalsTableTableManager get goals =>

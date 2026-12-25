@@ -808,13 +808,11 @@ abstract final class UnifiedAnalyticsEngine {
     var actSessionSec = 0;
     for (final s in activitySessions) {
       if (!actIds.contains(s.activityId)) continue;
+      if (s.status == ActivitySessionStatus.cancelled) continue;
       final d = _toLocalDateInTz(s.startedAtUtc, loc);
       if (!inDateRange(d)) continue;
       actSessionCount++;
-      final end = s.endedAtUtc ?? nowUtc;
-      if (!end.isBefore(s.startedAtUtc)) {
-        actSessionSec += end.difference(s.startedAtUtc).inSeconds;
-      }
+      actSessionSec += s.verifiedActiveDurationAt(nowUtc).inSeconds;
     }
 
     final actMetrics = ActivityAnalyticsMetrics(

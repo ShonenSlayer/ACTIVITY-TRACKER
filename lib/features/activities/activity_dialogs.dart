@@ -906,3 +906,162 @@ class _TaxonomyManagerDialogState
     );
   }
 }
+
+/// Dialog allowing explicit audited manual correction of verified active time
+/// on an open, recoverable, or completed activity timer session.
+Future<({int activeSeconds, String reason})?>
+showActivitySessionCorrectionDialog({
+  required BuildContext context,
+  required ActivitySession session,
+  required DateTime nowUtc,
+}) {
+  return showDialog<({int activeSeconds, String reason})>(
+    context: context,
+    builder: (_) =>
+        _ActivitySessionCorrectionDialog(session: session, nowUtc: nowUtc),
+  );
+}
+
+class _ActivitySessionCorrectionDialog extends StatefulWidget {
+  const _ActivitySessionCorrectionDialog({
+    required this.session,
+    required this.nowUtc,
+  });
+
+  final ActivitySession session;
+  final DateTime nowUtc;
+
+  @override
+  State<_ActivitySessionCorrectionDialog> createState() =>
+      _ActivitySessionCorrectionDialogState();
+}
+
+class _ActivitySessionCorrectionDialogState
+    extends State<_ActivitySessionCorrectionDialog> {
+  late final TextEditingController _minutesCtrl;
+  final _reasonCtrl = TextEditingController();
+  String? _minutesError;
+  String? _reasonError;
+
+  @override
+  void initState() {
+    super.initState();
+    final currentSecs = widget.session
+        .verifiedActiveDurationAt(widget.nowUtc)
+        .inSeconds;
+    final mins = currentSecs / 60.0;
+    _minutesCtrl = TextEditingController(
+      text: mins == mins.roundToDouble()
+          ? mins.toInt().toString()
+          : mins.toStringAsFixed(1),
+    );
+  }
+
+  @override
+  void dispose() {
+    _minutesCtrl.dispose();
+    _reasonCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.session;
+    final active = s.verifiedActiveDurationAt(widget.nowUtc);
+    final paused = s.pausedDurationAt(widget.nowUtc);
+    final gapMins = (s.uncertainGapSeconds / 60.0).toStringAsFixed(1);
+    final titleText = s.titleSnapshot.trim().isEmpty
+        ? 'Activity Session'
+        : s.titleSnapshot.trim();
+    final activeError = _minutesError ?? _reasonError;
+
+    return AlertDialog(
+      scrollable: true,
+      title: const Text('Correct Activity Session Duration'),
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 440),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(titleText, style: Theme.of(context).textTheme.titleSmall),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              'Status: ${s.status.name} • '
+              'Verified active: ${active.inMinutes}m ${active.inSeconds % 60}s • '
+              'Paused: ${paused.inMinutes}m • '
+              'Uncertain gap: ${gapMins}m',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            if (activeError != null) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Semantics(
+                container: true,
+                liveRegion: true,
+                child: Text(
+                  activeError,
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.error,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+            const SizedBox(height: AppSpacing.sm),
+            AppTextInput(
+              label: 'Corrected Active Minutes',
+              controller: _minutesCtrl,
+              hintText: 'e.g. 25',
+              errorText: _minutesError,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              textInputAction: TextInputAction.next,
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            AppTextInput(
+              label: 'Correction Reason (required for audit)',
+              controller: _reasonCtrl,
+              hintText: 'e.g. Forgot to pause during phone call',
+              errorText: _reasonError,
+              textInputAction: TextInputAction.done,
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () {
+            final parsed = double.tryParse(_minutesCtrl.text.trim());
+            final reason = _reasonCtrl.text.trim();
+            String? minErr;
+            String? resErr;
+            if (parsed == null ||
+                !parsed.isFinite ||
+                parsed < 0 ||
+                parsed > 1440) {
+              minErr = 'Enter valid non-negative minutes (0–1440).';
+            }
+            if (reason.isEmpty) {
+              resErr = 'Reason is required for audit trail.';
+            }
+            if (minErr != null || resErr != null) {
+              setState(() {
+                _minutesError = minErr;
+                _reasonError = resErr;
+              });
+              return;
+            }
+            Navigator.of(context)
+                .pop((activeSeconds: (parsed! * 60).round(), reason: reason));
+          },
+          child: const Text('Apply Session Correction'),
+        ),
+      ],
+    );
+  }
+}

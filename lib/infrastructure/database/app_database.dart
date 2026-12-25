@@ -167,9 +167,61 @@ class ActivitySessions extends Table {
     #id,
     onDelete: KeyAction.cascade,
   )();
+  TextColumn get titleSnapshot => text().withDefault(const Constant(''))();
+  TextColumn get unitSnapshot => text().withDefault(const Constant('min'))();
+  IntColumn get plannedDurationMinutes => integer().nullable()();
+  TextColumn get status => text().withDefault(const Constant('active'))();
   IntColumn get startedAtUtcMs => integer()();
   IntColumn get endedAtUtcMs => integer().nullable()();
+  IntColumn get accumulatedActiveSeconds =>
+      integer().withDefault(const Constant(0))();
+  IntColumn get accumulatedPausedSeconds =>
+      integer().withDefault(const Constant(0))();
+  IntColumn get lastResumedAtUtcMs => integer().nullable()();
+  IntColumn get pausedAtUtcMs => integer().nullable()();
+  IntColumn get lastHeartbeatUtcMs => integer().nullable()();
+  IntColumn get interruptedAtUtcMs => integer().nullable()();
+  IntColumn get uncertainGapSeconds =>
+      integer().withDefault(const Constant(0))();
+  TextColumn get interruptionReason => text().nullable()();
+  IntColumn get correctedActiveSeconds => integer().nullable()();
+  TextColumn get correctionReason => text().nullable()();
+  TextColumn get recoveryResolution => text().nullable()();
+  TextColumn get timezoneName => text().withDefault(const Constant('UTC'))();
   TextColumn get notesSnapshot => text().withDefault(const Constant(''))();
+  IntColumn get version => integer().withDefault(const Constant(1))();
+  IntColumn get updatedAtUtcMs => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class ActivitySessionTransitions extends Table {
+  TextColumn get id => text()();
+  TextColumn get sessionId =>
+      text().references(ActivitySessions, #id, onDelete: KeyAction.cascade)();
+  TextColumn get transitionKind => text()();
+  IntColumn get occurredAtUtcMs => integer()();
+  IntColumn get deltaActiveSeconds =>
+      integer().withDefault(const Constant(0))();
+  IntColumn get deltaPausedSeconds =>
+      integer().withDefault(const Constant(0))();
+  IntColumn get uncertainSeconds => integer().withDefault(const Constant(0))();
+  TextColumn get note => text().withDefault(const Constant(''))();
+  TextColumn get idempotencyKey => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class ActivitySessionCorrections extends Table {
+  TextColumn get id => text()();
+  TextColumn get sessionId =>
+      text().references(ActivitySessions, #id, onDelete: KeyAction.cascade)();
+  IntColumn get previousActiveSeconds => integer()();
+  IntColumn get newActiveSeconds => integer()();
+  TextColumn get reason => text()();
+  IntColumn get correctedAtUtcMs => integer()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -1473,7 +1525,7 @@ class AutomationExecutions extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
-/// Canonical Drift relational database with ordered migrations v1 -> v2 -> v3 -> v4 -> v5 -> v6 -> v7 -> v8 -> v9 -> v10 -> v11 -> v12 -> v13 -> v14.
+/// Canonical Drift relational database with ordered migrations v1 -> v2 -> v3 -> v4 -> v5 -> v6 -> v7 -> v8 -> v9 -> v10 -> v11 -> v12 -> v13 -> v14 -> v15.
 @DriftDatabase(
   tables: [
     Categories,
@@ -1485,6 +1537,8 @@ class AutomationExecutions extends Table {
     ActivityCompletionEvents,
     ActivityCorrections,
     ActivitySessions,
+    ActivitySessionTransitions,
+    ActivitySessionCorrections,
     LearningSpaces,
     LearningItems,
     LearningRelationships,
@@ -1550,7 +1604,7 @@ class AppDatabase extends _$AppDatabase {
   final bool simulateFailOnMigrationToV3;
 
   @override
-  int get schemaVersion => 14;
+  int get schemaVersion => 15;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -2155,6 +2209,191 @@ class AppDatabase extends _$AppDatabase {
         }
         await _createV14Indexes();
       }
+      if (from < 15) {
+        if (await _tableExists('activity_sessions')) {
+          await _addColumnIfMissing(
+            m,
+            'activity_sessions',
+            'title_snapshot',
+            () => m.addColumn(activitySessions, activitySessions.titleSnapshot),
+          );
+          await _addColumnIfMissing(
+            m,
+            'activity_sessions',
+            'unit_snapshot',
+            () => m.addColumn(activitySessions, activitySessions.unitSnapshot),
+          );
+          await _addColumnIfMissing(
+            m,
+            'activity_sessions',
+            'planned_duration_minutes',
+            () => m.addColumn(
+              activitySessions,
+              activitySessions.plannedDurationMinutes,
+            ),
+          );
+          await _addColumnIfMissing(
+            m,
+            'activity_sessions',
+            'status',
+            () => m.addColumn(activitySessions, activitySessions.status),
+          );
+          await _addColumnIfMissing(
+            m,
+            'activity_sessions',
+            'accumulated_active_seconds',
+            () => m.addColumn(
+              activitySessions,
+              activitySessions.accumulatedActiveSeconds,
+            ),
+          );
+          await _addColumnIfMissing(
+            m,
+            'activity_sessions',
+            'accumulated_paused_seconds',
+            () => m.addColumn(
+              activitySessions,
+              activitySessions.accumulatedPausedSeconds,
+            ),
+          );
+          await _addColumnIfMissing(
+            m,
+            'activity_sessions',
+            'last_resumed_at_utc_ms',
+            () => m.addColumn(
+              activitySessions,
+              activitySessions.lastResumedAtUtcMs,
+            ),
+          );
+          await _addColumnIfMissing(
+            m,
+            'activity_sessions',
+            'paused_at_utc_ms',
+            () => m.addColumn(activitySessions, activitySessions.pausedAtUtcMs),
+          );
+          await _addColumnIfMissing(
+            m,
+            'activity_sessions',
+            'last_heartbeat_utc_ms',
+            () => m.addColumn(
+              activitySessions,
+              activitySessions.lastHeartbeatUtcMs,
+            ),
+          );
+          await _addColumnIfMissing(
+            m,
+            'activity_sessions',
+            'interrupted_at_utc_ms',
+            () => m.addColumn(
+              activitySessions,
+              activitySessions.interruptedAtUtcMs,
+            ),
+          );
+          await _addColumnIfMissing(
+            m,
+            'activity_sessions',
+            'uncertain_gap_seconds',
+            () => m.addColumn(
+              activitySessions,
+              activitySessions.uncertainGapSeconds,
+            ),
+          );
+          await _addColumnIfMissing(
+            m,
+            'activity_sessions',
+            'interruption_reason',
+            () => m.addColumn(
+              activitySessions,
+              activitySessions.interruptionReason,
+            ),
+          );
+          await _addColumnIfMissing(
+            m,
+            'activity_sessions',
+            'corrected_active_seconds',
+            () => m.addColumn(
+              activitySessions,
+              activitySessions.correctedActiveSeconds,
+            ),
+          );
+          await _addColumnIfMissing(
+            m,
+            'activity_sessions',
+            'correction_reason',
+            () => m.addColumn(
+              activitySessions,
+              activitySessions.correctionReason,
+            ),
+          );
+          await _addColumnIfMissing(
+            m,
+            'activity_sessions',
+            'recovery_resolution',
+            () => m.addColumn(
+              activitySessions,
+              activitySessions.recoveryResolution,
+            ),
+          );
+          await _addColumnIfMissing(
+            m,
+            'activity_sessions',
+            'timezone_name',
+            () => m.addColumn(activitySessions, activitySessions.timezoneName),
+          );
+          await _addColumnIfMissing(
+            m,
+            'activity_sessions',
+            'version',
+            () => m.addColumn(activitySessions, activitySessions.version),
+          );
+          await _addColumnIfMissing(
+            m,
+            'activity_sessions',
+            'updated_at_utc_ms',
+            () =>
+                m.addColumn(activitySessions, activitySessions.updatedAtUtcMs),
+          );
+          await customStatement('''
+            UPDATE activity_sessions
+            SET status = CASE
+                  WHEN status IN ('paused', 'needsRecovery', 'cancelled') THEN status
+                  WHEN ended_at_utc_ms IS NOT NULL THEN 'completed'
+                  ELSE 'active'
+                END,
+                accumulated_active_seconds = CASE
+                  WHEN accumulated_active_seconds = 0 AND ended_at_utc_ms IS NOT NULL AND ended_at_utc_ms >= started_at_utc_ms
+                    THEN (ended_at_utc_ms - started_at_utc_ms) / 1000
+                  ELSE accumulated_active_seconds
+                END,
+                last_resumed_at_utc_ms = CASE
+                  WHEN ended_at_utc_ms IS NULL AND last_resumed_at_utc_ms IS NULL
+                    THEN started_at_utc_ms
+                  ELSE last_resumed_at_utc_ms
+                END,
+                last_heartbeat_utc_ms = CASE
+                  WHEN ended_at_utc_ms IS NULL AND last_heartbeat_utc_ms IS NULL
+                    THEN started_at_utc_ms
+                  ELSE last_heartbeat_utc_ms
+                END,
+                updated_at_utc_ms = CASE
+                  WHEN updated_at_utc_ms = 0 THEN COALESCE(ended_at_utc_ms, started_at_utc_ms)
+                  ELSE updated_at_utc_ms
+                END
+            WHERE updated_at_utc_ms = 0
+               OR status IS NULL
+               OR TRIM(status) = ''
+               OR (ended_at_utc_ms IS NULL AND (last_resumed_at_utc_ms IS NULL OR last_heartbeat_utc_ms IS NULL))
+               OR (status = 'active' AND ended_at_utc_ms IS NOT NULL);
+          ''');
+        }
+        if (!await _tableExists('activity_session_transitions')) {
+          await m.createTable(activitySessionTransitions);
+        }
+        if (!await _tableExists('activity_session_corrections')) {
+          await m.createTable(activitySessionCorrections);
+        }
+        await _createV15Indexes();
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON;');
@@ -2270,6 +2509,36 @@ class AppDatabase extends _$AppDatabase {
     await _createV11Indexes();
     await _createV12Indexes();
     await _createV14Indexes();
+    await _createV15Indexes();
+  }
+
+  Future<void> _createV15Indexes() async {
+    if (await _tableExists('activity_sessions')) {
+      await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_activity_sessions_activity_status '
+        'ON activity_sessions(activity_id, status);',
+      );
+      await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_activity_sessions_status '
+        'ON activity_sessions(status);',
+      );
+    }
+    if (await _tableExists('activity_session_transitions')) {
+      await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_activity_session_transitions_session '
+        'ON activity_session_transitions(session_id, occurred_at_utc_ms);',
+      );
+      await customStatement(
+        'CREATE UNIQUE INDEX IF NOT EXISTS idx_activity_session_transitions_idem '
+        'ON activity_session_transitions(idempotency_key) WHERE idempotency_key IS NOT NULL;',
+      );
+    }
+    if (await _tableExists('activity_session_corrections')) {
+      await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_activity_session_corrections_session '
+        'ON activity_session_corrections(session_id, corrected_at_utc_ms);',
+      );
+    }
   }
 
   Future<void> _createV14Indexes() async {

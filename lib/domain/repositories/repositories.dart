@@ -74,8 +74,21 @@ abstract interface class ActivityRepository {
   );
 
   Future<void> saveActivitySession(ActivitySession session);
+  Future<ActivitySession?> findActivitySessionById(String id);
   Future<List<ActivitySession>> listSessionsForActivity(String activityId);
   Future<List<ActivitySession>> listAllSessions();
+  Future<List<ActivitySession>> listOpenActivitySessions();
+  Future<void> appendSessionTransition(ActivitySessionTransition transition);
+  Future<ActivitySessionTransition?> findSessionTransitionByIdempotencyKey(
+    String idempotencyKey,
+  );
+  Future<List<ActivitySessionTransition>> listSessionTransitions(
+    String sessionId,
+  );
+  Future<void> recordSessionCorrection(ActivitySessionCorrection correction);
+  Future<List<ActivitySessionCorrection>> listSessionCorrections(
+    String sessionId,
+  );
 
   Future<void> purgeActivityPermanently(String id);
 }

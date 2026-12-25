@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:activity_learning_tracker/app/bootstrap/app_state_providers.dart';
 import 'package:activity_learning_tracker/app/states/universal_state_widgets.dart';
 import 'package:activity_learning_tracker/application/services/domain_services.dart';
 import 'package:activity_learning_tracker/core/identifiers/id_generator.dart';
 import 'package:activity_learning_tracker/core/lifecycle/lifecycle_metadata.dart';
+import 'package:activity_learning_tracker/core/security/sensitive_data_redactor.dart';
 import 'package:activity_learning_tracker/core/time/local_date.dart';
 import 'package:activity_learning_tracker/core/units/measurement.dart';
 import 'package:activity_learning_tracker/domain/entities/activity.dart';
@@ -38,6 +41,8 @@ final class ActivityDetailBundle {
     required this.sessions,
     required this.upcomingSchedule,
     this.recurrenceRule,
+    this.sessionTransitionsBySessionId = const {},
+    this.sessionCorrectionsBySessionId = const {},
   });
 
   final ActivityDefinition activity;
@@ -48,6 +53,10 @@ final class ActivityDetailBundle {
   final List<ActivityCompletionEvent> completionEvents;
   final List<ActivityCorrection> corrections;
   final List<ActivitySession> sessions;
+  final Map<String, List<ActivitySessionTransition>>
+  sessionTransitionsBySessionId;
+  final Map<String, List<ActivitySessionCorrection>>
+  sessionCorrectionsBySessionId;
   final List<ResolvedOccurrence> upcomingSchedule;
 }
 
@@ -68,6 +77,8 @@ final class ActivitiesState {
     this.tagsByActivityId = const {},
     this.occurrencesByActivityId = const {},
     this.activeSessionByActivityId = const {},
+    this.recoverableSessions = const [],
+    this.tickNowUtc,
     this.reconciliation,
     this.selectedActivityId,
     this.selectedDetail,
@@ -87,6 +98,8 @@ final class ActivitiesState {
   final Map<String, List<Tag>> tagsByActivityId;
   final Map<String, List<ActivityOccurrence>> occurrencesByActivityId;
   final Map<String, ActivitySession> activeSessionByActivityId;
+  final List<ActivitySession> recoverableSessions;
+  final DateTime? tickNowUtc;
   final ActivityReconciliationSummary? reconciliation;
   final String? selectedActivityId;
   final ActivityDetailBundle? selectedDetail;
@@ -109,6 +122,9 @@ final class ActivitiesState {
     Map<String, List<Tag>>? tagsByActivityId,
     Map<String, List<ActivityOccurrence>>? occurrencesByActivityId,
     Map<String, ActivitySession>? activeSessionByActivityId,
+    List<ActivitySession>? recoverableSessions,
+    DateTime? tickNowUtc,
+    bool clearTick = false,
     ActivityReconciliationSummary? reconciliation,
     String? selectedActivityId,
     bool clearSelectedActivity = false,
@@ -136,6 +152,8 @@ final class ActivitiesState {
           occurrencesByActivityId ?? this.occurrencesByActivityId,
       activeSessionByActivityId:
           activeSessionByActivityId ?? this.activeSessionByActivityId,
+      recoverableSessions: recoverableSessions ?? this.recoverableSessions,
+      tickNowUtc: clearTick ? null : (tickNowUtc ?? this.tickNowUtc),
       reconciliation: reconciliation ?? this.reconciliation,
       selectedActivityId: clearSelectedActivity
           ? null
@@ -210,9 +228,12 @@ final class ActivitiesState {
 /// Application controller mediating Activities UI with [DomainFoundationService].
 final class ActivitiesController extends Notifier<ActivitiesState> {
   static const UuidV4Generator _ids = UuidV4Generator();
+  Timer? _uiTimer;
+  int _ticksSinceHeartbeat = 0;
 
   @override
   ActivitiesState build() {
+    ref.onDispose(_stopUiTicker);
     final storageKey = ref.watch(
       storageBootstrapProvider.select((s) => (s.phase, s.database)),
     );
@@ -251,7 +272,6 @@ final class ActivitiesController extends Notifier<ActivitiesState> {
       final customFields = await wired.repo.listCustomFieldDefinitions();
       final rules = await wired.repo.listRecurrenceRules();
       final occurrences = await wired.repo.listAllOccurrences();
-      final sessions = await wired.repo.listAllSessions();
       final reconciliation = await wired.service.computeActivityReconciliation(
         today: today,
       );
@@ -266,12 +286,17 @@ final class ActivitiesController extends Notifier<ActivitiesState> {
         occMap.putIfAbsent(o.activityId, () => []).add(o);
       }
 
+      final nowUtc = DateTime.now().toUtc();
+      final openSessions = await wired.repo.listOpenActivitySessions();
       final activeSessionMap = <String, ActivitySession>{};
-      for (final s in sessions) {
-        if (s.endedAtUtc == null) {
-          activeSessionMap[s.activityId] = s;
+      final recoverable = <ActivitySession>[];
+      for (final s in openSessions) {
+        if (s.status == ActivitySessionStatus.needsRecovery) {
+          recoverable.add(s);
         }
+        activeSessionMap.putIfAbsent(s.activityId, () => s);
       }
+      recoverable.sort((a, b) => b.startedAtUtc.compareTo(a.startedAtUtc));
 
       final rulesById = {for (final r in rules) r.id: r};
 
@@ -291,14 +316,20 @@ final class ActivitiesController extends Notifier<ActivitiesState> {
         tagsByActivityId: tagsMap,
         occurrencesByActivityId: occMap,
         activeSessionByActivityId: activeSessionMap,
+        recoverableSessions: recoverable,
+        tickNowUtc: nowUtc,
         reconciliation: reconciliation,
         selectedDetail: detail,
         clearSelectedActivity: selectedId != null && detail == null,
         clearSelectedDetail: detail == null,
         clearError: true,
       );
+      _syncUiTicker();
     } catch (e) {
-      state = state.copyWith(isLoading: false, errorMessage: e.toString());
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: SensitiveDataRedactor.redactError(e),
+      );
     }
   }
 
@@ -319,6 +350,19 @@ final class ActivitiesController extends Notifier<ActivitiesState> {
     events.sort((a, b) => b.completedAtUtc.compareTo(a.completedAtUtc));
     final sessions = await repo.listSessionsForActivity(activityId);
     sessions.sort((a, b) => b.startedAtUtc.compareTo(a.startedAtUtc));
+
+    final sessionTransitionsBySessionId =
+        <String, List<ActivitySessionTransition>>{};
+    final sessionCorrectionsBySessionId =
+        <String, List<ActivitySessionCorrection>>{};
+    for (final s in sessions) {
+      final txs = await repo.listSessionTransitions(s.id);
+      txs.sort((a, b) => a.occurredAtUtc.compareTo(b.occurredAtUtc));
+      sessionTransitionsBySessionId[s.id] = txs;
+      final corrs = await repo.listSessionCorrections(s.id);
+      corrs.sort((a, b) => b.correctedAtUtc.compareTo(a.correctedAtUtc));
+      sessionCorrectionsBySessionId[s.id] = corrs;
+    }
 
     final corrections = <ActivityCorrection>[];
     for (final o in occs) {
@@ -351,6 +395,8 @@ final class ActivitiesController extends Notifier<ActivitiesState> {
       completionEvents: events,
       corrections: corrections,
       sessions: sessions,
+      sessionTransitionsBySessionId: sessionTransitionsBySessionId,
+      sessionCorrectionsBySessionId: sessionCorrectionsBySessionId,
       upcomingSchedule: schedule,
     );
   }
@@ -402,11 +448,12 @@ final class ActivitiesController extends Notifier<ActivitiesState> {
       storageNotifier.setSavePhase(PersistenceSavePhase.saved);
       return result;
     } catch (e) {
+      final redacted = SensitiveDataRedactor.redactError(e);
       storageNotifier.setSavePhase(
         PersistenceSavePhase.failed,
-        errorDetail: e.toString(),
+        errorDetail: redacted,
       );
-      state = state.copyWith(errorMessage: e.toString());
+      state = state.copyWith(errorMessage: redacted);
       return null;
     }
   }
@@ -588,12 +635,137 @@ final class ActivitiesController extends Notifier<ActivitiesState> {
     });
   }
 
-  Future<void> startTimer(String activityId) async {
+  void _syncUiTicker() {
+    final hasActiveTimer = state.activeSessionByActivityId.values.any(
+      (s) => s.status == ActivitySessionStatus.active,
+    );
+    if (hasActiveTimer) {
+      _uiTimer ??= Timer.periodic(const Duration(seconds: 1), (_) {
+        final nowUtc = DateTime.now().toUtc();
+        state = state.copyWith(tickNowUtc: nowUtc);
+        _ticksSinceHeartbeat++;
+        if (_ticksSinceHeartbeat >= 15) {
+          _ticksSinceHeartbeat = 0;
+          unawaited(_persistHeartbeats(nowUtc));
+        }
+      });
+    } else {
+      _stopUiTicker();
+    }
+  }
+
+  void _stopUiTicker() {
+    _uiTimer?.cancel();
+    _uiTimer = null;
+    _ticksSinceHeartbeat = 0;
+  }
+
+  Future<void> _persistHeartbeats(DateTime nowUtc) async {
+    final wired = _wiredServices();
+    if (wired == null) return;
+    var needsReload = false;
+    for (final s in state.activeSessionByActivityId.values) {
+      if (s.status == ActivitySessionStatus.active) {
+        try {
+          final updated = await wired.service.recordActivitySessionHeartbeat(
+            sessionId: s.id,
+            nowUtc: nowUtc,
+          );
+          if (updated.status != ActivitySessionStatus.active) {
+            needsReload = true;
+          }
+        } catch (_) {
+          // Non-fatal: periodic heartbeat will retry on the next tick.
+        }
+      }
+    }
+    if (needsReload) {
+      await reload();
+    }
+  }
+
+  Future<void> startTimer(
+    String activityId, {
+    int? plannedDurationMinutes,
+  }) async {
     final wired = _wiredServices();
     if (wired == null) return;
     await _runPersistedWrite(() {
       return wired.service.startActivitySession(
         activityId: activityId,
+        nowUtc: DateTime.now().toUtc(),
+        plannedDurationMinutes: plannedDurationMinutes,
+      );
+    });
+  }
+
+  Future<void> pauseTimer(String sessionId) async {
+    final wired = _wiredServices();
+    if (wired == null) return;
+    await _runPersistedWrite(() {
+      return wired.service.pauseActivitySession(
+        sessionId: sessionId,
+        nowUtc: DateTime.now().toUtc(),
+      );
+    });
+  }
+
+  Future<void> resumeTimer(String sessionId) async {
+    final wired = _wiredServices();
+    if (wired == null) return;
+    await _runPersistedWrite(() {
+      return wired.service.resumeActivitySession(
+        sessionId: sessionId,
+        nowUtc: DateTime.now().toUtc(),
+      );
+    });
+  }
+
+  Future<void> cancelTimer(String sessionId) async {
+    final wired = _wiredServices();
+    if (wired == null) return;
+    await _runPersistedWrite(() {
+      return wired.service.cancelActivitySession(
+        sessionId: sessionId,
+        nowUtc: DateTime.now().toUtc(),
+      );
+    });
+  }
+
+  Future<void> resolveRecoveredSession({
+    required String sessionId,
+    required ActivitySessionRecoveryResolution resolution,
+    int? manualActiveSeconds,
+    String? correctionReason,
+    bool completeOccurrence = false,
+  }) async {
+    final wired = _wiredServices();
+    if (wired == null) return;
+    await _runPersistedWrite(() {
+      return wired.service.resolveRecoveredActivitySession(
+        sessionId: sessionId,
+        resolution: resolution,
+        nowUtc: DateTime.now().toUtc(),
+        manualActiveSeconds: manualActiveSeconds,
+        correctionReason: correctionReason,
+        completeOccurrence: completeOccurrence,
+        localDate: todayLocal(),
+      );
+    });
+  }
+
+  Future<void> correctSessionDuration({
+    required String sessionId,
+    required int correctedActiveSeconds,
+    required String reason,
+  }) async {
+    final wired = _wiredServices();
+    if (wired == null) return;
+    await _runPersistedWrite(() {
+      return wired.service.correctActivitySessionDuration(
+        sessionId: sessionId,
+        newActiveSeconds: correctedActiveSeconds,
+        reason: reason,
         nowUtc: DateTime.now().toUtc(),
       );
     });

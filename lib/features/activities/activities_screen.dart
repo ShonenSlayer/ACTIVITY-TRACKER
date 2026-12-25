@@ -138,6 +138,15 @@ class _ActivitiesScreenState extends ConsumerState<ActivitiesScreen> {
                     onAction: notifier.reload,
                   ),
                 ],
+                if (state.recoverableSessions.isNotEmpty) ...[
+                  SizedBox(height: pad),
+                  _ActivityRecoveryBannerCard(
+                    sessions: state.recoverableSessions,
+                    notifier: notifier,
+                    nowUtc: state.tickNowUtc ?? DateTime.now().toUtc(),
+                    density: density,
+                  ),
+                ],
                 if (state.reconciliation != null) ...[
                   SizedBox(height: pad),
                   _ReconciliationSummaryCard(
@@ -167,6 +176,7 @@ class _ActivitiesScreenState extends ConsumerState<ActivitiesScreen> {
                           const [],
                       activeSession:
                           state.activeSessionByActivityId[activity.id],
+                      nowUtc: state.tickNowUtc ?? DateTime.now().toUtc(),
                       today: today,
                       density: density,
                       isSelected: state.selectedActivityId == activity.id,
@@ -479,8 +489,12 @@ class _ReconciliationSummaryCard extends StatelessWidget {
               ),
               AppStatusBadge(
                 label:
-                    'Session Time: ${duration.inMinutes}m (${summary.activeTimerCount} running)',
-                tone: AppSemanticTone.info,
+                    'Session Time: ${duration.inMinutes}m (${summary.activeTimerCount} running'
+                    '${summary.pausedTimerCount > 0 ? ', ${summary.pausedTimerCount} paused' : ''}'
+                    '${summary.needsRecoverySessionCount > 0 ? ', ${summary.needsRecoverySessionCount} recovery' : ''})',
+                tone: summary.needsRecoverySessionCount > 0
+                    ? AppSemanticTone.warning
+                    : AppSemanticTone.info,
                 icon: Icons.timer_outlined,
               ),
               for (final entry in unitTotals.entries)
@@ -504,6 +518,7 @@ class _ActivityCard extends ConsumerWidget {
     required this.tags,
     required this.occurrences,
     required this.activeSession,
+    required this.nowUtc,
     required this.today,
     required this.density,
     required this.isSelected,
@@ -514,6 +529,7 @@ class _ActivityCard extends ConsumerWidget {
   final List<Tag> tags;
   final List<ActivityOccurrence> occurrences;
   final ActivitySession? activeSession;
+  final DateTime nowUtc;
   final LocalDate today;
   final AppDensityMode density;
   final bool isSelected;
@@ -592,9 +608,23 @@ class _ActivityCard extends ConsumerWidget {
                   tone: statusTone,
                 ),
               if (activeSession != null)
-                const AppStatusBadge(
-                  label: 'Timer Running',
-                  tone: AppSemanticTone.info,
+                AppStatusBadge(
+                  label: switch (activeSession!.status) {
+                    ActivitySessionStatus.active =>
+                      'Timer Running (${_formatActivityClock(activeSession!.verifiedActiveDurationAt(nowUtc))})',
+                    ActivitySessionStatus.paused =>
+                      'Timer Paused (${_formatActivityClock(activeSession!.verifiedActiveDurationAt(nowUtc))})',
+                    ActivitySessionStatus.needsRecovery =>
+                      'Timer Needs Recovery (Gap ${(activeSession!.uncertainGapSeconds / 60).toStringAsFixed(1)}m)',
+                    ActivitySessionStatus.completed => 'Timer Completed',
+                    ActivitySessionStatus.cancelled => 'Timer Cancelled',
+                  },
+                  tone:
+                      activeSession!.status == ActivitySessionStatus.paused ||
+                          activeSession!.status ==
+                              ActivitySessionStatus.needsRecovery
+                      ? AppSemanticTone.warning
+                      : AppSemanticTone.info,
                   icon: Icons.timer,
                 ),
             ],
@@ -607,6 +637,7 @@ class _ActivityCard extends ConsumerWidget {
               if (!isDeleted && !isArchived && activity.isTemplate)
                 AppPrimaryButton(
                   label: 'Create From Template',
+                  semanticLabel: 'Create From Template: ${activity.title}',
                   icon: Icons.content_copy,
                   onPressed: () => notifier.createFromTemplate(activity.id),
                 ),
@@ -615,6 +646,8 @@ class _ActivityCard extends ConsumerWidget {
                   label: activity.measurement.kind == MeasurementKind.boolean
                       ? 'Complete Today'
                       : 'Log & Complete',
+                  semanticLabel:
+                      '${activity.measurement.kind == MeasurementKind.boolean ? 'Complete Today' : 'Log & Complete'}: ${activity.title}',
                   icon: Icons.check,
                   onPressed: () async {
                     if (activity.measurement.kind == MeasurementKind.boolean) {
@@ -633,25 +666,75 @@ class _ActivityCard extends ConsumerWidget {
                 if (activeSession == null)
                   AppSecondaryButton(
                     label: 'Start Timer',
+                    semanticLabel: 'Start Timer: ${activity.title}',
                     icon: Icons.play_arrow,
                     onPressed: () => notifier.startTimer(activity.id),
                   )
-                else
-                  AppSecondaryButton(
-                    label: 'Stop Timer & Complete',
-                    icon: Icons.stop,
-                    onPressed: () => notifier.stopTimer(
-                      activeSession!.id,
-                      completeOccurrence: true,
+                else ...[
+                  if (activeSession!.status == ActivitySessionStatus.active)
+                    AppSecondaryButton(
+                      label: 'Pause Timer',
+                      semanticLabel: 'Pause Timer: ${activity.title}',
+                      icon: Icons.pause,
+                      onPressed: () => notifier.pauseTimer(activeSession!.id),
                     ),
+                  if (activeSession!.status == ActivitySessionStatus.paused)
+                    AppSecondaryButton(
+                      label: 'Resume Timer',
+                      semanticLabel: 'Resume Timer: ${activity.title}',
+                      icon: Icons.play_arrow,
+                      onPressed: () => notifier.resumeTimer(activeSession!.id),
+                    ),
+                  if (activeSession!.status ==
+                      ActivitySessionStatus.needsRecovery)
+                    AppSecondaryButton(
+                      label: 'Resume (Discard Gap)',
+                      semanticLabel: 'Resume discarding gap: ${activity.title}',
+                      icon: Icons.play_arrow,
+                      onPressed: () => notifier.resolveRecoveredSession(
+                        sessionId: activeSession!.id,
+                        resolution:
+                            ActivitySessionRecoveryResolution.continuedActive,
+                      ),
+                    ),
+                  AppSecondaryButton(
+                    label:
+                        activeSession!.status ==
+                            ActivitySessionStatus.needsRecovery
+                        ? 'Finish Verified'
+                        : 'Stop Timer & Complete',
+                    semanticLabel:
+                        '${activeSession!.status == ActivitySessionStatus.needsRecovery ? 'Finish Verified' : 'Stop Timer & Complete'}: ${activity.title}',
+                    icon: Icons.stop,
+                    onPressed: () =>
+                        activeSession!.status ==
+                            ActivitySessionStatus.needsRecovery
+                        ? notifier.resolveRecoveredSession(
+                            sessionId: activeSession!.id,
+                            resolution:
+                                ActivitySessionRecoveryResolution.discardedGap,
+                          )
+                        : notifier.stopTimer(
+                            activeSession!.id,
+                            completeOccurrence: true,
+                          ),
                   ),
+                  AppSecondaryButton(
+                    label: 'Cancel Timer',
+                    semanticLabel: 'Cancel Timer: ${activity.title}',
+                    icon: Icons.close,
+                    onPressed: () => notifier.cancelTimer(activeSession!.id),
+                  ),
+                ],
                 AppSecondaryButton(
                   label: 'Skip Today',
+                  semanticLabel: 'Skip Today: ${activity.title}',
                   onPressed: () => notifier.skipToday(activity.id),
                 ),
               ],
               AppSecondaryButton(
                 label: 'Details & History',
+                semanticLabel: 'Details & History: ${activity.title}',
                 icon: Icons.history,
                 onPressed: () => notifier.selectActivity(activity.id),
               ),
@@ -740,6 +823,7 @@ class _ActivityDetailPanel extends ConsumerWidget {
               ),
               AppSecondaryButton(
                 label: 'Edit',
+                semanticLabel: 'Edit ${activity.title}',
                 icon: Icons.edit_outlined,
                 onPressed: () => showAdvancedActivityDialog(
                   context: context,
@@ -815,6 +899,8 @@ class _ActivityDetailPanel extends ConsumerWidget {
                     ),
                     AppSecondaryButton(
                       label: 'Correct',
+                      semanticLabel:
+                          'Correct ${activity.title} for ${occ.localDate.toIsoDate()}',
                       icon: Icons.rule,
                       onPressed: () async {
                         final res = await showOccurrenceCorrectionDialog(
@@ -881,15 +967,275 @@ class _ActivityDetailPanel extends ConsumerWidget {
           if (detail.sessions.isEmpty)
             const Text('No sessions logged.')
           else
-            for (final s in detail.sessions)
-              Text(
-                s.endedAtUtc == null
-                    ? '• Running since ${s.startedAtUtc.toIso8601String()}'
-                    : '• Completed (${s.endedAtUtc!.difference(s.startedAtUtc).inMinutes}m) '
-                          '${s.startedAtUtc.toIso8601String()}',
+            for (final s in detail.sessions) ...[
+              Builder(
+                builder: (context) {
+                  final now = DateTime.now().toUtc();
+                  final txs =
+                      detail.sessionTransitionsBySessionId[s.id] ?? const [];
+                  final corrs =
+                      detail.sessionCorrectionsBySessionId[s.id] ?? const [];
+                  final verified = s.verifiedActiveDurationAt(now);
+                  final paused = s.pausedDurationAt(now);
+                  final elapsed = s.elapsedWallDurationAt(now);
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Wrap(
+                          spacing: AppSpacing.xs,
+                          runSpacing: AppSpacing.xs,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            AppStatusBadge(
+                              label: s.status.name,
+                              tone:
+                                  s.status ==
+                                      ActivitySessionStatus.needsRecovery
+                                  ? AppSemanticTone.warning
+                                  : (s.status == ActivitySessionStatus.completed
+                                        ? AppSemanticTone.success
+                                        : AppSemanticTone.neutral),
+                            ),
+                            Text(
+                              '${s.startedAtUtc.toIso8601String()} (${s.timezoneName})',
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                            if (s.status != ActivitySessionStatus.cancelled)
+                              AppSecondaryButton(
+                                label: 'Correct Session',
+                                semanticLabel:
+                                    'Correct Session ${s.startedAtUtc.toIso8601String()}',
+                                icon: Icons.edit_outlined,
+                                onPressed: () async {
+                                  final result =
+                                      await showActivitySessionCorrectionDialog(
+                                        context: context,
+                                        session: s,
+                                        nowUtc: now,
+                                      );
+                                  if (result != null) {
+                                    await ref
+                                        .read(
+                                          activitiesControllerProvider.notifier,
+                                        )
+                                        .correctSessionDuration(
+                                          sessionId: s.id,
+                                          correctedActiveSeconds:
+                                              result.activeSeconds,
+                                          reason: result.reason,
+                                        );
+                                  }
+                                },
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Planned: ${s.plannedDurationMinutes == null ? '-' : '${s.plannedDurationMinutes}m'} • '
+                          'Verified active: ${_formatActivityClock(verified)} • '
+                          'Paused: ${_formatActivityClock(paused)} • '
+                          'Elapsed wall: ${_formatActivityClock(elapsed)} • '
+                          'Uncertain gap: ${_formatActivityClock(Duration(seconds: s.uncertainGapSeconds))}',
+                        ),
+                        if (s.correctedActiveSeconds != null)
+                          Text(
+                            'Manual correction: ${_formatActivityClock(Duration(seconds: s.correctedActiveSeconds!))}'
+                            '${(s.correctionReason ?? '').isEmpty ? '' : ' (${s.correctionReason})'}',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        for (final t in txs)
+                          Text(
+                            '  ↳ ${t.kind.name} at ${t.occurredAtUtc.toIso8601String()}'
+                            '${t.note.isEmpty ? '' : ' — ${t.note}'}',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        for (final c in corrs)
+                          Text(
+                            '  ↳ Correction: ${(c.previousActiveSeconds / 60).toStringAsFixed(1)}m -> '
+                            '${(c.newActiveSeconds / 60).toStringAsFixed(1)}m — Reason: ${c.reason}',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                      ],
+                    ),
+                  );
+                },
               ),
+            ],
         ],
       ),
     );
   }
+}
+
+class _ActivityRecoveryBannerCard extends StatelessWidget {
+  const _ActivityRecoveryBannerCard({
+    required this.sessions,
+    required this.notifier,
+    required this.nowUtc,
+    required this.density,
+  });
+
+  final List<ActivitySession> sessions;
+  final ActivitiesController notifier;
+  final DateTime nowUtc;
+  final AppDensityMode density;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      density: density,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            header: true,
+            headingLevel: 2,
+            child: AppStatusBadge(
+              label: 'Interrupted Activity Timer Recovery (${sessions.length})',
+              tone: AppSemanticTone.warning,
+              icon: Icons.warning_amber_rounded,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          const Text(
+            'Uncertain time while the app was closed or suspended is never silently counted as verified active time. Choose how to resolve each interrupted timer:',
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          for (final rec in sessions) ...[
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              decoration: BoxDecoration(
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.outlineVariant,
+                ),
+                borderRadius: BorderRadius.circular(AppSpacing.xs),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Semantics(
+                    header: true,
+                    headingLevel: 3,
+                    child: Text(
+                      rec.titleSnapshot.trim().isEmpty
+                          ? 'Activity Session'
+                          : rec.titleSnapshot,
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Started: ${rec.startedAtUtc.toIso8601String()} (${rec.timezoneName})\n'
+                    'Verified active: ${_formatActivityClock(rec.verifiedActiveDurationAt(nowUtc))} • '
+                    'Paused: ${_formatActivityClock(rec.pausedDurationAt(nowUtc))} • '
+                    'Uncertain gap: ${_formatActivityClock(Duration(seconds: rec.uncertainGapSeconds))}'
+                    '${rec.interruptionReason == null ? '' : '\nReason: ${rec.interruptionReason}'}',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Wrap(
+                    spacing: AppSpacing.xs,
+                    runSpacing: AppSpacing.xs,
+                    children: [
+                      AppPrimaryButton(
+                        label: 'Finish (Verified Time)',
+                        semanticLabel:
+                            'Finish (Verified Time): ${rec.titleSnapshot.trim().isEmpty ? 'Activity Session' : rec.titleSnapshot}',
+                        icon: Icons.shield_outlined,
+                        onPressed: () => notifier.resolveRecoveredSession(
+                          sessionId: rec.id,
+                          resolution:
+                              ActivitySessionRecoveryResolution.discardedGap,
+                        ),
+                      ),
+                      AppSecondaryButton(
+                        label: 'Resume (Discard Gap)',
+                        semanticLabel:
+                            'Resume (Discard Gap): ${rec.titleSnapshot.trim().isEmpty ? 'Activity Session' : rec.titleSnapshot}',
+                        icon: Icons.play_arrow,
+                        onPressed: () => notifier.resolveRecoveredSession(
+                          sessionId: rec.id,
+                          resolution:
+                              ActivitySessionRecoveryResolution.continuedActive,
+                        ),
+                      ),
+                      AppSecondaryButton(
+                        label: 'Confirm Gap & Finish',
+                        semanticLabel:
+                            'Confirm Gap & Finish: ${rec.titleSnapshot.trim().isEmpty ? 'Activity Session' : rec.titleSnapshot}',
+                        icon: Icons.check_outlined,
+                        onPressed: () async {
+                          final ok = await showAppConfirmDialog(
+                            context: context,
+                            title: 'Confirm Uncertain Offline Gap?',
+                            message:
+                                'Count ${(rec.uncertainGapSeconds / 60).toStringAsFixed(1)}m of uncertain gap as active time and finish this session?',
+                            confirmLabel: 'Confirm Gap & Finish',
+                          );
+                          if (ok) {
+                            await notifier.resolveRecoveredSession(
+                              sessionId: rec.id,
+                              resolution: ActivitySessionRecoveryResolution
+                                  .confirmedActive,
+                            );
+                          }
+                        },
+                      ),
+                      AppSecondaryButton(
+                        label: 'Correct Duration',
+                        semanticLabel:
+                            'Correct Duration: ${rec.titleSnapshot.trim().isEmpty ? 'Activity Session' : rec.titleSnapshot}',
+                        icon: Icons.edit_outlined,
+                        onPressed: () async {
+                          final res = await showActivitySessionCorrectionDialog(
+                            context: context,
+                            session: rec,
+                            nowUtc: nowUtc,
+                          );
+                          if (res != null) {
+                            await notifier.resolveRecoveredSession(
+                              sessionId: rec.id,
+                              resolution: ActivitySessionRecoveryResolution
+                                  .manualCorrected,
+                              manualActiveSeconds: res.activeSeconds,
+                              correctionReason: res.reason,
+                            );
+                          }
+                        },
+                      ),
+                      AppSecondaryButton(
+                        label: 'Cancel Session',
+                        semanticLabel:
+                            'Cancel Session: ${rec.titleSnapshot.trim().isEmpty ? 'Activity Session' : rec.titleSnapshot}',
+                        icon: Icons.cancel_outlined,
+                        onPressed: () => notifier.cancelTimer(rec.id),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+String _formatActivityClock(Duration d) {
+  final total = d.isNegative ? 0 : d.inSeconds;
+  final h = total ~/ 3600;
+  final m = (total % 3600) ~/ 60;
+  final s = total % 60;
+  if (h > 0) {
+    return '${h}h ${m.toString().padLeft(2, '0')}m';
+  }
+  if (m > 0) {
+    return '${m}m ${s.toString().padLeft(2, '0')}s';
+  }
+  return '${s}s';
 }

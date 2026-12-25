@@ -12,6 +12,8 @@ final class ActivityReconciliationSummary {
     required this.activeTimerCount,
     required this.totalTrackedSessionDuration,
     required this.unitTotals,
+    this.pausedTimerCount = 0,
+    this.needsRecoverySessionCount = 0,
   });
 
   final int activeCount;
@@ -23,6 +25,8 @@ final class ActivityReconciliationSummary {
   final int completedOccurrencesCount;
   final int totalCompletionEvents;
   final int activeTimerCount;
+  final int pausedTimerCount;
+  final int needsRecoverySessionCount;
   final Duration totalTrackedSessionDuration;
   final Map<String, double> unitTotals;
 }

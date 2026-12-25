@@ -2,6 +2,7 @@ import 'dart:collection';
 
 import 'package:activity_learning_tracker/core/time/local_date.dart';
 import 'package:activity_learning_tracker/domain/entities/achievement.dart';
+import 'package:activity_learning_tracker/domain/entities/activity.dart';
 import 'package:activity_learning_tracker/domain/entities/calendar_reminder.dart';
 import 'package:activity_learning_tracker/domain/entities/flashcard.dart';
 import 'package:activity_learning_tracker/domain/entities/focus.dart';
@@ -218,6 +219,21 @@ final class AnalyticsService {
           detail: missedRems.take(2).map((r) => r.title).join(', '),
           route: '/notifications',
           kind: 'Reminders',
+        ),
+      );
+    }
+
+    final activitySessions = await activities.listOpenActivitySessions();
+    final recoverActivities = activitySessions
+        .where((s) => s.status == ActivitySessionStatus.needsRecovery)
+        .length;
+    if (recoverActivities > 0) {
+      insights.add(
+        AttentionInsight(
+          title: 'Interrupted activity timer recovery waiting',
+          detail: '$recoverActivities activity timer(s) interrupted',
+          route: '/activities',
+          kind: 'Recovery',
         ),
       );
     }

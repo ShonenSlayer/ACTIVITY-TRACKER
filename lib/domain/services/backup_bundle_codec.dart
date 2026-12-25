@@ -440,7 +440,7 @@ class BackupBundleCodec {
   const BackupBundleCodec();
 
   static const String currentBundleFormatVersion = 'alt-backup/v1';
-  static const int currentSupportedSchemaVersion = 14;
+  static const int currentSupportedSchemaVersion = 15;
   static const int maxBundleBytes = 64 * 1024 * 1024; // 64 MiB defensive limit
   static const int maxAttachmentBytes = 25 * 1024 * 1024;
 
@@ -462,6 +462,8 @@ class BackupBundleCodec {
     'activity_completion_events',
     'activity_corrections',
     'activity_sessions',
+    'activity_session_transitions',
+    'activity_session_corrections',
     'activity_tags',
     'activity_custom_field_values',
     // Goals & Learning foundations
@@ -538,6 +540,8 @@ class BackupBundleCodec {
         'activity_completion_events': BackupModuleCategory.activities,
         'activity_corrections': BackupModuleCategory.activities,
         'activity_sessions': BackupModuleCategory.activities,
+        'activity_session_transitions': BackupModuleCategory.activities,
+        'activity_session_corrections': BackupModuleCategory.activities,
         'activity_tags': BackupModuleCategory.activities,
         'activity_custom_field_values': BackupModuleCategory.activities,
         'learning_spaces': BackupModuleCategory.learning,

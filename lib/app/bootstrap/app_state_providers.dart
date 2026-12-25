@@ -327,6 +327,8 @@ final class StorageBootstrapNotifier extends Notifier<StorageBootstrapState> {
       final hydratedAppearance = await DriftPreferencesRepository(db)
           .loadAppearancePreferences();
       final bootNowUtc = DateTime.now().toUtc();
+      await createDomainFoundationService(db)
+          .recoverInterruptedActivitySessionsOnStartup(bootNowUtc);
       final focusService = createFocusRoutineService(db);
       await focusService.recoverInterruptedFocusOnStartup(bootNowUtc);
       await focusService.recoverInterruptedRoutinesOnStartup(bootNowUtc);
@@ -722,7 +724,12 @@ final class StorageBootstrapNotifier extends Notifier<StorageBootstrapState> {
   );
 
   void setSavePhase(PersistenceSavePhase phase, {String? errorDetail}) {
-    state = state.copyWith(savePhase: phase, errorMessage: errorDetail);
+    state = state.copyWith(
+      savePhase: phase,
+      errorMessage: errorDetail == null
+          ? null
+          : SensitiveDataRedactor.redactText(errorDetail),
+    );
   }
 }
 

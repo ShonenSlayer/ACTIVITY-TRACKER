@@ -1653,35 +1653,378 @@ final class DomainFoundationService {
     });
   }
 
-  /// Starts a persisted timestamped session for [activityId], blocking duplicates.
+  /// Starts a persisted timestamped session for [activityId], blocking duplicates
+  /// and capturing immutable parent snapshots so template edits never corrupt history.
   Future<ActivitySession> startActivitySession({
     required String activityId,
     required DateTime nowUtc,
+    int? plannedDurationMinutes,
+    String timezoneName = 'UTC',
     String notes = '',
+    String? idempotencyKey,
   }) {
     return tx.runInTransaction(() async {
       final def = await activities.findActivityById(activityId);
       if (def == null) {
         throw NotFoundException('Activity "$activityId" not found.');
       }
-      final existing = await activities.listSessionsForActivity(activityId);
-      if (existing.any((s) => s.endedAtUtc == null)) {
-        throw const InvalidStateTransitionException(
-          'An active session is already running for this activity.',
+      if (def.isTemplate) {
+        throw const ValidationException(
+          'Templates cannot host active activity sessions; instantiate a real activity first.',
         );
       }
+      if (def.lifecycle.deletedAtUtc != null ||
+          def.lifecycle.archivedAtUtc != null) {
+        throw const InvalidStateTransitionException(
+          'Archived or trashed activities cannot start new timer sessions.',
+        );
+      }
+      final normalizedKey =
+          (idempotencyKey == null || idempotencyKey.trim().isEmpty)
+          ? null
+          : idempotencyKey.trim();
+      if (normalizedKey != null) {
+        final dup = await activities.findSessionTransitionByIdempotencyKey(
+          normalizedKey,
+        );
+        if (dup != null) {
+          final existingSession = await activities.findActivitySessionById(
+            dup.sessionId,
+          );
+          if (existingSession != null) {
+            if (existingSession.activityId != activityId) {
+              throw const ValidationException(
+                'Idempotency key is already bound to another activity.',
+              );
+            }
+            return existingSession;
+          }
+        }
+      }
+      final existing = await activities.listSessionsForActivity(activityId);
+      if (existing.any((s) => s.isOpen)) {
+        throw const InvalidStateTransitionException(
+          'An active, paused, or unrecovered session already exists for this activity.',
+        );
+      }
+      final utc = nowUtc.toUtc();
+      final planned =
+          plannedDurationMinutes ??
+          (def.measurement.kind == MeasurementKind.duration &&
+                  def.measurement.targetValue != null &&
+                  def.measurement.targetValue! >= 1
+              ? def.measurement.targetValue!.round()
+              : null);
       final session = ActivitySession(
         id: ids.nextId(),
         activityId: activityId,
-        startedAtUtc: nowUtc.toUtc(),
+        titleSnapshot: def.title,
+        unitSnapshot: def.measurement.unit,
+        plannedDurationMinutes: planned,
+        status: ActivitySessionStatus.active,
+        startedAtUtc: utc,
+        accumulatedActiveSeconds: 0,
+        lastResumedAtUtc: utc,
+        lastHeartbeatUtc: utc,
+        timezoneName: timezoneName,
         notesSnapshot: notes,
+        updatedAtUtc: utc,
       );
       await activities.saveActivitySession(session);
+      await activities.appendSessionTransition(
+        ActivitySessionTransition(
+          id: ids.nextId(),
+          sessionId: session.id,
+          kind: ActivitySessionTransitionKind.started,
+          occurredAtUtc: utc,
+          note: 'Started timer (${def.title})',
+          idempotencyKey: normalizedKey,
+        ),
+      );
       return session;
     });
   }
 
-  /// Stops a running [ActivitySession] and optionally records an occurrence completion.
+  /// Pauses a running [ActivitySession] and commits verified elapsed seconds.
+  Future<ActivitySession> pauseActivitySession({
+    required String sessionId,
+    required DateTime nowUtc,
+  }) {
+    return tx.runInTransaction(() async {
+      final current = await activities.findActivitySessionById(sessionId);
+      if (current == null) {
+        throw NotFoundException('Session "$sessionId" not found.');
+      }
+      final res = current.pause(nowUtc);
+      await activities.saveActivitySession(res.session);
+      await activities.appendSessionTransition(
+        ActivitySessionTransition(
+          id: ids.nextId(),
+          sessionId: res.session.id,
+          kind: ActivitySessionTransitionKind.paused,
+          occurredAtUtc: nowUtc.toUtc(),
+          deltaActiveSeconds: res.deltaActiveSeconds,
+          note: 'Paused (+${res.deltaActiveSeconds}s verified)',
+        ),
+      );
+      return res.session;
+    });
+  }
+
+  /// Resumes a paused [ActivitySession] without losing pre-pause verified minutes.
+  Future<ActivitySession> resumeActivitySession({
+    required String sessionId,
+    required DateTime nowUtc,
+  }) {
+    return tx.runInTransaction(() async {
+      final current = await activities.findActivitySessionById(sessionId);
+      if (current == null) {
+        throw NotFoundException('Session "$sessionId" not found.');
+      }
+      final res = current.resume(nowUtc);
+      await activities.saveActivitySession(res.session);
+      await activities.appendSessionTransition(
+        ActivitySessionTransition(
+          id: ids.nextId(),
+          sessionId: res.session.id,
+          kind: ActivitySessionTransitionKind.resumed,
+          occurredAtUtc: nowUtc.toUtc(),
+          deltaPausedSeconds: res.deltaPausedSeconds,
+          note: 'Resumed after ${res.deltaPausedSeconds}s paused',
+        ),
+      );
+      return res.session;
+    });
+  }
+
+  /// Persists a periodic durability heartbeat on an active [ActivitySession].
+  Future<ActivitySession> recordActivitySessionHeartbeat({
+    required String sessionId,
+    required DateTime nowUtc,
+  }) {
+    return tx.runInTransaction(() async {
+      final current = await activities.findActivitySessionById(sessionId);
+      if (current == null || current.status != ActivitySessionStatus.active) {
+        return current ??
+            (throw NotFoundException('Session "$sessionId" not found.'));
+      }
+      final hb = current.recordHeartbeat(nowUtc);
+      await activities.saveActivitySession(hb.session);
+      if (hb.clockAnomaly) {
+        await activities.appendSessionTransition(
+          ActivitySessionTransition(
+            id: ids.nextId(),
+            sessionId: hb.session.id,
+            kind: ActivitySessionTransitionKind.interruptedDetected,
+            occurredAtUtc: nowUtc.toUtc(),
+            note: hb.session.interruptionReason ?? 'Clock skew detected.',
+          ),
+        );
+      }
+      return hb.session;
+    });
+  }
+
+  /// Explicitly cancels an open or unrecovered [ActivitySession] preserving history.
+  Future<ActivitySession> cancelActivitySession({
+    required String sessionId,
+    required DateTime nowUtc,
+    String note = 'Cancelled by user',
+  }) {
+    return tx.runInTransaction(() async {
+      final current = await activities.findActivitySessionById(sessionId);
+      if (current == null) {
+        throw NotFoundException('Session "$sessionId" not found.');
+      }
+      final cancelled = current.cancel(nowUtc);
+      await activities.saveActivitySession(cancelled);
+      await activities.appendSessionTransition(
+        ActivitySessionTransition(
+          id: ids.nextId(),
+          sessionId: cancelled.id,
+          kind: ActivitySessionTransitionKind.cancelled,
+          occurredAtUtc: nowUtc.toUtc(),
+          note: note,
+        ),
+      );
+      return cancelled;
+    });
+  }
+
+  /// Idempotent startup sweep converting abandoned active sessions into `needsRecovery`.
+  ///
+  /// Preserves verified active seconds up to the last heartbeat without ever
+  /// fabricating elapsed offline/crash duration as verified activity time.
+  Future<int> recoverInterruptedActivitySessionsOnStartup(
+    DateTime recoveryNowUtc,
+  ) {
+    return tx.runInTransaction(() async {
+      final utc = recoveryNowUtc.toUtc();
+      final openSessions = await activities.listOpenActivitySessions();
+      var recoveredCount = 0;
+      for (final s in openSessions) {
+        if (s.status != ActivitySessionStatus.active) continue;
+        final anchorMs =
+            (s.lastHeartbeatUtc ?? s.lastResumedAtUtc ?? s.startedAtUtc)
+                .millisecondsSinceEpoch;
+        final idemKey = 'act_recovery:${s.id}:${s.version}:$anchorMs';
+        final existingTransition = await activities
+            .findSessionTransitionByIdempotencyKey(idemKey);
+        if (existingTransition != null) continue;
+
+        final recovered = s.detectCrashOrInterruption(utc);
+        await activities.saveActivitySession(recovered);
+        await activities.appendSessionTransition(
+          ActivitySessionTransition(
+            id: ids.nextId(),
+            sessionId: recovered.id,
+            kind: ActivitySessionTransitionKind.interruptedDetected,
+            occurredAtUtc: utc,
+            deltaActiveSeconds:
+                recovered.accumulatedActiveSeconds - s.accumulatedActiveSeconds,
+            uncertainSeconds: recovered.uncertainGapSeconds,
+            note:
+                recovered.interruptionReason ??
+                'Interrupted active timer recovered safely on startup.',
+            idempotencyKey: idemKey,
+          ),
+        );
+        recoveredCount++;
+      }
+      return recoveredCount;
+    });
+  }
+
+  /// Resolves an interrupted [needsRecovery] session according to explicit user intent.
+  Future<ActivitySession> resolveRecoveredActivitySession({
+    required String sessionId,
+    required ActivitySessionRecoveryResolution resolution,
+    required DateTime nowUtc,
+    int? manualActiveSeconds,
+    String? correctionReason,
+    bool completeOccurrence = false,
+    LocalDate? localDate,
+    String? idempotencyKey,
+  }) {
+    return tx.runInTransaction(() async {
+      final current = await activities.findActivitySessionById(sessionId);
+      if (current == null) {
+        throw NotFoundException('Session "$sessionId" not found.');
+      }
+      final normalizedKey =
+          (idempotencyKey == null || idempotencyKey.trim().isEmpty)
+          ? null
+          : idempotencyKey.trim();
+      if (normalizedKey != null) {
+        final dup = await activities.findSessionTransitionByIdempotencyKey(
+          normalizedKey,
+        );
+        if (dup != null && dup.sessionId == sessionId) {
+          return current;
+        }
+      }
+      final previousVerified = current
+          .verifiedActiveDurationAt(nowUtc)
+          .inSeconds;
+      final resolved = current.resolveRecovery(
+        resolution: resolution,
+        nowUtc: nowUtc,
+        manualActiveSeconds: manualActiveSeconds,
+        correctionReasonOverride: correctionReason,
+      );
+      await activities.saveActivitySession(resolved);
+
+      final kind = switch (resolution) {
+        ActivitySessionRecoveryResolution.continuedActive =>
+          ActivitySessionTransitionKind.recoveredContinue,
+        ActivitySessionRecoveryResolution.confirmedActive =>
+          ActivitySessionTransitionKind.confirmedGap,
+        ActivitySessionRecoveryResolution.manualCorrected =>
+          ActivitySessionTransitionKind.corrected,
+        ActivitySessionRecoveryResolution.cancelled =>
+          ActivitySessionTransitionKind.cancelled,
+        ActivitySessionRecoveryResolution.discardedGap =>
+          ActivitySessionTransitionKind.recoveredFinish,
+      };
+      await activities.appendSessionTransition(
+        ActivitySessionTransition(
+          id: ids.nextId(),
+          sessionId: resolved.id,
+          kind: kind,
+          occurredAtUtc: nowUtc.toUtc(),
+          note: 'Recovery resolution: ${resolution.name}',
+          idempotencyKey: normalizedKey,
+        ),
+      );
+      if (resolution == ActivitySessionRecoveryResolution.manualCorrected &&
+          resolved.correctedActiveSeconds != null) {
+        await activities.recordSessionCorrection(
+          ActivitySessionCorrection(
+            id: ids.nextId(),
+            sessionId: resolved.id,
+            previousActiveSeconds: previousVerified,
+            newActiveSeconds: resolved.correctedActiveSeconds!,
+            reason: resolved.correctionReason ?? 'Recovered session correction',
+            correctedAtUtc: nowUtc.toUtc(),
+          ),
+        );
+      }
+      if (completeOccurrence &&
+          resolved.status == ActivitySessionStatus.completed) {
+        await _completeLinkedActivityFromSession(
+          resolved,
+          endUtc: nowUtc.toUtc(),
+          localDate: localDate,
+        );
+      }
+      return resolved;
+    });
+  }
+
+  /// Applies an explicit manual duration correction with immutable audit trail.
+  Future<({ActivitySession session, ActivitySessionCorrection correction})>
+  correctActivitySessionDuration({
+    required String sessionId,
+    required int newActiveSeconds,
+    required String reason,
+    required DateTime nowUtc,
+  }) {
+    return tx.runInTransaction(() async {
+      final current = await activities.findActivitySessionById(sessionId);
+      if (current == null) {
+        throw NotFoundException('Session "$sessionId" not found.');
+      }
+      final prevSec = current.verifiedActiveDurationAt(nowUtc).inSeconds;
+      final updated = current.applyManualCorrection(
+        newActiveSeconds: newActiveSeconds,
+        reason: reason,
+        nowUtc: nowUtc,
+      );
+      final correction = ActivitySessionCorrection(
+        id: ids.nextId(),
+        sessionId: updated.id,
+        previousActiveSeconds: prevSec,
+        newActiveSeconds: updated.correctedActiveSeconds ?? newActiveSeconds,
+        reason: updated.correctionReason ?? reason,
+        correctedAtUtc: nowUtc.toUtc(),
+      );
+      await activities.saveActivitySession(updated);
+      await activities.recordSessionCorrection(correction);
+      await activities.appendSessionTransition(
+        ActivitySessionTransition(
+          id: ids.nextId(),
+          sessionId: updated.id,
+          kind: ActivitySessionTransitionKind.corrected,
+          occurredAtUtc: nowUtc.toUtc(),
+          note:
+              'Manual correction -> ${correction.newActiveSeconds}s ($reason)',
+        ),
+      );
+      return (session: updated, correction: correction);
+    });
+  }
+
+  /// Finishes a running or paused [ActivitySession] using verified active duration.
   Future<ActivitySession> stopActivitySession({
     required String sessionId,
     required DateTime nowUtc,
@@ -1689,51 +2032,64 @@ final class DomainFoundationService {
     LocalDate? localDate,
   }) {
     return tx.runInTransaction(() async {
-      final all = await activities.listAllSessions();
-      final active = all.where((s) => s.id == sessionId).firstOrNull;
+      final active = await activities.findActivitySessionById(sessionId);
       if (active == null) {
         throw NotFoundException('Session "$sessionId" not found.');
       }
-      if (active.endedAtUtc != null) {
-        throw const InvalidStateTransitionException(
-          'Session is already stopped.',
+      final finished = active.finish(nowUtc);
+      await activities.saveActivitySession(finished.session);
+      await activities.appendSessionTransition(
+        ActivitySessionTransition(
+          id: ids.nextId(),
+          sessionId: finished.session.id,
+          kind: ActivitySessionTransitionKind.recoveredFinish,
+          occurredAtUtc: nowUtc.toUtc(),
+          deltaActiveSeconds: finished.deltaActiveSeconds,
+          deltaPausedSeconds: finished.deltaPausedSeconds,
+          note:
+              'Completed (${finished.session.verifiedActiveDurationAt(nowUtc).inMinutes}m verified active)',
+        ),
+      );
+      if (completeOccurrence) {
+        await _completeLinkedActivityFromSession(
+          finished.session,
+          endUtc: nowUtc.toUtc(),
+          localDate: localDate,
         );
       }
-      final endUtc = nowUtc.toUtc();
-      final stopped = ActivitySession(
-        id: active.id,
-        activityId: active.activityId,
-        startedAtUtc: active.startedAtUtc,
-        endedAtUtc: endUtc,
-        notesSnapshot: active.notesSnapshot,
-      );
-      await activities.saveActivitySession(stopped);
-
-      if (completeOccurrence) {
-        final def = await activities.findActivityById(active.activityId);
-        if (def != null && !def.isTemplate) {
-          final elapsedMinutes =
-              endUtc.difference(active.startedAtUtc).inSeconds / 60.0;
-          final measuredValue = def.measurement.kind == MeasurementKind.duration
-              ? elapsedMinutes.clamp(
-                  def.measurement.minValue,
-                  def.measurement.maxValue ?? double.infinity,
-                )
-              : null;
-          final localNow = endUtc.toLocal();
-          final targetDate =
-              localDate ??
-              LocalDate(localNow.year, localNow.month, localNow.day);
-          await completeActivityForDate(
-            activityId: def.id,
-            localDate: targetDate,
-            nowUtc: endUtc,
-            value: measuredValue,
-          );
-        }
-      }
-      return stopped;
+      return finished.session;
     });
+  }
+
+  Future<void> _completeLinkedActivityFromSession(
+    ActivitySession session, {
+    required DateTime endUtc,
+    LocalDate? localDate,
+  }) async {
+    final def = await activities.findActivityById(session.activityId);
+    if (def == null ||
+        def.isTemplate ||
+        def.lifecycle.deletedAtUtc != null ||
+        def.lifecycle.archivedAtUtc != null) {
+      return;
+    }
+    final activeMinutes =
+        session.verifiedActiveDurationAt(endUtc).inSeconds / 60.0;
+    final measuredValue = def.measurement.kind == MeasurementKind.duration
+        ? activeMinutes.clamp(
+            def.measurement.minValue,
+            def.measurement.maxValue ?? double.infinity,
+          )
+        : null;
+    final localNow = endUtc.toLocal();
+    final targetDate =
+        localDate ?? LocalDate(localNow.year, localNow.month, localNow.day);
+    await completeActivityForDate(
+      activityId: def.id,
+      localDate: targetDate,
+      nowUtc: endUtc,
+      value: measuredValue,
+    );
   }
 
   /// Creates a non-template activity instance cloned from a saved template.
@@ -1837,13 +2193,20 @@ final class DomainFoundationService {
         .where((o) => o.localDate == today)
         .length;
 
+    final nowUtc = DateTime.now().toUtc();
     var activeTimers = 0;
+    var pausedTimers = 0;
+    var needsRecoveryTimers = 0;
     var totalSessionDuration = Duration.zero;
     for (final s in sessions) {
-      if (s.endedAtUtc == null) {
+      if (s.status == ActivitySessionStatus.active) {
         activeTimers++;
-      } else {
-        totalSessionDuration += s.endedAtUtc!.difference(s.startedAtUtc);
+      } else if (s.status == ActivitySessionStatus.paused) {
+        pausedTimers++;
+      } else if (s.status == ActivitySessionStatus.needsRecovery) {
+        needsRecoveryTimers++;
+      } else if (s.status == ActivitySessionStatus.completed) {
+        totalSessionDuration += s.verifiedActiveDurationAt(nowUtc);
       }
     }
 
@@ -1881,6 +2244,8 @@ final class DomainFoundationService {
       completedOccurrencesCount: completedOccurrences.length,
       totalCompletionEvents: events.length,
       activeTimerCount: activeTimers,
+      pausedTimerCount: pausedTimers,
+      needsRecoverySessionCount: needsRecoveryTimers,
       totalTrackedSessionDuration: totalSessionDuration,
       unitTotals: unitTotals,
     );

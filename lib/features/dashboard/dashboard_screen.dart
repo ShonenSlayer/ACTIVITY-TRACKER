@@ -132,7 +132,9 @@ class _DashboardWidgetCard extends StatelessWidget {
         !showSamplePreview &&
         storage.phase == StorageInitPhase.ready &&
         summary != null &&
-        (summary.activeCount > 0 || summary.totalCompletionEvents > 0);
+        (summary.activeCount > 0 ||
+            summary.totalCompletionEvents > 0 ||
+            summary.needsRecoverySessionCount > 0);
     final hasLiveLearning =
         !showSamplePreview &&
         storage.phase == StorageInitPhase.ready &&
@@ -327,7 +329,9 @@ class _DashboardWidgetCard extends StatelessWidget {
     final hasLiveActivities =
         summary != null &&
         storage.phase == StorageInitPhase.ready &&
-        (summary.activeCount > 0 || summary.totalCompletionEvents > 0);
+        (summary.activeCount > 0 ||
+            summary.totalCompletionEvents > 0 ||
+            summary.needsRecoverySessionCount > 0);
     final hasLiveLearning =
         learningSummary != null &&
         storage.phase == StorageInitPhase.ready &&
@@ -384,7 +388,8 @@ class _DashboardWidgetCard extends StatelessWidget {
           hasLiveNotes) {
         final parts = <String>[
           if (hasLiveActivities)
-            'Activities: ${summary.activeCount} active • ${summary.completedTodayCount} completed today',
+            'Activities: ${summary.activeCount} active • ${summary.completedTodayCount} completed today'
+                '${summary.needsRecoverySessionCount > 0 ? ' • ${summary.needsRecoverySessionCount} timer recovery needed' : ''}',
           if (hasLiveLearning)
             'Learning: ${learningSummary.activeItemsCount} items • '
                 '${learningSummary.completedItemsCount} done • '
@@ -424,10 +429,14 @@ class _DashboardWidgetCard extends StatelessWidget {
                     style: Theme.of(context).textTheme.labelMedium,
                   ),
                   for (final ins in storage.attentionInsights)
-                    ActionChip(
-                      avatar: const Icon(Icons.priority_high, size: 16),
-                      label: Text('${ins.title} — ${ins.detail}'),
-                      onPressed: () => context.go(ins.route),
+                    Semantics(
+                      label: 'Open ${ins.title}: ${ins.detail}',
+                      child: ActionChip(
+                        avatar: const Icon(Icons.priority_high, size: 16),
+                        label: Text(ins.title, overflow: TextOverflow.ellipsis),
+                        tooltip: ins.detail,
+                        onPressed: () => context.go(ins.route),
+                      ),
                     ),
                 ],
               ),
@@ -558,10 +567,42 @@ class _DashboardWidgetCard extends StatelessWidget {
         final unitPart = summary.unitTotals.entries
             .map((e) => '${e.key}: ${e.value.toStringAsFixed(1)}')
             .join(' • ');
-        return Text(
-          'Completed today: ${summary.completedTodayCount} • '
-          'Total completions: ${summary.totalCompletionEvents}'
-          '${unitPart.isEmpty ? '' : '\n$unitPart'}',
+        final recoveryPart = summary.needsRecoverySessionCount > 0
+            ? '\nNeeds recovery: ${summary.needsRecoverySessionCount} interrupted timer(s)'
+            : '';
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Completed today: ${summary.completedTodayCount} • '
+              'Total completions: ${summary.totalCompletionEvents}'
+              '${unitPart.isEmpty ? '' : '\n$unitPart'}'
+              '$recoveryPart',
+            ),
+            if (summary.needsRecoverySessionCount > 0) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xs,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  AppStatusBadge(
+                    label:
+                        '${summary.needsRecoverySessionCount} timer recovery waiting',
+                    tone: AppSemanticTone.warning,
+                    icon: Icons.warning_amber_rounded,
+                  ),
+                  AppSecondaryButton(
+                    label: 'Review Timers',
+                    semanticLabel:
+                        'Review ${summary.needsRecoverySessionCount} interrupted activity timers',
+                    icon: Icons.open_in_new,
+                    onPressed: () => context.go('/activities'),
+                  ),
+                ],
+              ),
+            ],
+          ],
         );
       }
       if (id == DashboardWidgetId.habits) {

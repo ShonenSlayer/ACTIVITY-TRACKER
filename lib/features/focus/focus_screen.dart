@@ -3,9 +3,12 @@ import 'package:activity_learning_tracker/app/design_system/app_components.dart'
 import 'package:activity_learning_tracker/app/design_system/design_tokens.dart';
 import 'package:activity_learning_tracker/app/routing/app_destinations.dart';
 import 'package:activity_learning_tracker/app/states/universal_state_widgets.dart';
+import 'package:activity_learning_tracker/domain/entities/activity.dart';
 import 'package:activity_learning_tracker/domain/entities/calendar_reminder.dart';
 import 'package:activity_learning_tracker/domain/entities/focus.dart';
 import 'package:activity_learning_tracker/domain/entities/routine.dart';
+import 'package:activity_learning_tracker/features/activities/activities_controller.dart';
+import 'package:activity_learning_tracker/features/activities/activity_dialogs.dart';
 import 'package:activity_learning_tracker/features/calendar/calendar_dialogs.dart';
 import 'package:activity_learning_tracker/features/focus/focus_routine_controller.dart';
 import 'package:activity_learning_tracker/features/focus/focus_routine_dialogs.dart';
@@ -246,12 +249,22 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
         .where((s) => s.status == FocusSessionStatus.needsRecovery)
         .toList();
     final cur = state.currentSession;
+    final actRecoverable = ref.watch(
+      activitiesControllerProvider.select((s) => s.recoverableSessions),
+    );
+    final actTickNow =
+        ref.watch(activitiesControllerProvider.select((s) => s.tickNowUtc)) ??
+        DateTime.now().toUtc();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final rec in recoverable) ...[
           _buildRecoveryCard(context, notifier, rec),
+          const SizedBox(height: AppSpacing.sm),
+        ],
+        for (final actRec in actRecoverable) ...[
+          _buildActivityRecoveryCard(context, actRec, actTickNow),
           const SizedBox(height: AppSpacing.sm),
         ],
         if (cur != null && cur.status != FocusSessionStatus.needsRecovery) ...[
@@ -343,6 +356,104 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
                 label: 'Cancel Session',
                 icon: Icons.cancel_outlined,
                 onPressed: () => notifier.cancelFocusSession(session.id),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildActivityRecoveryCard(
+    BuildContext context,
+    ActivitySession session,
+    DateTime nowUtc,
+  ) {
+    final actNotifier = ref.read(activitiesControllerProvider.notifier);
+    final activeDur = session.verifiedActiveDurationAt(nowUtc);
+    final pausedDur = session.pausedDurationAt(nowUtc);
+    final uncertainDur = Duration(seconds: session.uncertainGapSeconds);
+    final title = session.titleSnapshot.trim().isEmpty
+        ? 'Activity Session'
+        : session.titleSnapshot;
+
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            header: true,
+            headingLevel: 2,
+            child: const AppStatusBadge(
+              label: 'Interrupted Activity Timer Recovery Required',
+              tone: AppSemanticTone.warning,
+              icon: Icons.warning_amber_rounded,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+          Semantics(
+            header: true,
+            headingLevel: 3,
+            child: Text(
+              '$title — Verified active: ${_formatDuration(activeDur)} • '
+              'Paused: ${_formatDuration(pausedDur)} • '
+              'Uncertain gap: ${_formatDuration(uncertainDur)}',
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'Uncertain intervals while closed or suspended are never counted automatically as verified active time.',
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
+            children: [
+              AppPrimaryButton(
+                label: 'Finish (Verified Time)',
+                semanticLabel: 'Finish (Verified Time): $title',
+                icon: Icons.shield_outlined,
+                onPressed: () => actNotifier.resolveRecoveredSession(
+                  sessionId: session.id,
+                  resolution: ActivitySessionRecoveryResolution.discardedGap,
+                ),
+              ),
+              AppSecondaryButton(
+                label: 'Resume (Discard Gap)',
+                semanticLabel: 'Resume (Discard Gap): $title',
+                icon: Icons.play_arrow,
+                onPressed: () => actNotifier.resolveRecoveredSession(
+                  sessionId: session.id,
+                  resolution: ActivitySessionRecoveryResolution.continuedActive,
+                ),
+              ),
+              AppSecondaryButton(
+                label: 'Correct Duration',
+                semanticLabel: 'Correct Duration: $title',
+                icon: Icons.edit_outlined,
+                onPressed: () async {
+                  final res = await showActivitySessionCorrectionDialog(
+                    context: context,
+                    session: session,
+                    nowUtc: nowUtc,
+                  );
+                  if (res != null) {
+                    await actNotifier.resolveRecoveredSession(
+                      sessionId: session.id,
+                      resolution:
+                          ActivitySessionRecoveryResolution.manualCorrected,
+                      manualActiveSeconds: res.activeSeconds,
+                      correctionReason: res.reason,
+                    );
+                  }
+                },
+              ),
+              AppSecondaryButton(
+                label: 'Cancel Session',
+                semanticLabel: 'Cancel Activity Session: $title',
+                icon: Icons.cancel_outlined,
+                onPressed: () => actNotifier.cancelTimer(session.id),
               ),
             ],
           ),

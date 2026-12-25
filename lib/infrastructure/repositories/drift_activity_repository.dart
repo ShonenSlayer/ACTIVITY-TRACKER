@@ -634,27 +634,85 @@ final class DriftActivityRepository implements ActivityRepository {
   }
 
   @override
-  Future<void> saveActivitySession(ActivitySession session) {
-    return db
-        .into(db.activitySessions)
-        .insertOnConflictUpdate(
-          db_schema.ActivitySessionsCompanion.insert(
-            id: session.id,
-            activityId: session.activityId,
-            startedAtUtcMs: session.startedAtUtc.millisecondsSinceEpoch,
-            endedAtUtcMs: Value(session.endedAtUtc?.millisecondsSinceEpoch),
-            notesSnapshot: Value(session.notesSnapshot),
-          ),
-        );
+  Future<void> saveActivitySession(ActivitySession session) async {
+    await db.transaction(() async {
+      final existing = await (db.select(
+        db.activitySessions,
+      )..where((t) => t.id.equals(session.id))).getSingleOrNull();
+      DriftRepositoryHelpers.verifyOptimisticVersion(
+        existingVersion: existing?.version,
+        incomingVersion: session.version,
+        entityLabel: 'ActivitySession(${session.id})',
+        requireVersionBump: true,
+      );
+      await db
+          .into(db.activitySessions)
+          .insertOnConflictUpdate(
+            db_schema.ActivitySessionsCompanion.insert(
+              id: session.id,
+              activityId: session.activityId,
+              titleSnapshot: Value(session.titleSnapshot),
+              unitSnapshot: Value(session.unitSnapshot),
+              plannedDurationMinutes: Value(session.plannedDurationMinutes),
+              status: Value(session.status.name),
+              startedAtUtcMs: session.startedAtUtc.millisecondsSinceEpoch,
+              endedAtUtcMs: Value(session.endedAtUtc?.millisecondsSinceEpoch),
+              accumulatedActiveSeconds: Value(session.accumulatedActiveSeconds),
+              accumulatedPausedSeconds: Value(session.accumulatedPausedSeconds),
+              lastResumedAtUtcMs: Value(
+                session.lastResumedAtUtc?.millisecondsSinceEpoch,
+              ),
+              pausedAtUtcMs: Value(session.pausedAtUtc?.millisecondsSinceEpoch),
+              lastHeartbeatUtcMs: Value(
+                session.lastHeartbeatUtc?.millisecondsSinceEpoch,
+              ),
+              interruptedAtUtcMs: Value(
+                session.interruptedAtUtc?.millisecondsSinceEpoch,
+              ),
+              uncertainGapSeconds: Value(session.uncertainGapSeconds),
+              interruptionReason: Value(session.interruptionReason),
+              correctedActiveSeconds: Value(session.correctedActiveSeconds),
+              correctionReason: Value(session.correctionReason),
+              recoveryResolution: Value(session.recoveryResolution?.name),
+              timezoneName: Value(session.timezoneName),
+              notesSnapshot: Value(session.notesSnapshot),
+              version: Value(session.version),
+              updatedAtUtcMs: Value(
+                session.updatedAtUtc.millisecondsSinceEpoch,
+              ),
+            ),
+          );
+      await DriftRepositoryHelpers.appendChangeJournal(
+        db: db,
+        ids: ids,
+        entityType: 'activity_session',
+        entityId: session.id,
+        operation: existing == null
+            ? ChangeOperation.insert
+            : ChangeOperation.update,
+        entityVersion: session.version,
+        changedAtUtc: session.updatedAtUtc,
+      );
+    });
+  }
+
+  @override
+  Future<ActivitySession?> findActivitySessionById(String id) async {
+    final row = await (db.select(
+      db.activitySessions,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
+    return row == null ? null : _mapSession(row);
   }
 
   @override
   Future<List<ActivitySession>> listSessionsForActivity(
     String activityId,
   ) async {
-    final rows = await (db.select(
-      db.activitySessions,
-    )..where((t) => t.activityId.equals(activityId))).get();
+    final rows =
+        await (db.select(db.activitySessions)
+              ..where((t) => t.activityId.equals(activityId))
+              ..orderBy([(t) => OrderingTerm.desc(t.startedAtUtcMs)]))
+            .get();
     return rows.map(_mapSession).toList();
   }
 
@@ -666,18 +724,212 @@ final class DriftActivityRepository implements ActivityRepository {
     return rows.map(_mapSession).toList();
   }
 
+  @override
+  Future<List<ActivitySession>> listOpenActivitySessions() async {
+    final rows =
+        await (db.select(db.activitySessions)
+              ..where(
+                (t) => t.status.isIn(const <String>[
+                  'active',
+                  'paused',
+                  'needsRecovery',
+                ]),
+              )
+              ..orderBy([(t) => OrderingTerm.desc(t.startedAtUtcMs)]))
+            .get();
+    return rows.map(_mapSession).toList();
+  }
+
+  @override
+  Future<void> appendSessionTransition(
+    ActivitySessionTransition transition,
+  ) async {
+    await db
+        .into(db.activitySessionTransitions)
+        .insert(
+          db_schema.ActivitySessionTransitionsCompanion.insert(
+            id: transition.id,
+            sessionId: transition.sessionId,
+            transitionKind: transition.kind.name,
+            occurredAtUtcMs: transition.occurredAtUtc.millisecondsSinceEpoch,
+            deltaActiveSeconds: Value(transition.deltaActiveSeconds),
+            deltaPausedSeconds: Value(transition.deltaPausedSeconds),
+            uncertainSeconds: Value(transition.uncertainSeconds),
+            note: Value(transition.note),
+            idempotencyKey: Value(transition.idempotencyKey),
+          ),
+        );
+  }
+
+  @override
+  Future<ActivitySessionTransition?> findSessionTransitionByIdempotencyKey(
+    String idempotencyKey,
+  ) async {
+    final row = await (db.select(
+      db.activitySessionTransitions,
+    )..where((t) => t.idempotencyKey.equals(idempotencyKey))).getSingleOrNull();
+    return row == null ? null : _mapSessionTransition(row);
+  }
+
+  @override
+  Future<List<ActivitySessionTransition>> listSessionTransitions(
+    String sessionId,
+  ) async {
+    final rows =
+        await (db.select(db.activitySessionTransitions)
+              ..where((t) => t.sessionId.equals(sessionId))
+              ..orderBy([(t) => OrderingTerm.asc(t.occurredAtUtcMs)]))
+            .get();
+    return rows.map(_mapSessionTransition).toList();
+  }
+
+  @override
+  Future<void> recordSessionCorrection(
+    ActivitySessionCorrection correction,
+  ) async {
+    await db.transaction(() async {
+      await db
+          .into(db.activitySessionCorrections)
+          .insert(
+            db_schema.ActivitySessionCorrectionsCompanion.insert(
+              id: correction.id,
+              sessionId: correction.sessionId,
+              previousActiveSeconds: correction.previousActiveSeconds,
+              newActiveSeconds: correction.newActiveSeconds,
+              reason: correction.reason,
+              correctedAtUtcMs:
+                  correction.correctedAtUtc.millisecondsSinceEpoch,
+            ),
+          );
+      await DriftRepositoryHelpers.appendAuditEvent(
+        db: db,
+        ids: ids,
+        eventType: 'activity_session_correction',
+        entityType: 'activity_session',
+        entityId: correction.sessionId,
+        summary:
+            'Corrected activity session active duration ${correction.previousActiveSeconds}s -> ${correction.newActiveSeconds}s',
+        occurredAtUtc: correction.correctedAtUtc,
+      );
+    });
+  }
+
+  @override
+  Future<List<ActivitySessionCorrection>> listSessionCorrections(
+    String sessionId,
+  ) async {
+    final rows =
+        await (db.select(db.activitySessionCorrections)
+              ..where((t) => t.sessionId.equals(sessionId))
+              ..orderBy([(t) => OrderingTerm.desc(t.correctedAtUtcMs)]))
+            .get();
+    return rows.map((r) {
+      final rawReason = r.reason.trim();
+      final safeReason = rawReason.isEmpty
+          ? 'Recorded adjustment'
+          : (rawReason.length > 500 ? rawReason.substring(0, 500) : rawReason);
+      return ActivitySessionCorrection(
+        id: r.id,
+        sessionId: r.sessionId,
+        previousActiveSeconds: r.previousActiveSeconds,
+        newActiveSeconds: r.newActiveSeconds,
+        reason: safeReason,
+        correctedAtUtc: DateTime.fromMillisecondsSinceEpoch(
+          r.correctedAtUtcMs,
+          isUtc: true,
+        ),
+      );
+    }).toList();
+  }
+
+  ActivitySessionTransition _mapSessionTransition(
+    db_schema.ActivitySessionTransition r,
+  ) {
+    final kind = ActivitySessionTransitionKind.values.firstWhere(
+      (k) => k.name == r.transitionKind,
+      orElse: () => ActivitySessionTransitionKind.heartbeat,
+    );
+    return ActivitySessionTransition(
+      id: r.id,
+      sessionId: r.sessionId,
+      kind: kind,
+      occurredAtUtc: DateTime.fromMillisecondsSinceEpoch(
+        r.occurredAtUtcMs,
+        isUtc: true,
+      ),
+      deltaActiveSeconds: r.deltaActiveSeconds,
+      deltaPausedSeconds: r.deltaPausedSeconds,
+      uncertainSeconds: r.uncertainSeconds,
+      note: r.note,
+      idempotencyKey: r.idempotencyKey,
+    );
+  }
+
   ActivitySession _mapSession(db_schema.ActivitySession r) {
+    final startUtc = DateTime.fromMillisecondsSinceEpoch(
+      r.startedAtUtcMs,
+      isUtc: true,
+    );
+    var endUtc = r.endedAtUtcMs == null
+        ? null
+        : DateTime.fromMillisecondsSinceEpoch(r.endedAtUtcMs!, isUtc: true);
+    if (endUtc != null && endUtc.isBefore(startUtc)) {
+      endUtc = startUtc;
+    }
+    final status = ActivitySessionStatus.values.firstWhere(
+      (s) => s.name == r.status,
+      orElse: () => endUtc != null
+          ? ActivitySessionStatus.completed
+          : ActivitySessionStatus.needsRecovery,
+    );
+    final resEnum = r.recoveryResolution == null
+        ? null
+        : ActivitySessionRecoveryResolution.values
+              .where((v) => v.name == r.recoveryResolution)
+              .firstOrNull;
     return ActivitySession(
       id: r.id,
       activityId: r.activityId,
-      startedAtUtc: DateTime.fromMillisecondsSinceEpoch(
-        r.startedAtUtcMs,
-        isUtc: true,
-      ),
-      endedAtUtc: r.endedAtUtcMs == null
+      titleSnapshot: r.titleSnapshot,
+      unitSnapshot: r.unitSnapshot,
+      plannedDurationMinutes: r.plannedDurationMinutes,
+      status: status,
+      startedAtUtc: startUtc,
+      endedAtUtc: endUtc,
+      accumulatedActiveSeconds: r.accumulatedActiveSeconds,
+      accumulatedPausedSeconds: r.accumulatedPausedSeconds,
+      lastResumedAtUtc: r.lastResumedAtUtcMs == null
           ? null
-          : DateTime.fromMillisecondsSinceEpoch(r.endedAtUtcMs!, isUtc: true),
+          : DateTime.fromMillisecondsSinceEpoch(
+              r.lastResumedAtUtcMs!,
+              isUtc: true,
+            ),
+      pausedAtUtc: r.pausedAtUtcMs == null
+          ? null
+          : DateTime.fromMillisecondsSinceEpoch(r.pausedAtUtcMs!, isUtc: true),
+      lastHeartbeatUtc: r.lastHeartbeatUtcMs == null
+          ? null
+          : DateTime.fromMillisecondsSinceEpoch(
+              r.lastHeartbeatUtcMs!,
+              isUtc: true,
+            ),
+      interruptedAtUtc: r.interruptedAtUtcMs == null
+          ? null
+          : DateTime.fromMillisecondsSinceEpoch(
+              r.interruptedAtUtcMs!,
+              isUtc: true,
+            ),
+      uncertainGapSeconds: r.uncertainGapSeconds,
+      interruptionReason: r.interruptionReason,
+      correctedActiveSeconds: r.correctedActiveSeconds,
+      correctionReason: r.correctionReason,
+      recoveryResolution: resEnum,
+      timezoneName: r.timezoneName,
       notesSnapshot: r.notesSnapshot,
+      version: r.version,
+      updatedAtUtc: r.updatedAtUtcMs <= 0
+          ? (endUtc ?? startUtc)
+          : DateTime.fromMillisecondsSinceEpoch(r.updatedAtUtcMs, isUtc: true),
     );
   }
 

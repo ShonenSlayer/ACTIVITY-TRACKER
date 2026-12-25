@@ -265,7 +265,7 @@ void main() {
         .customSelect('SELECT name FROM categories;')
         .get();
     expect(cats.single.read<String>('name'), 'Preserved V11 Category');
-    expect(migrated.schemaVersion, 14);
+    expect(migrated.schemaVersion, 15);
   });
 
   test('AI Assistant privacy, consent, endpoint security, prompt-injection rejection, cancellation, no-fallback, & review-gated mutations', () async {
