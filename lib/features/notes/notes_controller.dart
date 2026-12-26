@@ -356,7 +356,10 @@ final class NotesController extends Notifier<NotesWorkspaceState> {
     final db = ref.read(storageBootstrapProvider).database;
     if (db == null) return null;
     return (
-      service: createNotesJournalService(db),
+      service: createNotesJournalService(
+        db,
+        attachmentStorage: ref.read(attachmentStorageOverrideProvider),
+      ),
       notesRepo: DriftNoteJournalRepository(db, _ids),
       actRepo: DriftActivityRepository(db, _ids),
       learnRepo: DriftLearningRepository(db, _ids),

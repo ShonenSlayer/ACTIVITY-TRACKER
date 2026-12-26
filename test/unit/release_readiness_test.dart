@@ -310,7 +310,7 @@ void main() {
       );
 
       final swJs = File('web/offline_sw.js').readAsStringSync();
-      expect(swJs, contains("CACHE_VERSION = 'alt-app-shell-v4'"));
+      expect(swJs, contains("CACHE_VERSION = 'alt-app-shell-v5'"));
       expect(swJs, contains('./assets/assets/fonts/roboto-regular.ttf'));
       expect(swJs, isNot(contains('./assets/fonts/roboto-regular.ttf')));
 

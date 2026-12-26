@@ -114,6 +114,13 @@ class RemindersCenterScreen extends ConsumerWidget {
               ? AppSemanticTone.success
               : AppSemanticTone.info,
           icon: Icons.notifications_outlined,
+          actionLabel:
+              prefs.permissionStatus == ReminderPermissionStatus.granted
+              ? null
+              : 'Request OS Permission',
+          onAction: prefs.permissionStatus == ReminderPermissionStatus.granted
+              ? null
+              : () => notifier.requestNotificationPermission(),
         ),
         if (state.lastInfoBanner != null) ...[
           const SizedBox(height: AppSpacing.sm),
@@ -122,6 +129,7 @@ class RemindersCenterScreen extends ConsumerWidget {
             message: state.lastInfoBanner!,
             tone: AppSemanticTone.success,
             icon: Icons.check_circle_outline,
+            liveRegion: true,
           ),
         ],
         const SizedBox(height: AppSpacing.md),

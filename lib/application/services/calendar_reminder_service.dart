@@ -981,7 +981,9 @@ final class CalendarReminderService {
         lifecycle: LifecycleMetadata.created(utc),
       );
       await calendarRepo.saveReminder(reminder);
-      await platformAdapter.scheduleNativeBestEffort(reminder);
+      if (prefs.permissionStatus == ReminderPermissionStatus.granted) {
+        await platformAdapter.scheduleNativeBestEffort(reminder);
+      }
       await calendarRepo.appendReminderHistory(
         ReminderHistoryRecord(
           id: ids.nextId(),
@@ -1015,6 +1017,10 @@ final class CalendarReminderService {
         preferences: prefs,
       );
       await calendarRepo.saveReminder(snoozed);
+      await platformAdapter.cancelNative(snoozed.id);
+      if (prefs.permissionStatus == ReminderPermissionStatus.granted) {
+        await platformAdapter.scheduleNativeBestEffort(snoozed);
+      }
       await calendarRepo.appendReminderHistory(
         ReminderHistoryRecord(
           id: ids.nextId(),
@@ -1186,8 +1192,11 @@ final class CalendarReminderService {
         reminders: remainingOpen,
         nowUtc: utc,
       );
+      final missedIds = <String>{};
       for (final m in missedList) {
+        missedIds.add(m.id);
         await calendarRepo.saveReminder(m);
+        await platformAdapter.cancelNative(m.id);
         await calendarRepo.appendReminderHistory(
           ReminderHistoryRecord(
             id: ids.nextId(),
@@ -1197,6 +1206,15 @@ final class CalendarReminderService {
             occurredAtUtc: utc,
           ),
         );
+      }
+      final prefs = await calendarRepo.loadPreferences();
+      if (prefs.permissionStatus == ReminderPermissionStatus.granted) {
+        for (final r in remainingOpen) {
+          if (!missedIds.contains(r.id) &&
+              r.effectiveDeliveryUtc.toUtc().isAfter(utc)) {
+            await platformAdapter.scheduleNativeBestEffort(r);
+          }
+        }
       }
       return (
         cancelledCompleted: cancelledCount,

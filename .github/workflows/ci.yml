@@ -102,6 +102,9 @@ jobs:
             test/unit/backup_recovery_test.dart `
             test/unit/security_hardening_test.dart `
             test/unit/release_readiness_test.dart `
+            test/unit/b02_srs_skills_achievements_test.dart `
+            test/unit/b03_activity_session_recovery_test.dart `
+            test/unit/b04_platform_adapters_test.dart `
             test/performance/phase14_performance_benchmark_test.dart
 
       - name: Build Windows x64 release

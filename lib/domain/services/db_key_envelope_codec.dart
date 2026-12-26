@@ -315,6 +315,82 @@ final class DbKeyEnvelopeCodec {
     return clearDek;
   }
 
+  /// Wraps [dekBytes] with a 256-bit OS-vault wrapping key ([vaultKeyBytes])
+  /// via AES-256-GCM for platforms backed by `SecureKeyStorageAdapter` (Android/Apple/Linux).
+  Future<DbKeyMetadata> wrapDekWithVaultKey({
+    required Uint8List dekBytes,
+    required Uint8List vaultKeyBytes,
+    required String keyId,
+    required String osProvider,
+    required int nowUtcMs,
+    int? createdAtUtcMs,
+  }) async {
+    if (dekBytes.length != keyBytes || vaultKeyBytes.length != keyBytes) {
+      throw const DbKeyCodecException(
+        'Both database key and OS vault key must be 32 bytes.',
+      );
+    }
+    final nonce = Uint8List.fromList(
+      List<int>.generate(nonceBytes, (_) => _random.nextInt(256)),
+    );
+    final box = await _aesGcm.encrypt(
+      dekBytes,
+      secretKey: SecretKey(vaultKeyBytes),
+      nonce: nonce,
+    );
+    return DbKeyMetadata(
+      format: DbKeyMetadata.currentFormat,
+      keyId: keyId,
+      mode: DbProtectionMode.osProtected,
+      cipher: 'sqlite3mc',
+      keyBits: keyBits,
+      wrappedDekB64: base64Encode(box.cipherText),
+      keyCheckSha256: computeKeyCheckSha256(dekBytes),
+      createdAtUtcMs: createdAtUtcMs ?? nowUtcMs,
+      updatedAtUtcMs: nowUtcMs,
+      nonceB64: base64Encode(box.nonce),
+      macB64: base64Encode(box.mac.bytes),
+      osProvider: osProvider,
+    );
+  }
+
+  /// Unwraps a DEK previously sealed by [wrapDekWithVaultKey].
+  Future<Uint8List> unwrapDekWithVaultKey({
+    required DbKeyMetadata metadata,
+    required Uint8List vaultKeyBytes,
+  }) async {
+    if (metadata.mode != DbProtectionMode.osProtected ||
+        vaultKeyBytes.length != keyBytes) {
+      throw const DbKeyCodecException(
+        'Invalid OS-vault metadata or wrapping key length.',
+        isAuthenticationFailure: true,
+      );
+    }
+    final nonce = _decodeB64(
+      metadata.nonceB64,
+      'nonceB64',
+      expectedLen: nonceBytes,
+    );
+    final macBytes = _decodeB64(metadata.macB64, 'macB64', expectedLen: 16);
+    final ciphertext = _decodeB64(metadata.wrappedDekB64, 'wrappedDekB64');
+    final Uint8List clearDek;
+    try {
+      clearDek = Uint8List.fromList(
+        await _aesGcm.decrypt(
+          SecretBox(ciphertext, nonce: nonce, mac: Mac(macBytes)),
+          secretKey: SecretKey(vaultKeyBytes),
+        ),
+      );
+    } catch (_) {
+      throw const DbKeyCodecException(
+        'OS vault key failed authentication or corrupted key metadata.',
+        isAuthenticationFailure: true,
+      );
+    }
+    verifyKeyMatchesMetadata(clearDek, metadata);
+    return clearDek;
+  }
+
   Future<SecretKey> _deriveKek({
     required String passphrase,
     required List<int> salt,

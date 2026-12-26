@@ -23,10 +23,14 @@ import 'package:activity_learning_tracker/domain/services/ai_provider_contract.d
 import 'package:activity_learning_tracker/domain/services/analytics_engine.dart';
 import 'package:activity_learning_tracker/domain/services/db_key_envelope_codec.dart';
 import 'package:activity_learning_tracker/infrastructure/attachments/attachment_storage_adapter.dart';
+import 'package:activity_learning_tracker/infrastructure/attachments/platform_file_picker_adapter.dart';
+import 'package:activity_learning_tracker/infrastructure/audio/focus_audio_cue_adapter.dart';
 import 'package:activity_learning_tracker/infrastructure/backup/backup_file_adapter.dart';
 import 'package:activity_learning_tracker/infrastructure/database/app_database.dart';
 import 'package:activity_learning_tracker/infrastructure/database/connection/db_connection.dart';
 import 'package:activity_learning_tracker/infrastructure/database/connection/platform_database_opener.dart';
+import 'package:activity_learning_tracker/infrastructure/launcher/safe_external_launcher.dart';
+import 'package:activity_learning_tracker/infrastructure/notifications/notification_platform_adapter.dart';
 import 'package:activity_learning_tracker/infrastructure/repositories/drift_activity_repository.dart';
 import 'package:activity_learning_tracker/infrastructure/repositories/drift_ai_automation_repository.dart';
 import 'package:activity_learning_tracker/infrastructure/repositories/drift_backup_repository.dart';
@@ -40,6 +44,7 @@ import 'package:activity_learning_tracker/infrastructure/repositories/drift_pref
 import 'package:activity_learning_tracker/infrastructure/repositories/drift_routine_repository.dart';
 import 'package:activity_learning_tracker/infrastructure/repositories/drift_transaction_runner.dart';
 import 'package:activity_learning_tracker/infrastructure/security/db_key_lifecycle.dart';
+import 'package:activity_learning_tracker/infrastructure/security/flutter_secure_storage_adapter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 export 'package:activity_learning_tracker/app/bootstrap/theme_settings_provider.dart';
@@ -751,7 +756,10 @@ DomainFoundationService createDomainFoundationService(AppDatabase db) {
 }
 
 /// Shared factory creating a transaction-wired [CalendarReminderService].
-CalendarReminderService createCalendarReminderService(AppDatabase db) {
+CalendarReminderService createCalendarReminderService(
+  AppDatabase db, {
+  NotificationPlatformAdapter? platformAdapter,
+}) {
   const ids = UuidV4Generator();
   return CalendarReminderService(
     tx: DriftTransactionRunner(db),
@@ -763,18 +771,22 @@ CalendarReminderService createCalendarReminderService(AppDatabase db) {
     focus: DriftFocusRepository(db, ids),
     routines: DriftRoutineRepository(db, ids),
     notes: DriftNoteJournalRepository(db, ids),
+    platformAdapter: platformAdapter ?? createDefaultNotificationAdapter(),
   );
 }
 
 /// Shared factory creating a transaction-wired [NotesJournalService].
-NotesJournalService createNotesJournalService(AppDatabase db) {
+NotesJournalService createNotesJournalService(
+  AppDatabase db, {
+  AttachmentStorageAdapter? attachmentStorage,
+}) {
   const ids = UuidV4Generator();
   return NotesJournalService(
     tx: DriftTransactionRunner(db),
     ids: ids,
     notesRepo: DriftNoteJournalRepository(db, ids),
     activityRepo: DriftActivityRepository(db, ids),
-    attachmentStorage: createAttachmentStorageAdapter(),
+    attachmentStorage: attachmentStorage ?? createAttachmentStorageAdapter(),
   );
 }
 
@@ -1183,3 +1195,37 @@ final dashboardLayoutProvider =
     NotifierProvider<DashboardLayoutNotifier, DashboardLayoutState>(
       DashboardLayoutNotifier.new,
     );
+
+/// Cross-platform B04 OS/Web notification adapter provider (overridable in tests).
+final notificationAdapterProvider = Provider<NotificationPlatformAdapter>(
+  (ref) => createDefaultNotificationAdapter(),
+);
+
+/// Cross-platform B04 file picker adapter provider (overridable in tests).
+final filePickerAdapterProvider = Provider<PlatformFilePickerAdapter>(
+  (ref) => const PluginFilePickerAdapter(),
+);
+
+/// Cross-platform B04 confirmed external URL launcher adapter provider.
+final externalLauncherAdapterProvider = Provider<SafeExternalLauncherAdapter>(
+  (ref) => const PluginExternalLauncherAdapter(),
+);
+
+/// Cross-platform B04 Focus session completion chime adapter provider.
+final focusAudioCueAdapterProvider = Provider<FocusAudioCueAdapter>((ref) {
+  final adapter = PluginFocusAudioCueAdapter();
+  ref.onDispose(() {
+    unawaited(adapter.dispose());
+  });
+  return adapter;
+});
+
+/// Cross-OS secure keystore adapter provider.
+final secureKeyStorageAdapterProvider = Provider<SecureKeyStorageAdapter>(
+  (ref) => PluginSecureKeyStorageAdapter(),
+);
+
+/// Optional test override isolating attachment disk storage in widget tests.
+final attachmentStorageOverrideProvider = Provider<AttachmentStorageAdapter?>(
+  (ref) => null,
+);

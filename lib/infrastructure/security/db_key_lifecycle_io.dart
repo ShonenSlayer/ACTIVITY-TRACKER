@@ -7,6 +7,7 @@ import 'package:activity_learning_tracker/core/identifiers/id_generator.dart';
 import 'package:activity_learning_tracker/core/security/sensitive_data_redactor.dart';
 import 'package:activity_learning_tracker/domain/services/db_key_envelope_codec.dart';
 import 'package:activity_learning_tracker/infrastructure/database/connection/db_connection_native.dart';
+import 'package:activity_learning_tracker/infrastructure/security/flutter_secure_storage_adapter.dart';
 import 'package:activity_learning_tracker/infrastructure/security/os_key_protector.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart' as raw_sqlite;
@@ -23,13 +24,22 @@ export 'db_key_lifecycle_stub.dart';
 final class NativeDbKeyLifecycleManager implements DbKeyLifecycleManager {
   NativeDbKeyLifecycleManager({
     OsKeyProtector? osProtector,
+    SecureKeyStorageAdapter? secureVault,
     DbKeyEnvelopeCodec? codec,
     IdGenerator? ids,
   }) : _osProtector = osProtector ?? createOsKeyProtector(),
+       _secureVault =
+           secureVault ??
+           (osProtector != null
+               ? const UnavailableSecureKeyStorageAdapter()
+               : PluginSecureKeyStorageAdapter()),
        _codec = codec ?? DbKeyEnvelopeCodec(),
        _ids = ids ?? const UuidV4Generator();
 
+  static const String _vaultSecretPrefix = 'alt_db_vault_key_';
+
   final OsKeyProtector _osProtector;
+  final SecureKeyStorageAdapter _secureVault;
   final DbKeyEnvelopeCodec _codec;
   final IdGenerator _ids;
 
@@ -37,7 +47,92 @@ final class NativeDbKeyLifecycleManager implements DbKeyLifecycleManager {
   bool get isPlatformSupported => true;
 
   @override
-  bool get isOsProtectorSupported => _osProtector.isSupported;
+  bool get isOsProtectorSupported =>
+      _osProtector.isSupported || _secureVault.isHardwareOrOsKeystore;
+
+  Future<bool> _isOsProtectionAvailable() async =>
+      _osProtector.isSupported || await _secureVault.isAvailable();
+
+  Future<DbKeyMetadata> _wrapOsProtectedMetadata({
+    required Uint8List dek,
+    required String keyId,
+    required int nowUtcMs,
+    int? createdAtUtcMs,
+  }) async {
+    if (_osProtector.isSupported) {
+      final wrapped = _osProtector.protect(dek);
+      return DbKeyMetadata(
+        format: DbKeyMetadata.currentFormat,
+        keyId: keyId,
+        mode: DbProtectionMode.osProtected,
+        cipher: 'sqlite3mc',
+        keyBits: DbKeyEnvelopeCodec.keyBits,
+        wrappedDekB64: base64Encode(wrapped),
+        keyCheckSha256: DbKeyEnvelopeCodec.computeKeyCheckSha256(dek),
+        createdAtUtcMs: createdAtUtcMs ?? nowUtcMs,
+        updatedAtUtcMs: nowUtcMs,
+        osProvider: _osProtector.providerName,
+      );
+    }
+    if (await _secureVault.isAvailable()) {
+      final vaultKey = _codec.generateRandomDekBytes();
+      await _secureVault.writeSecret(
+        '$_vaultSecretPrefix$keyId',
+        base64Encode(vaultKey),
+      );
+      return _codec.wrapDekWithVaultKey(
+        dekBytes: dek,
+        vaultKeyBytes: vaultKey,
+        keyId: keyId,
+        osProvider: _secureVault.storageBackendName,
+        nowUtcMs: nowUtcMs,
+        createdAtUtcMs: createdAtUtcMs,
+      );
+    }
+    throw const PersistenceFailureException(
+      'OS-protected key storage is unavailable on this platform.',
+    );
+  }
+
+  Future<Uint8List> _unwrapOsProtectedDek(DbKeyMetadata meta) async {
+    final isVaultMetadata =
+        meta.osProvider == _secureVault.storageBackendName ||
+        (!_osProtector.isSupported &&
+            meta.nonceB64 != null &&
+            meta.macB64 != null);
+    if (isVaultMetadata) {
+      if (!await _secureVault.isAvailable()) {
+        throw DbKeyCodecException(
+          'OS secure keystore (${meta.osProvider ?? _secureVault.storageBackendName}) is unavailable.',
+          isAuthenticationFailure: true,
+        );
+      }
+      final b64 = await _secureVault.readSecret(
+        '$_vaultSecretPrefix${meta.keyId}',
+      );
+      if (b64 == null || b64.isEmpty) {
+        throw DbKeyCodecException(
+          'OS secure keystore entry for key ${meta.keyId} is missing.',
+          isAuthenticationFailure: true,
+        );
+      }
+      final vaultKey = Uint8List.fromList(base64Decode(b64));
+      return _codec.unwrapDekWithVaultKey(
+        metadata: meta,
+        vaultKeyBytes: vaultKey,
+      );
+    }
+    if (_osProtector.isSupported) {
+      final protectedBlob = base64Decode(meta.wrappedDekB64);
+      final dek = _osProtector.unprotect(Uint8List.fromList(protectedBlob));
+      DbKeyEnvelopeCodec.verifyKeyMatchesMetadata(dek, meta);
+      return dek;
+    }
+    throw const DbKeyCodecException(
+      'OS-protected key storage is unavailable on this host.',
+      isAuthenticationFailure: true,
+    );
+  }
 
   File _dbFile(String dirPath, String databaseName) =>
       File(p.join(dirPath, '$databaseName.sqlite'));
@@ -61,7 +156,7 @@ final class NativeDbKeyLifecycleManager implements DbKeyLifecycleManager {
 
     final dbFile = _dbFile(dirPath, databaseName);
     final metaFile = _metaFile(dirPath, databaseName);
-    final osSupported = _osProtector.isSupported;
+    final osSupported = await _isOsProtectionAvailable();
 
     if (metaFile.existsSync()) {
       final DbKeyMetadata meta;
@@ -128,9 +223,7 @@ final class NativeDbKeyLifecycleManager implements DbKeyLifecycleManager {
           );
         }
         try {
-          final protectedBlob = base64Decode(meta.wrappedDekB64);
-          final dek = _osProtector.unprotect(Uint8List.fromList(protectedBlob));
-          DbKeyEnvelopeCodec.verifyKeyMatchesMetadata(dek, meta);
+          final dek = await _unwrapOsProtectedDek(meta);
           final hex = DbKeyEnvelopeCodec.encodeHex(dek);
           if (dbFile.existsSync() && dbFile.lengthSync() > 0) {
             _verifyDatabaseOpensWithKey(dbFile, hex);
@@ -144,7 +237,8 @@ final class NativeDbKeyLifecycleManager implements DbKeyLifecycleManager {
             osKeyProtectorAvailable: true,
             hexKey256: hex,
             keyId: meta.keyId,
-            message: 'Unlocked via ${_osProtector.providerName}.',
+            message:
+                'Unlocked via ${meta.osProvider ?? (_osProtector.isSupported ? _osProtector.providerName : _secureVault.storageBackendName)}.',
           );
         } catch (e) {
           return DbStartupResolution(
@@ -244,18 +338,10 @@ final class NativeDbKeyLifecycleManager implements DbKeyLifecycleManager {
           _retireStagingArtifactsSafely(dir, databaseName: databaseName);
           final nowMs = DateTime.now().toUtc().millisecondsSinceEpoch;
           if (osSupported) {
-            final wrapped = _osProtector.protect(dek);
-            final meta = DbKeyMetadata(
-              format: DbKeyMetadata.currentFormat,
+            final meta = await _wrapOsProtectedMetadata(
+              dek: dek,
               keyId: _ids.nextId(),
-              mode: DbProtectionMode.osProtected,
-              cipher: 'sqlite3mc',
-              keyBits: DbKeyEnvelopeCodec.keyBits,
-              wrappedDekB64: base64Encode(wrapped),
-              keyCheckSha256: DbKeyEnvelopeCodec.computeKeyCheckSha256(dek),
-              createdAtUtcMs: nowMs,
-              updatedAtUtcMs: nowMs,
-              osProvider: _osProtector.providerName,
+              nowUtcMs: nowMs,
             );
             _writeMetadataAtomically(metaFile, meta);
             return DbStartupResolution(
@@ -344,18 +430,10 @@ final class NativeDbKeyLifecycleManager implements DbKeyLifecycleManager {
 
     if (osSupported) {
       final dek = _codec.generateRandomDekBytes();
-      final wrapped = _osProtector.protect(dek);
-      final meta = DbKeyMetadata(
-        format: DbKeyMetadata.currentFormat,
+      final meta = await _wrapOsProtectedMetadata(
+        dek: dek,
         keyId: keyId,
-        mode: DbProtectionMode.osProtected,
-        cipher: 'sqlite3mc',
-        keyBits: DbKeyEnvelopeCodec.keyBits,
-        wrappedDekB64: base64Encode(wrapped),
-        keyCheckSha256: DbKeyEnvelopeCodec.computeKeyCheckSha256(dek),
-        createdAtUtcMs: nowMs,
-        updatedAtUtcMs: nowMs,
-        osProvider: _osProtector.providerName,
+        nowUtcMs: nowMs,
       );
       _writeMetadataAtomically(metaFile, meta);
       return DbStartupResolution(
@@ -410,25 +488,19 @@ final class NativeDbKeyLifecycleManager implements DbKeyLifecycleManager {
       }
     }
 
+    final osSupported = await _isOsProtectionAvailable();
     final DbKeyMetadata updatedMeta;
     if (targetMode == DbProtectionMode.osProtected) {
-      if (!_osProtector.isSupported) {
+      if (!osSupported) {
         throw const PersistenceFailureException(
           'OS-protected key storage is unavailable on this platform.',
         );
       }
-      final wrapped = _osProtector.protect(dek);
-      updatedMeta = DbKeyMetadata(
-        format: DbKeyMetadata.currentFormat,
+      updatedMeta = await _wrapOsProtectedMetadata(
+        dek: dek,
         keyId: existingKeyId,
-        mode: DbProtectionMode.osProtected,
-        cipher: 'sqlite3mc',
-        keyBits: DbKeyEnvelopeCodec.keyBits,
-        wrappedDekB64: base64Encode(wrapped),
-        keyCheckSha256: DbKeyEnvelopeCodec.computeKeyCheckSha256(dek),
+        nowUtcMs: nowMs,
         createdAtUtcMs: createdAt,
-        updatedAtUtcMs: nowMs,
-        osProvider: _osProtector.providerName,
       );
     } else {
       final pass = newPassphrase ?? '';
@@ -445,7 +517,7 @@ final class NativeDbKeyLifecycleManager implements DbKeyLifecycleManager {
     return DbStartupResolution(
       status: DbStartupStatus.readyEncrypted,
       mode: targetMode,
-      osKeyProtectorAvailable: _osProtector.isSupported,
+      osKeyProtectorAvailable: osSupported,
       hexKey256: DbKeyEnvelopeCodec.encodeHex(dek),
       keyId: existingKeyId,
       message: 'Updated database key protection to ${targetMode.label}.',
@@ -470,7 +542,7 @@ final class NativeDbKeyLifecycleManager implements DbKeyLifecycleManager {
       );
     }
     if (targetMode == DbProtectionMode.osProtected &&
-        !_osProtector.isSupported) {
+        !(await _isOsProtectionAvailable())) {
       throw const PersistenceFailureException(
         'OS-protected key storage is unavailable on this platform.',
       );
@@ -504,17 +576,10 @@ final class NativeDbKeyLifecycleManager implements DbKeyLifecycleManager {
 
     final DbKeyMetadata meta;
     if (targetMode == DbProtectionMode.osProtected) {
-      meta = DbKeyMetadata(
-        format: DbKeyMetadata.currentFormat,
+      meta = await _wrapOsProtectedMetadata(
+        dek: dek,
         keyId: keyId,
-        mode: DbProtectionMode.osProtected,
-        cipher: 'sqlite3mc',
-        keyBits: DbKeyEnvelopeCodec.keyBits,
-        wrappedDekB64: base64Encode(_osProtector.protect(dek)),
-        keyCheckSha256: DbKeyEnvelopeCodec.computeKeyCheckSha256(dek),
-        createdAtUtcMs: nowMs,
-        updatedAtUtcMs: nowMs,
-        osProvider: _osProtector.providerName,
+        nowUtcMs: nowMs,
       );
     } else {
       meta = await _codec.wrapDekWithPassphrase(
@@ -688,9 +753,7 @@ final class NativeDbKeyLifecycleManager implements DbKeyLifecycleManager {
     final reloaded = DbKeyMetadata.fromJson(decoded);
     final Uint8List dek;
     if (reloaded.mode == DbProtectionMode.osProtected) {
-      final blob = base64Decode(reloaded.wrappedDekB64);
-      dek = _osProtector.unprotect(Uint8List.fromList(blob));
-      DbKeyEnvelopeCodec.verifyKeyMatchesMetadata(dek, reloaded);
+      dek = await _unwrapOsProtectedDek(reloaded);
     } else {
       dek = await _codec.unwrapDekWithPassphrase(
         metadata: reloaded,

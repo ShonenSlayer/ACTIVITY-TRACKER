@@ -103,6 +103,8 @@ void main() {
         expect(find.textContaining('Recovered unlogged ramp'), findsOneWidget);
 
         // 4. Presets tab -> create custom preset
+        await tester.ensureVisible(find.text('Presets'));
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Presets'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Create Focus Preset'));
@@ -116,6 +118,8 @@ void main() {
         expect(find.text('Calm 40 / 8'), findsOneWidget);
 
         // 5. Routines tab -> Create Routine (2 steps, 1 optional), Run, Complete Step 1, Skip Step 2, Complete Run
+        await tester.ensureVisible(find.text('Routines'));
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Routines'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Create Routine').first);

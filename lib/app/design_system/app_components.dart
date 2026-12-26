@@ -88,9 +88,9 @@ class AppStatusBadge extends StatelessWidget {
             Flexible(
               child: Text(
                 label,
+                softWrap: true,
                 style: Theme.of(context).textTheme.labelMedium
                     ?.copyWith(color: fg),
-                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],

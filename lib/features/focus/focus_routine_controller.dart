@@ -38,6 +38,7 @@ final class FocusRoutineState {
     this.isLoading = false,
     this.activeTab = FocusWorkspaceTab.timer,
     this.distractionFreeMode = false,
+    this.completionSoundEnabled = false,
     this.showArchived = false,
     this.sessions = const [],
     this.archivedSessions = const [],
@@ -62,6 +63,7 @@ final class FocusRoutineState {
   final bool isLoading;
   final FocusWorkspaceTab activeTab;
   final bool distractionFreeMode;
+  final bool completionSoundEnabled;
   final bool showArchived;
   final List<FocusSession> sessions;
   final List<FocusSession> archivedSessions;
@@ -104,6 +106,7 @@ final class FocusRoutineState {
     bool? isLoading,
     FocusWorkspaceTab? activeTab,
     bool? distractionFreeMode,
+    bool? completionSoundEnabled,
     bool? showArchived,
     List<FocusSession>? sessions,
     List<FocusSession>? archivedSessions,
@@ -130,6 +133,8 @@ final class FocusRoutineState {
       isLoading: isLoading ?? this.isLoading,
       activeTab: activeTab ?? this.activeTab,
       distractionFreeMode: distractionFreeMode ?? this.distractionFreeMode,
+      completionSoundEnabled:
+          completionSoundEnabled ?? this.completionSoundEnabled,
       showArchived: showArchived ?? this.showArchived,
       sessions: sessions ?? this.sessions,
       archivedSessions: archivedSessions ?? this.archivedSessions,
@@ -157,6 +162,8 @@ final class FocusRoutineController extends Notifier<FocusRoutineState> {
   Timer? _uiTimer;
   Stopwatch? _segmentStopwatch;
   int _ticksSinceHeartbeat = 0;
+  bool _completionSoundOverridden = false;
+  final Set<String> _chimePlayedSessionIds = <String>{};
 
   @override
   FocusRoutineState build() {
@@ -247,9 +254,16 @@ final class FocusRoutineController extends Notifier<FocusRoutineState> {
       final tasks = await wired.planRepo.listTasks();
       final cats = await wired.actRepo.listCategories();
 
+      final defaultPreset =
+          presets.where((p) => p.isDefault).firstOrNull ?? presets.firstOrNull;
+      final resolvedSoundEnabled = _completionSoundOverridden
+          ? state.completionSoundEnabled
+          : (defaultPreset?.soundEnabled ?? state.completionSoundEnabled);
+
       state = state.copyWith(
         tickNowUtc: nowUtc,
         isLoading: false,
+        completionSoundEnabled: resolvedSoundEnabled,
         sessions: activeSessions,
         archivedSessions: archivedSessions,
         presets: presets,
@@ -268,6 +282,14 @@ final class FocusRoutineController extends Notifier<FocusRoutineState> {
         clearError: true,
       );
       _syncUiTicker();
+      final activeFs = state.currentSession;
+      if (activeFs != null &&
+          activeFs.status == FocusSessionStatus.active &&
+          !activeFs.isOnBreak &&
+          activeFs.timerMode == FocusTimerMode.countdown &&
+          activeFs.isCountdownTargetReachedAt(nowUtc)) {
+        unawaited(_maybePlayCompletionChime(activeFs));
+      }
     } catch (e) {
       state = state.copyWith(isLoading: false, errorMessage: e.toString());
     }
@@ -281,6 +303,51 @@ final class FocusRoutineController extends Notifier<FocusRoutineState> {
   void toggleShowArchived(bool show) =>
       state = state.copyWith(showArchived: show);
 
+  Future<void> setCompletionSoundEnabled(
+    bool enabled, {
+    bool persistOnDefault = true,
+  }) async {
+    _completionSoundOverridden = true;
+    state = state.copyWith(completionSoundEnabled: enabled);
+    if (!persistOnDefault) return;
+    final wired = _wired();
+    if (wired == null) return;
+    final defaultPreset =
+        state.presets.where((p) => p.isDefault).firstOrNull ??
+        state.presets.firstOrNull;
+    if (defaultPreset == null || defaultPreset.soundEnabled == enabled) {
+      return;
+    }
+    final nowUtc = DateTime.now().toUtc();
+    await _runPersistedWrite(
+      () => wired.focusRepo.saveFocusPreset(
+        defaultPreset.copyWith(
+          soundEnabled: enabled,
+          lifecycle: defaultPreset.lifecycle.touch(nowUtc),
+        ),
+      ),
+    );
+  }
+
+  Future<bool> playTestChime() async {
+    final played = await ref
+        .read(focusAudioCueAdapterProvider)
+        .playCompletionChime();
+    state = state.copyWith(
+      infoBanner: played ? 'Played Focus completion chime preview.' : 'Audio chime playback unavailable on this runtime; visual alerts remain active.',
+    );
+    return played;
+  }
+
+  Future<void> _maybePlayCompletionChime(FocusSession session) async {
+    if (!state.completionSoundEnabled) return;
+    if (session.status == FocusSessionStatus.cancelled || session.isOnBreak) {
+      return;
+    }
+    if (!_chimePlayedSessionIds.add(session.id)) return;
+    await ref.read(focusAudioCueAdapterProvider).playCompletionChime();
+  }
+
   void _syncUiTicker() {
     final activeFocus =
         state.currentSession?.status == FocusSessionStatus.active ||
@@ -292,6 +359,14 @@ final class FocusRoutineController extends Notifier<FocusRoutineState> {
       _uiTimer ??= Timer.periodic(const Duration(seconds: 1), (_) {
         final nowUtc = DateTime.now().toUtc();
         state = state.copyWith(tickNowUtc: nowUtc);
+        final fs = state.currentSession;
+        if (fs != null &&
+            fs.status == FocusSessionStatus.active &&
+            !fs.isOnBreak &&
+            fs.timerMode == FocusTimerMode.countdown &&
+            fs.isCountdownTargetReachedAt(nowUtc)) {
+          unawaited(_maybePlayCompletionChime(fs));
+        }
         _ticksSinceHeartbeat++;
         if (_ticksSinceHeartbeat >= 30) {
           _ticksSinceHeartbeat = 0;
@@ -446,6 +521,7 @@ final class FocusRoutineController extends Notifier<FocusRoutineState> {
           'minutes': res.verifiedActiveDuration.inMinutes,
         },
       );
+      await _maybePlayCompletionChime(res);
       return res;
     });
   }

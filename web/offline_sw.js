@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_VERSION = 'alt-app-shell-v4';
+const CACHE_VERSION = 'alt-app-shell-v5';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -29,6 +29,7 @@ const PRECACHE_URLS = [
   './assets/assets/fonts/roboto-italic.ttf',
   './assets/assets/fonts/roboto-medium.ttf',
   './assets/assets/fonts/roboto-bold.ttf',
+  './assets/assets/audio/focus_chime.wav',
   './assets/packages/cupertino_icons/assets/CupertinoIcons.ttf',
   './assets/packages/material_ui/shaders/ink_sparkle.frag',
   './assets/shaders/ink_sparkle.frag',

@@ -1,6 +1,7 @@
 import 'package:activity_learning_tracker/app/bootstrap/app_state_providers.dart';
 import 'package:activity_learning_tracker/app/design_system/app_components.dart';
 import 'package:activity_learning_tracker/app/design_system/design_tokens.dart';
+import 'package:activity_learning_tracker/app/design_system/safe_link_launcher.dart';
 import 'package:activity_learning_tracker/app/states/universal_state_widgets.dart';
 import 'package:activity_learning_tracker/application/services/domain_services.dart';
 import 'package:activity_learning_tracker/domain/entities/learning.dart';
@@ -885,12 +886,33 @@ class _LearningDetailPanelState extends ConsumerState<_LearningDetailPanel> {
               Row(
                 children: [
                   Expanded(
-                    child: Text(
-                      '• [${r.resourceType.name}] ${r.title}: ${r.urlOrPath}',
+                    child: Wrap(
+                      spacing: AppSpacing.xs,
+                      runSpacing: AppSpacing.xxs,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          '• [${r.resourceType.name}] ${r.title}: ${r.urlOrPath}',
+                        ),
+                        if (r.resourceType == LearningResourceType.link ||
+                            r.resourceType == LearningResourceType.video ||
+                            r.urlOrPath.contains(':'))
+                          AppSecondaryButton(
+                            label: 'Open Link',
+                            semanticLabel: 'Open Link: ${r.title}',
+                            icon: Icons.open_in_new_outlined,
+                            onPressed: () => confirmAndLaunchExternalUrl(
+                              context: context,
+                              ref: ref,
+                              title: r.title,
+                              rawUrl: r.urlOrPath,
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Remove resource',
+                    tooltip: 'Remove resource ${r.title}',
                     onPressed: () => notifier.deleteResource(r.id),
                     icon: const Icon(Icons.delete_outline),
                   ),

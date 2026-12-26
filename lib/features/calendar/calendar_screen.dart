@@ -1,7 +1,6 @@
 import 'package:activity_learning_tracker/app/bootstrap/app_state_providers.dart';
 import 'package:activity_learning_tracker/app/design_system/app_components.dart';
 import 'package:activity_learning_tracker/app/design_system/design_tokens.dart';
-import 'package:activity_learning_tracker/app/routing/app_destinations.dart';
 import 'package:activity_learning_tracker/app/states/universal_state_widgets.dart';
 import 'package:activity_learning_tracker/core/time/local_date.dart';
 import 'package:activity_learning_tracker/domain/entities/calendar_reminder.dart';
@@ -111,8 +110,8 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                 'Reminders remain locally persisted and appear inside Calendar and Notifications without claiming background OS delivery.',
             tone: AppSemanticTone.info,
             icon: Icons.notifications_active_outlined,
-            actionLabel: 'Open Reminders',
-            onAction: () => context.go(AppDestination.notifications.path),
+            actionLabel: 'Request OS Permission',
+            onAction: () => notifier.requestNotificationPermission(),
           ),
           const SizedBox(height: AppSpacing.sm),
         ],
@@ -122,6 +121,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             message: state.lastInfoBanner!,
             tone: AppSemanticTone.success,
             icon: Icons.check_circle_outline,
+            liveRegion: true,
           ),
           const SizedBox(height: AppSpacing.sm),
         ],

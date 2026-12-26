@@ -21,12 +21,18 @@ Flutter also embeds full transitive license texts inside the compiled applicatio
 | `uuid` | `4.7.0` | Stable UUIDv4 entity & link identifiers | MIT | Retain MIT notice |
 | `path` | `1.9.1` | Cross-platform safe path manipulation | BSD-3-Clause | Retain BSD-3-Clause notice |
 | `meta` | `1.19.0` | Static annotations (`@immutable`, `@visibleForTesting`) | BSD-3-Clause | Retain BSD-3-Clause notice |
+| `flutter_local_notifications` | `23.2.0` | Local OS/browser reminder scheduling (`NotificationPlatformAdapter`) | BSD-3-Clause | Free open-source; explicit user permission gating + SQLite fallback |
+| `flutter_secure_storage` | `11.2.0` | Cross-OS keychain/keystore bridge (`Android Keystore`, Apple Keychain, Linux `libsecret`, Windows Vault) | BSD-3-Clause | Supplements synchronous Win32 DPAPI FFI |
+| `file_picker` | `13.6.3` | Native & HTML `<input type="file">` file selection / export save | MIT | Reads bounded (`<= 25 MiB`) bytes into validated local storage |
+| `url_launcher` | `6.3.3` | Confirmed external `https://`/`http://` link launching | BSD-3-Clause | Strictly gated behind `SafeUrlPolicy` & explicit modal confirmation |
+| `audioplayers` | `6.8.1` | Offline Focus completion audio chime playback | MIT | Plays bundled `assets/audio/focus_chime.wav` only when enabled |
 
 ## 2. Notable Transitive & Bundled Assets
 
 | Asset / Transitive Package | Version / Source | Purpose | License | Notes |
 |---|---|---|---|---|
 | Bundled Roboto fonts (`assets/fonts/roboto-*.ttf`) | Local TTF family | Typography with zero external Google Fonts network egress (`TM-14`) | Apache-2.0 | Bundled inside app assets |
+| Focus completion chime (`assets/audio/focus_chime.wav`) | Self-generated harmonic WAV (`24,300` bytes) | Unobtrusive Focus session completion audio cue | Apache-2.0 | Zero third-party copyright; precached by Web Service Worker (`alt-app-shell-v5`) |
 | `intl` / `collection` / `async` / `convert` / `typed_data` | Pub cached versions | Date formatting, collection utilities, codecs | BSD-3-Clause | Standard Dart team packages |
 | `http` / `http_parser` | `1.7.0` / `4.1.3` | Transitive dependency (`timezone` / optional AI HTTP adapter) | BSD-3-Clause | Only used if user explicitly configures & consents to AI endpoint |
 | `hooks` / `code_assets` / `native_toolchain_c` / `ffi` | `2.2.0` / `2.2.0` / `0.19.6` / `2.2.0` | Build-time compilation of `sqlite3mc` C asset | BSD-3-Clause | No runtime paid fees |

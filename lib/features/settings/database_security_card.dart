@@ -2,7 +2,10 @@ import 'package:activity_learning_tracker/app/bootstrap/app_state_providers.dart
 import 'package:activity_learning_tracker/app/design_system/app_components.dart';
 import 'package:activity_learning_tracker/app/design_system/design_tokens.dart';
 import 'package:activity_learning_tracker/core/security/sensitive_data_redactor.dart';
+import 'package:activity_learning_tracker/domain/entities/calendar_reminder.dart';
 import 'package:activity_learning_tracker/domain/services/db_key_envelope_codec.dart';
+import 'package:activity_learning_tracker/features/calendar/calendar_controller.dart';
+import 'package:activity_learning_tracker/infrastructure/platform/platform_capability_matrix.dart';
 import 'package:activity_learning_tracker/infrastructure/security/db_key_lifecycle.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,6 +21,15 @@ class DatabaseSecurityCard extends ConsumerWidget {
     final storage = ref.watch(storageBootstrapProvider);
     final density = ref.watch(themeSettingsProvider).density;
     final security = storage.securitySummary;
+    final notificationGranted =
+        storage.database != null &&
+        ref.watch(
+          calendarControllerProvider.select(
+            (s) =>
+                s.preferences.permissionStatus ==
+                ReminderPermissionStatus.granted,
+          ),
+        );
 
     final badge = switch (security.status) {
       DbStartupStatus.readyEncrypted => const AppStatusBadge(
@@ -121,6 +133,11 @@ class DatabaseSecurityCard extends ConsumerWidget {
               ],
             ),
           ],
+          const SizedBox(height: AppSpacing.md),
+          _PlatformCapabilitiesSection(
+            osKeyProtectorAvailable: security.osKeyProtectorAvailable,
+            notificationGranted: notificationGranted,
+          ),
         ],
       ),
     );
@@ -600,6 +617,89 @@ class DatabaseSecurityCard extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _PlatformCapabilitiesSection extends StatelessWidget {
+  const _PlatformCapabilitiesSection({
+    required this.osKeyProtectorAvailable,
+    required this.notificationGranted,
+  });
+
+  final bool osKeyProtectorAvailable;
+  final bool notificationGranted;
+
+  @override
+  Widget build(BuildContext context) {
+    final report = PlatformCapabilityReport.current(
+      notificationGranted: notificationGranted,
+      osKeyProtectorAvailable: osKeyProtectorAvailable,
+    );
+    return ExpansionTile(
+      tilePadding: EdgeInsets.zero,
+      childrenPadding: const EdgeInsets.only(top: AppSpacing.xs),
+      title: Text(
+        'Platform & OS Capabilities (${report.platformLabel})',
+        style: Theme.of(context).textTheme.titleSmall,
+      ),
+      subtitle: const Text(
+        'Honest status of local keystore, notifications, file picker, audio cue, and external link bridges',
+      ),
+      children: [
+        for (final cap in report.all)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+            child: Semantics(
+              container: true,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: AppSpacing.xs,
+                    runSpacing: AppSpacing.xxs,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        cap.featureName,
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
+                      AppStatusBadge(
+                        label: switch (cap.state) {
+                          CapabilitySupportState.nativeActive =>
+                            'Native Active',
+                          CapabilitySupportState.pluginCompiledViaCi =>
+                            'Plugin Wired (CI)',
+                          CapabilitySupportState.webSupported =>
+                            'Web Supported',
+                          CapabilitySupportState.inAppFallbackOnly =>
+                            'In-App Fallback',
+                          CapabilitySupportState.unavailable => 'Unavailable',
+                        },
+                        tone: switch (cap.state) {
+                          CapabilitySupportState.nativeActive ||
+                          CapabilitySupportState.webSupported =>
+                            AppSemanticTone.success,
+                          CapabilitySupportState.pluginCompiledViaCi =>
+                            AppSemanticTone.info,
+                          CapabilitySupportState.inAppFallbackOnly =>
+                            AppSemanticTone.warning,
+                          CapabilitySupportState.unavailable =>
+                            AppSemanticTone.neutral,
+                        },
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.xxs),
+                  Text(
+                    cap.detail,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

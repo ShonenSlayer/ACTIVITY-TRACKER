@@ -1,7 +1,7 @@
 # Full Product Completion Roadmap (Part E)
 
-**Date:** 2026-12-23  
-**Objective:** Close every `PARTIALLY_IMPLEMENTED`, `NOT_IMPLEMENTED`, `IMPLEMENTED_BUT_NOT_VERIFIED`, and `BLOCKED_BY_PLATFORM` gap identified in `REQUIREMENTS_TRACEABILITY_MATRIX.csv` (`73` requirements total: `51` `VERIFIED_COMPLETE`, `13` `PARTIALLY_IMPLEMENTED`, `6` `NOT_IMPLEMENTED`, `2` `BLOCKED_BY_PLATFORM`, `1` `IMPLEMENTED_BUT_NOT_VERIFIED`) cleanly in dependency-ordered execution batches.
+**Date:** 2026-12-26 (Baseline 2026-12-23)  
+**Objective:** Close every `PARTIALLY_IMPLEMENTED`, `NOT_IMPLEMENTED`, `IMPLEMENTED_BUT_NOT_VERIFIED`, and `BLOCKED_BY_PLATFORM` gap identified in `REQUIREMENTS_TRACEABILITY_MATRIX.csv` (`73` requirements total — Phase 25 baseline: `51`/`13`/`6`/`2`/`1`; **Current Post-`B04` status:** `59` `VERIFIED_COMPLETE`, `8` `PARTIALLY_IMPLEMENTED`, `4` `NOT_IMPLEMENTED`, `1` `IMPLEMENTED_BUT_NOT_VERIFIED`, `1` `BLOCKED_BY_PLATFORM`) cleanly in dependency-ordered execution batches.
 
 ---
 
@@ -76,22 +76,15 @@
 
 ---
 
-### Batch `B04` — Native OS Platform Adapters (Notifications, Secure Keystore, File Picker, Audio Chime, URL Launcher)
-- **Requirement IDs:** `REQ-LRN-04`, `REQ-FOC-03`, `REQ-NTF-02`, `REQ-NOT-03`, `REQ-AUT-01` (background parity), `REQ-NFR-13`
-- **Objective:** Replace desktop/Web file-picker placeholders, silent focus chimes, and fallback-only notifications/keystore boundaries with real OS-integrated adapters while keeping pure-Dart `domain/` plugin-free (`ADR-0007` amended cleanly for provisioned Dev Mode / signed builds).
-- **Existing Implementation:** `NotificationPlatformAdapter` (`InAppFallbackNotificationAdapter` only), `NativeAttachmentStorageAdapter` (canonical sandbox, manual bytes/path input in dialogs), `notes_dialogs.dart:756` `'application/pdf (placeholder bytes)'`, `Focus` sound toggle in DB without audio playback.
-- **Missing Work:**
-  1. Verify Windows Developer Mode / package MSIX or build-env plan for C++ plugins (`flutter_local_notifications`, `flutter_secure_storage`, `file_picker`, `url_launcher`, `audioplayers`/WebAudio).
-  2. Implement `PlatformNotificationBridge` (scheduled native notifications + snooze/cancel + graceful permission-denied fallback).
-  3. Implement `PlatformFilePickerAdapter` (real OS Open/Save dialog on Desktop/Mobile + `<input type="file">` on Web replacing manual path/placeholder byte dialogs).
-  4. Implement `FocusAudioCueAdapter` (optional non-jarring synthesized chime on Desktop & Web respecting mute/quiet hours).
-  5. Implement `SafeExternalLauncher` (confirmation dialog showing domain/path before launching `url_launcher` for Learning resources).
-- **Dependencies:** Owner decision to enable Windows Developer Mode or use CI/MSIX environment; architecture adapter sign-off (`architect`).
-- **Assigned Agents:** `architect` -> `platform-eng` -> `security-privacy-eng` -> `qa-automation-lead`.
-- **Files/Modules Affected:** `pubspec.yaml`, `lib/infrastructure/notifications/*`, `lib/infrastructure/security/*`, `lib/infrastructure/attachments/*`, `lib/infrastructure/backup/*`, `lib/features/notes/notes_dialogs.dart`, `lib/features/data_management/data_management_screen.dart`, `lib/features/learning/learning_screen.dart`, `lib/features/focus/focus_screen.dart`.
-- **Tests & Checks:** Adapter contract unit tests with fakes, live Windows permission grant/denial notification test, live OS file picker attachment import test (`25 MB` & PE/ELF/Mach-O rejection preserved!), Chrome/Edge Web Audio chime & `<input type="file">` check.
-- **Acceptance Criteria:** Zero `"placeholder bytes"` UI flows remain; reminders fire as real OS notifications when permitted (falling back silently in-app when denied/unsupported); learning URLs launch with preview confirmation.
-- **Completion Evidence:** Live Windows + Chrome/Edge verified logs and updated `PLATFORM_SUPPORT_AND_VERIFICATION_MATRIX.md`.
+### Batch `B04` — Native OS Platform Adapters (Notifications, Secure Keystore, File Picker, Audio Chime, URL Launcher) — **COMPLETED (`PHASE_29_B04_COMPLETION_REPORT.md`, `ADR-0013` CI-first)**
+- **Requirement IDs:** `REQ-LRN-04`, `REQ-FOC-03`, `REQ-NTF-02`, `REQ-NOT-03`, `REQ-NFR-03`, `REQ-NFR-13`
+- **Outcome:** Resolved under **`ADR-0013`** (Windows Developer Mode stays **OFF** locally; C++ plugin compilation runs on `windows-latest` CI):
+  1. `PluginNotificationPlatformAdapter` (`flutter_local_notifications` v23.2.0) with masked payloads, `NotificationVisibility.private`, permission gating in `CalendarReminderService`, and `InAppFallbackNotificationAdapter` fallback.
+  2. `PluginSecureKeyStorageAdapter` (`flutter_secure_storage` v11.2.0) + `DbKeyEnvelopeCodec.wrapDekWithVaultKey`/`unwrapDekWithVaultKey` paired behind Win32 DPAPI FFI with fail-closed fallback.
+  3. `PlatformFilePickerAdapter` (`file_picker` v13.6.3) replacing `'application/pdf (placeholder bytes)'` with `'Choose File from Device...'`, `'Save Copy of ...'`, `'Pick Backup File...'`, `'Pick CSV File...'`, safe preview, `25 MiB` / `64 MiB` & magic-byte enforcement.
+  4. `PluginFocusAudioCueAdapter` (`audioplayers` v6.8.1) + `assets/audio/focus_chime.wav` (`24,300` B, precached in `alt-app-shell-v5`), dedup & `Test Chime` preview.
+  5. `SafeUrlPolicy` + `confirmAndLaunchExternalUrl` (`url_launcher` v6.3.3) across Learning, Goals, & Projects + live `PlatformCapabilityReport` in Settings.
+- **Verification:** `184` formatted (`0` changed), `0` analyzer issues, **`126/126` VM tests**, `encryption_poc` (`2/2`), `poc_harness` (`15/15`), `flutter build web --release` (`82.1s`), Chrome `159` CDP (`alt-app-shell-v5`, `24,300` B offline WAV, `0` errors), `security-privacy-eng` (`PASS`), `flutter_a11y_agent` (`PASS`), `independent-reviewer` (`APPROVED`). Remaining scope splits cleanly: `B08` carries PDF note export; `B10` carries live non-Windows OS hardware runtime validation.
 
 ---
 

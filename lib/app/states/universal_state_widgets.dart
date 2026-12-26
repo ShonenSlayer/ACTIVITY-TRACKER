@@ -311,6 +311,7 @@ class AppAdvisoryBanner extends StatelessWidget {
     this.actionLabel,
     this.actionSemanticLabel,
     this.onAction,
+    this.liveRegion,
     super.key,
   });
 
@@ -321,6 +322,7 @@ class AppAdvisoryBanner extends StatelessWidget {
   final String? actionLabel;
   final String? actionSemanticLabel;
   final VoidCallback? onAction;
+  final bool? liveRegion;
 
   @override
   Widget build(BuildContext context) {
@@ -364,8 +366,9 @@ class AppAdvisoryBanner extends StatelessWidget {
           Semantics(
             container: true,
             liveRegion:
-                tone == AppSemanticTone.error ||
-                tone == AppSemanticTone.warning,
+                liveRegion ??
+                (tone == AppSemanticTone.error ||
+                    tone == AppSemanticTone.warning),
             child: Wrap(
               spacing: AppSpacing.sm,
               runSpacing: AppSpacing.xs,

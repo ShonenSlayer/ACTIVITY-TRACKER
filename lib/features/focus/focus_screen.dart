@@ -81,6 +81,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
 
     return ListView(
       padding: EdgeInsets.all(pad),
+      scrollCacheExtent: const ScrollCacheExtent.pixels(1200),
       children: [
         AppSectionHeader(
           title: 'Focus & Routines',
@@ -112,6 +113,17 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
             message: state.errorMessage!,
             tone: AppSemanticTone.error,
             icon: Icons.error_outline,
+            liveRegion: true,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+        ],
+        if (state.infoBanner != null) ...[
+          AppAdvisoryBanner(
+            title: 'Focus Update',
+            message: state.infoBanner!,
+            tone: AppSemanticTone.info,
+            icon: Icons.music_note_outlined,
+            liveRegion: true,
           ),
           const SizedBox(height: AppSpacing.sm),
         ],
@@ -275,25 +287,27 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
           const SizedBox(height: AppSpacing.md),
         ],
         AppCard(
-          child: Row(
+          child: Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Recent Focus Sessions (${state.sessions.length})',
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      state.sessions.isEmpty
-                          ? 'No focus sessions recorded yet.'
-                          : 'Latest: ${state.sessions.first.title} — '
-                                '${state.sessions.first.verifiedActiveDuration.inMinutes}m verified (${state.sessions.first.status.name})',
-                    ),
-                  ],
-                ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Recent Focus Sessions (${state.sessions.length})',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    state.sessions.isEmpty
+                        ? 'No focus sessions recorded yet.'
+                        : 'Latest: ${state.sessions.first.title} — '
+                              '${state.sessions.first.verifiedActiveDuration.inMinutes}m verified (${state.sessions.first.status.name})',
+                  ),
+                ],
               ),
               AppSecondaryButton(
                 label: 'Open Insights',
@@ -597,6 +611,22 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
                 icon: Icons.center_focus_strong_outlined,
                 onPressed: () => notifier.toggleDistractionFree(true),
               ),
+              FilterChip(
+                label: const Text('Completion Chime'),
+                selected: state.completionSoundEnabled,
+                avatar: Icon(
+                  state.completionSoundEnabled
+                      ? Icons.volume_up_outlined
+                      : Icons.volume_off_outlined,
+                  size: 18,
+                ),
+                onSelected: (v) => notifier.setCompletionSoundEnabled(v),
+              ),
+              AppSecondaryButton(
+                label: 'Test Chime',
+                icon: Icons.music_note_outlined,
+                onPressed: () => notifier.playTestChime(),
+              ),
             ],
           ),
         ],
@@ -720,6 +750,10 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
                         _breakMinCtrl.text = p.shortBreakMinutes.toString();
                         _titleCtrl.text = p.name;
                       });
+                      notifier.setCompletionSoundEnabled(
+                        p.soundEnabled,
+                        persistOnDefault: false,
+                      );
                     },
                   ),
               ],
@@ -838,53 +872,74 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
             value: _startDistractionFree,
             onChanged: (v) => setState(() => _startDistractionFree = v),
           ),
-          AppPrimaryButton(
-            label: 'Start Focus',
-            icon: Icons.play_circle_outline,
-            onPressed: () async {
-              final label = _titleCtrl.text.trim();
-              final fm = _timerMode == FocusTimerMode.countdown
-                  ? int.tryParse(_focusMinCtrl.text.trim())
-                  : null;
-              final bm = int.tryParse(_breakMinCtrl.text.trim()) ?? 0;
-              if (label.isEmpty ||
-                  (_timerMode == FocusTimerMode.countdown &&
-                      (fm == null || fm < 1))) {
-                setState(
-                  () => _formError =
-                      'Enter a session label and positive focus minutes.',
-                );
-                return;
-              }
-              setState(() => _formError = null);
-              String? taskId;
-              String? learnId;
-              String? actId;
-              String? goalId;
-              String? projId;
-              if (effectiveLink != null) {
-                final parts = effectiveLink.split(':');
-                if (parts[0] == 'task') taskId = parts[1];
-                if (parts[0] == 'learn') learnId = parts[1];
-                if (parts[0] == 'act') actId = parts[1];
-                if (parts[0] == 'goal') goalId = parts[1];
-                if (parts[0] == 'proj') projId = parts[1];
-              }
-              await notifier.startFocusSession(
-                title: label,
-                notes: _notesCtrl.text.trim(),
-                timerMode: _timerMode,
-                plannedFocusMinutes: fm,
-                plannedBreakMinutes: bm,
-                categoryId: _categoryId,
-                linkedTaskId: taskId,
-                linkedLearningItemId: learnId,
-                linkedActivityId: actId,
-                linkedGoalId: goalId,
-                linkedProjectId: projId,
-                distractionFree: _startDistractionFree,
-              );
-            },
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Play audio chime when focus completes'),
+            subtitle: const Text(
+              'Optional calm local WAV chime (muted when off; never triggered on cancelled sessions).',
+            ),
+            value: state.completionSoundEnabled,
+            onChanged: (v) => notifier.setCompletionSoundEnabled(v),
+          ),
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              AppPrimaryButton(
+                label: 'Start Focus',
+                icon: Icons.play_circle_outline,
+                onPressed: () async {
+                  final label = _titleCtrl.text.trim();
+                  final fm = _timerMode == FocusTimerMode.countdown
+                      ? int.tryParse(_focusMinCtrl.text.trim())
+                      : null;
+                  final bm = int.tryParse(_breakMinCtrl.text.trim()) ?? 0;
+                  if (label.isEmpty ||
+                      (_timerMode == FocusTimerMode.countdown &&
+                          (fm == null || fm < 1))) {
+                    setState(
+                      () => _formError =
+                          'Enter a session label and positive focus minutes.',
+                    );
+                    return;
+                  }
+                  setState(() => _formError = null);
+                  String? taskId;
+                  String? learnId;
+                  String? actId;
+                  String? goalId;
+                  String? projId;
+                  if (effectiveLink != null) {
+                    final parts = effectiveLink.split(':');
+                    if (parts[0] == 'task') taskId = parts[1];
+                    if (parts[0] == 'learn') learnId = parts[1];
+                    if (parts[0] == 'act') actId = parts[1];
+                    if (parts[0] == 'goal') goalId = parts[1];
+                    if (parts[0] == 'proj') projId = parts[1];
+                  }
+                  await notifier.startFocusSession(
+                    title: label,
+                    notes: _notesCtrl.text.trim(),
+                    timerMode: _timerMode,
+                    plannedFocusMinutes: fm,
+                    plannedBreakMinutes: bm,
+                    categoryId: _categoryId,
+                    linkedTaskId: taskId,
+                    linkedLearningItemId: learnId,
+                    linkedActivityId: actId,
+                    linkedGoalId: goalId,
+                    linkedProjectId: projId,
+                    distractionFree: _startDistractionFree,
+                  );
+                },
+              ),
+              AppSecondaryButton(
+                label: 'Test Chime',
+                icon: Icons.music_note_outlined,
+                onPressed: () => notifier.playTestChime(),
+              ),
+            ],
           ),
         ],
       ),
@@ -1608,7 +1663,7 @@ class _KpiTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 215,
+      width: 250,
       child: AppCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

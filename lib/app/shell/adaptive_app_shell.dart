@@ -695,19 +695,22 @@ class _NavigationDrawerSheet extends StatelessWidget {
             ),
             const Divider(height: 1),
             Expanded(
-              child: ListView.builder(
-                itemCount: AppDestination.values.length,
-                itemBuilder: (context, idx) {
-                  final d = AppDestination.values[idx];
-                  return ListTile(
-                    selected: idx == selectedIndex,
-                    leading: Icon(
-                      idx == selectedIndex ? d.selectedIcon : d.icon,
-                    ),
-                    title: Text(d.label),
-                    onTap: () => onSelect(idx),
-                  );
-                },
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    for (var idx = 0; idx < AppDestination.values.length; idx++)
+                      ListTile(
+                        selected: idx == selectedIndex,
+                        leading: Icon(
+                          idx == selectedIndex
+                              ? AppDestination.values[idx].selectedIcon
+                              : AppDestination.values[idx].icon,
+                        ),
+                        title: Text(AppDestination.values[idx].label),
+                        onTap: () => onSelect(idx),
+                      ),
+                  ],
+                ),
               ),
             ),
           ],

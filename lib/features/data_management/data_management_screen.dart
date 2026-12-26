@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +10,7 @@ import '../../app/design_system/app_components.dart';
 import '../../app/design_system/design_tokens.dart';
 import '../../app/routing/app_destinations.dart';
 import '../../application/services/notes_journal_service.dart';
+import '../../core/security/sensitive_data_redactor.dart';
 import '../../domain/services/backup_bundle_codec.dart';
 import '../../domain/services/csv_portability_codec.dart';
 import '../../infrastructure/backup/backup_file_adapter.dart';
@@ -31,6 +34,10 @@ class _DataManagementScreenState extends ConsumerState<DataManagementScreen> {
   final _restorePayloadCtrl = TextEditingController();
   final _restorePasswordCtrl = TextEditingController();
   final _csvInputCtrl = TextEditingController();
+  String? _pickedRestoreFileName;
+  String? _pickedCsvFileName;
+  String? _restorePickerError;
+  String? _csvPickerError;
 
   BackupKind _selectedBackupKind = BackupKind.full;
   bool _encryptBackup = false;
@@ -547,6 +554,86 @@ class _DataManagementScreenState extends ConsumerState<DataManagementScreen> {
             ),
             const SizedBox(height: AppSpacing.xs),
           ],
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              AppSecondaryButton(
+                label: 'Pick Backup File...',
+                icon: Icons.folder_open_outlined,
+                onPressed: state.busy
+                    ? null
+                    : () async {
+                        setState(() => _restorePickerError = null);
+                        try {
+                          final picked = await ref
+                              .read(filePickerAdapterProvider)
+                              .pickTextImportFile(
+                                allowedExtensions: const [
+                                  'altbak',
+                                  'enc',
+                                  'json',
+                                  'txt',
+                                ],
+                              );
+                          if (!mounted || picked == null) return;
+                          _restorePayloadCtrl.text = utf8.decode(picked.bytes);
+                          _restorePathCtrl.clear();
+                          setState(
+                            () => _pickedRestoreFileName = picked.fileName,
+                          );
+                        } catch (e) {
+                          if (mounted) {
+                            setState(
+                              () => _restorePickerError =
+                                  SensitiveDataRedactor.redactError(e),
+                            );
+                          }
+                        }
+                      },
+              ),
+              if (_pickedRestoreFileName != null)
+                Semantics(
+                  container: true,
+                  liveRegion: true,
+                  child: AppStatusBadge(
+                    label: 'Selected: $_pickedRestoreFileName',
+                    tone: AppSemanticTone.info,
+                  ),
+                ),
+            ],
+          ),
+          if (_restorePickerError != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Semantics(
+              container: true,
+              liveRegion: true,
+              label: 'Error: $_restorePickerError',
+              child: MergeSemantics(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.error_outline,
+                      color: Theme.of(context).colorScheme.error,
+                      size: 18,
+                    ),
+                    const SizedBox(width: AppSpacing.xxs),
+                    Expanded(
+                      child: Text(
+                        'Error: $_restorePickerError',
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+          const SizedBox(height: AppSpacing.xs),
           TextField(
             controller: _restorePayloadCtrl,
             minLines: 2,
@@ -786,6 +873,78 @@ class _DataManagementScreenState extends ConsumerState<DataManagementScreen> {
               }
             },
           ),
+          const SizedBox(height: AppSpacing.xs),
+          Wrap(
+            spacing: AppSpacing.xs,
+            runSpacing: AppSpacing.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              AppSecondaryButton(
+                label: 'Pick CSV File...',
+                icon: Icons.upload_file_outlined,
+                onPressed: state.busy
+                    ? null
+                    : () async {
+                        setState(() => _csvPickerError = null);
+                        try {
+                          final picked = await ref
+                              .read(filePickerAdapterProvider)
+                              .pickTextImportFile(
+                                allowedExtensions: const ['csv', 'txt'],
+                              );
+                          if (!mounted || picked == null) return;
+                          _csvInputCtrl.text = utf8.decode(picked.bytes);
+                          setState(() => _pickedCsvFileName = picked.fileName);
+                        } catch (e) {
+                          if (mounted) {
+                            setState(
+                              () => _csvPickerError =
+                                  SensitiveDataRedactor.redactError(e),
+                            );
+                          }
+                        }
+                      },
+              ),
+              if (_pickedCsvFileName != null)
+                Semantics(
+                  container: true,
+                  liveRegion: true,
+                  child: AppStatusBadge(
+                    label: 'CSV: $_pickedCsvFileName',
+                    tone: AppSemanticTone.info,
+                  ),
+                ),
+            ],
+          ),
+          if (_csvPickerError != null) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Semantics(
+              container: true,
+              liveRegion: true,
+              label: 'Error: $_csvPickerError',
+              child: MergeSemantics(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.error_outline,
+                      color: Theme.of(context).colorScheme.error,
+                      size: 18,
+                    ),
+                    const SizedBox(width: AppSpacing.xxs),
+                    Expanded(
+                      child: Text(
+                        'Error: $_csvPickerError',
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: AppSpacing.xs),
           TextField(
             controller: _csvInputCtrl,

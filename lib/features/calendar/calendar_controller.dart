@@ -249,7 +249,10 @@ final class CalendarController extends Notifier<CalendarState> {
       actRepo: DriftActivityRepository(db, _ids),
       learnRepo: DriftLearningRepository(db, _ids),
       planRepo: DriftGoalProjectRepository(db, _ids),
-      service: createCalendarReminderService(db),
+      service: createCalendarReminderService(
+        db,
+        platformAdapter: ref.read(notificationAdapterProvider),
+      ),
     );
   }
 
@@ -641,6 +644,32 @@ final class CalendarController extends Notifier<CalendarState> {
         overrideNowUtc ?? DateTime.now().toUtc(),
       ),
     );
+  }
+
+  Future<ReminderPermissionStatus> requestNotificationPermission() async {
+    final adapter = ref.read(notificationAdapterProvider);
+    final status = await adapter.requestPermission();
+    final wired = _wired();
+    if (wired == null) return status;
+    final nowUtc = DateTime.now().toUtc();
+    final nextPrefs = state.preferences.copyWith(
+      permissionStatus: status,
+      updatedAtUtc: nowUtc,
+    );
+    await _runPersistedWrite(() async {
+      await wired.calRepo.savePreferences(nextPrefs);
+      await wired.service.reconcileAndRecover(nowUtc);
+    });
+    state = state.copyWith(
+      lastInfoBanner: switch (status) {
+        ReminderPermissionStatus.granted => 'OS/browser notification permission granted. Upcoming reminders scheduled best-effort.',
+        ReminderPermissionStatus.denied => 'Notification permission denied. In-app reminder fallback remains active.',
+        ReminderPermissionStatus.unsupported => 'Native notification permission prompt unavailable in this runtime; in-app reminder fallback remains active.',
+        ReminderPermissionStatus.unknown =>
+          'Notification permission undecided; in-app reminder fallback active.',
+      },
+    );
+    return status;
   }
 
   Future<void> updatePreferences(ReminderPreferenceConfig prefs) async {

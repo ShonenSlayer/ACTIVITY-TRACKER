@@ -72,6 +72,7 @@ abstract final class InputValidators {
   static void validateAttachmentUpload({
     required String fileName,
     required List<int> bytes,
+    int maxBytes = maxAttachmentBytes,
   }) {
     final lower = fileName.trim().toLowerCase();
     for (final ext in blockedExecutableExtensions) {
@@ -81,9 +82,9 @@ abstract final class InputValidators {
         );
       }
     }
-    if (bytes.length > maxAttachmentBytes) {
-      throw const SecurityValidationException(
-        'Attachment exceeds 50 MB size limit.',
+    if (bytes.length > maxBytes) {
+      throw SecurityValidationException(
+        'Attachment exceeds ${maxBytes ~/ (1024 * 1024)} MiB size limit.',
       );
     }
     // Reject disguised PE/MZ (Windows EXE/DLL), ELF, or Mach-O binaries.

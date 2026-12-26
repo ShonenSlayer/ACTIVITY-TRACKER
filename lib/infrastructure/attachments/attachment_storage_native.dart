@@ -45,7 +45,7 @@ final class NativeAttachmentStorageAdapter implements AttachmentStorageAdapter {
   }) async {
     if (bytes.length > InputValidators.maxAttachmentBytes) {
       throw const SecurityValidationException(
-        'Attachment exceeds 50 MB size limit.',
+        'Attachment exceeds 25 MiB size limit.',
       );
     }
     final file = _resolveSafeFile(relativeStoragePath);
@@ -71,7 +71,7 @@ final class NativeAttachmentStorageAdapter implements AttachmentStorageAdapter {
     final len = file.lengthSync();
     if (len > InputValidators.maxAttachmentBytes) {
       throw const SecurityValidationException(
-        'Attachment exceeds safe in-memory read cap (50 MB).',
+        'Attachment exceeds safe in-memory read cap (25 MiB).',
       );
     }
     return file.readAsBytes();

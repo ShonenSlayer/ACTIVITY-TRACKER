@@ -1,4 +1,5 @@
 import 'package:activity_learning_tracker/domain/entities/calendar_reminder.dart';
+import 'package:activity_learning_tracker/infrastructure/notifications/flutter_local_notifications_adapter.dart';
 
 /// Replaceable platform adapter for OS notification permission and best-effort delivery.
 abstract interface class NotificationPlatformAdapter {
@@ -8,6 +9,11 @@ abstract interface class NotificationPlatformAdapter {
   Future<void> cancelNative(String reminderId);
   String get capabilityDescription;
 }
+
+/// Returns the production OS notification bridge (gracefully falling back to
+/// in-app delivery whenever permissions or native plugin channels are unavailable).
+NotificationPlatformAdapter createDefaultNotificationAdapter() =>
+    PluginNotificationPlatformAdapter();
 
 /// Honest local-first in-app fallback adapter when native C++ plugins
 /// (e.g. Windows without Developer Mode, unsupported desktop/web contexts) are unavailable.

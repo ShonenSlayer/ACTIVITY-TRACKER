@@ -1,8 +1,10 @@
 import 'dart:convert';
 
+import 'package:activity_learning_tracker/app/bootstrap/app_state_providers.dart';
 import 'package:activity_learning_tracker/app/design_system/app_components.dart';
 import 'package:activity_learning_tracker/app/design_system/design_tokens.dart';
 import 'package:activity_learning_tracker/application/services/notes_journal_service.dart';
+import 'package:activity_learning_tracker/core/security/sensitive_data_redactor.dart';
 import 'package:activity_learning_tracker/domain/entities/note.dart';
 import 'package:activity_learning_tracker/domain/services/note_rich_content_codec.dart';
 import 'package:activity_learning_tracker/features/notes/notes_controller.dart';
@@ -699,6 +701,7 @@ class _NoteAttachmentDialogState extends ConsumerState<_NoteAttachmentDialog> {
   String _mimeType = 'text/markdown';
   String? _inspectedPreview;
   String? _error;
+  bool _pickingFile = false;
 
   @override
   void dispose() {
@@ -728,6 +731,67 @@ class _NoteAttachmentDialogState extends ConsumerState<_NoteAttachmentDialog> {
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             const SizedBox(height: AppSpacing.sm),
+            Wrap(
+              spacing: AppSpacing.xs,
+              runSpacing: AppSpacing.xs,
+              children: [
+                AppPrimaryButton(
+                  label: _pickingFile
+                      ? 'Selecting File...'
+                      : 'Choose File from Device...',
+                  icon: Icons.upload_file_outlined,
+                  onPressed: _pickingFile
+                      ? null
+                      : () async {
+                          setState(() {
+                            _pickingFile = true;
+                            _error = null;
+                          });
+                          try {
+                            final picker = ref.read(filePickerAdapterProvider);
+                            final picked = await picker.pickAttachmentFiles();
+                            if (!mounted || picked.isEmpty) return;
+                            for (final file in picked) {
+                              final res = await notifier.attachBytesToNote(
+                                noteId: widget.note.id,
+                                rawFileName: file.fileName,
+                                mimeType: file.mimeType,
+                                bytes: file.bytes,
+                              );
+                              if (res == null && mounted) {
+                                setState(
+                                  () => _error =
+                                      ref
+                                          .read(notesControllerProvider)
+                                          .errorMessage ??
+                                      'Failed to attach ${file.fileName}.',
+                                );
+                                break;
+                              }
+                            }
+                          } catch (e) {
+                            if (mounted) {
+                              setState(
+                                () => _error =
+                                    SensitiveDataRedactor.redactError(e),
+                              );
+                            }
+                          } finally {
+                            if (mounted) {
+                              setState(() => _pickingFile = false);
+                            }
+                          }
+                        },
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            const Divider(),
+            Text(
+              'Or Add Plain-Text / Markdown Snippet',
+              style: Theme.of(context).textTheme.titleSmall,
+            ),
+            const SizedBox(height: AppSpacing.xs),
             AppTextInput(
               label: 'File name (safe basename)',
               controller: _fileNameCtrl,
@@ -750,10 +814,6 @@ class _NoteAttachmentDialogState extends ConsumerState<_NoteAttachmentDialog> {
                 DropdownMenuItem(
                   value: 'application/json',
                   child: Text('application/json'),
-                ),
-                DropdownMenuItem(
-                  value: 'application/pdf',
-                  child: Text('application/pdf (placeholder bytes)'),
                 ),
               ],
               onChanged: (v) {
@@ -804,67 +864,176 @@ class _NoteAttachmentDialogState extends ConsumerState<_NoteAttachmentDialog> {
             ),
             if (_error != null) ...[
               const SizedBox(height: AppSpacing.xs),
-              Text(
-                _error!,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              Semantics(
+                container: true,
+                liveRegion: true,
+                label: 'Error: $_error',
+                child: MergeSemantics(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        Icons.error_outline,
+                        color: Theme.of(context).colorScheme.error,
+                        size: 18,
+                      ),
+                      const SizedBox(width: AppSpacing.xxs),
+                      Expanded(
+                        child: Text(
+                          'Error: $_error',
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ],
             const Divider(),
             if (state.attachments.isEmpty)
               const Text('No attachments linked to this note.')
             else
-              for (final a in state.attachments)
-                ListTile(
-                  dense: true,
-                  leading: Icon(
-                    a.storageStatus == AttachmentStorageStatus.missingFile
-                        ? Icons.broken_image_outlined
-                        : Icons.insert_drive_file_outlined,
-                  ),
-                  title: Text('${a.fileName} (${a.sizeBytes} bytes)'),
-                  subtitle: Text(
-                    '${a.mimeType} • ${a.storageStatus.label}\nSHA-256: ${a.sha256Hex.substring(0, 12)}...',
-                  ),
-                  trailing: Wrap(
-                    spacing: 4,
+              for (final a in state.attachments) ...[
+                AppCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (a.storageStatus ==
-                          AttachmentStorageStatus.storedLocally)
-                        IconButton(
-                          tooltip: 'Verify & Preview',
-                          icon: const Icon(Icons.visibility_outlined),
-                          onPressed: () async {
-                            try {
-                              final bytes = await notifier
-                                  .readAttachmentBytesVerified(a);
-                              if (!mounted) return;
-                              setState(() {
-                                _inspectedPreview = bytes == null
-                                    ? 'No local bytes available.'
-                                    : utf8.decode(bytes, allowMalformed: true);
-                              });
-                            } catch (e) {
-                              if (!mounted) return;
-                              setState(() => _error = e.toString());
-                            }
-                          },
-                        ),
-                      IconButton(
-                        tooltip: 'Remove Attachment',
-                        icon: const Icon(Icons.delete_outline),
-                        onPressed: () => notifier.removeAttachment(a),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            a.storageStatus ==
+                                    AttachmentStorageStatus.missingFile
+                                ? Icons.broken_image_outlined
+                                : Icons.insert_drive_file_outlined,
+                          ),
+                          const SizedBox(width: AppSpacing.xs),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '${a.fileName} (${a.sizeBytes} bytes)',
+                                  style: Theme.of(context).textTheme.titleSmall,
+                                ),
+                                Text(
+                                  '${a.mimeType} • ${a.storageStatus.label}\n'
+                                  'SHA-256: ${a.sha256Hex.substring(0, 12)}...',
+                                  style: Theme.of(context).textTheme.bodySmall,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Wrap(
+                        spacing: AppSpacing.xs,
+                        runSpacing: AppSpacing.xs,
+                        children: [
+                          if (a.storageStatus ==
+                              AttachmentStorageStatus.storedLocally) ...[
+                            IconButton(
+                              tooltip: 'Verify & Preview ${a.fileName}',
+                              icon: const Icon(Icons.visibility_outlined),
+                              onPressed: () async {
+                                try {
+                                  final bytes = await notifier
+                                      .readAttachmentBytesVerified(a);
+                                  if (!mounted) return;
+                                  final preview = bytes == null
+                                      ? 'No local bytes available.'
+                                      : (a.mimeType.startsWith('text/') ||
+                                                a.mimeType == 'application/json'
+                                            ? utf8.decode(
+                                                bytes,
+                                                allowMalformed: true,
+                                              )
+                                            : 'Verified ${a.mimeType} (${bytes.length} bytes, SHA-256: ${a.sha256Hex}).');
+                                  setState(() {
+                                    _inspectedPreview = preview;
+                                  });
+                                } catch (e) {
+                                  if (!mounted) return;
+                                  setState(
+                                    () => _error =
+                                        SensitiveDataRedactor.redactError(e),
+                                  );
+                                }
+                              },
+                            ),
+                            IconButton(
+                              tooltip: 'Save Copy of ${a.fileName}',
+                              icon: const Icon(Icons.download_outlined),
+                              onPressed: () async {
+                                try {
+                                  final bytes = await notifier
+                                      .readAttachmentBytesVerified(a);
+                                  if (bytes == null) {
+                                    if (mounted) {
+                                      setState(
+                                        () => _error =
+                                            'No local bytes available to save.',
+                                      );
+                                    }
+                                    return;
+                                  }
+                                  final saved = await ref
+                                      .read(filePickerAdapterProvider)
+                                      .saveExportFile(
+                                        fileName: a.fileName,
+                                        bytes: Uint8List.fromList(bytes),
+                                        mimeType: a.mimeType,
+                                        dialogTitle: 'Save Attachment Copy',
+                                      );
+                                  if (!mounted) return;
+                                  if (!saved) {
+                                    setState(
+                                      () => _error = 'Save copy cancelled or unsupported on this runtime.',
+                                    );
+                                  }
+                                } catch (e) {
+                                  if (mounted) {
+                                    setState(
+                                      () => _error =
+                                          SensitiveDataRedactor.redactError(e),
+                                    );
+                                  }
+                                }
+                              },
+                            ),
+                          ],
+                          IconButton(
+                            tooltip: 'Remove ${a.fileName}',
+                            icon: const Icon(Icons.delete_outline),
+                            onPressed: () => notifier.removeAttachment(a),
+                          ),
+                        ],
                       ),
                     ],
                   ),
                 ),
+                const SizedBox(height: AppSpacing.xs),
+              ],
             if (_inspectedPreview != null) ...[
               const Divider(),
-              Text(
-                'Verified Attachment Content',
-                style: Theme.of(context).textTheme.titleSmall,
+              Semantics(
+                container: true,
+                liveRegion: true,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Verified Attachment Content',
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                    const SizedBox(height: 6),
+                    SelectableText(_inspectedPreview!),
+                  ],
+                ),
               ),
-              const SizedBox(height: 6),
-              SelectableText(_inspectedPreview!),
             ],
           ],
         ),
