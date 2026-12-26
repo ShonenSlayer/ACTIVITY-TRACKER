@@ -33,7 +33,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: ^0.20.3
-  material_ui: ^1.1.0
+  material_ui: ^1.14.0
   cupertino_icons: ^1.0.8
   drift: ^2.36.0
   sqlite3: ^3.9.3
