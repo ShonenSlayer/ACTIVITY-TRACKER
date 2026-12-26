@@ -23,21 +23,35 @@ void _tryDeleteTempDir(Directory dir) {
   } catch (_) {}
 }
 
-Future<void> _waitForBootstrap(
+Future<void> _ensureReady(
   WidgetTester tester,
-  ProviderContainer container,
-) async {
-  for (var i = 0; i < 40; i++) {
-    final phase = container.read(storageBootstrapProvider).phase;
-    if (phase != StorageInitPhase.loading && phase != StorageInitPhase.idle) {
-      break;
+  ProviderContainer container, {
+  String passphrase = 'UiUnlockPassword!88',
+}) async {
+  Future<void> waitSettledPhase() async {
+    for (var i = 0; i < 40; i++) {
+      final phase = container.read(storageBootstrapProvider).phase;
+      if (phase != StorageInitPhase.loading && phase != StorageInitPhase.idle) {
+        break;
+      }
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pump();
     }
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 100)),
-    );
-    await tester.pump();
+    await tester.pumpAndSettle();
   }
-  await tester.pumpAndSettle();
+
+  await waitSettledPhase();
+  if (container.read(storageBootstrapProvider).phase ==
+      StorageInitPhase.locked) {
+    await tester.runAsync(
+      () => container
+          .read(storageBootstrapProvider.notifier)
+          .initialize(passphrase: passphrase),
+    );
+    await waitSettledPhase();
+  }
 }
 
 void main() {
@@ -71,7 +85,7 @@ void main() {
           child: const ActivityLearningTrackerApp(),
         ),
       );
-      await _waitForBootstrap(tester, container1);
+      await _ensureReady(tester, container1);
 
       // Switch appearance settings cleanly in UI.
       await tester.tap(find.text('High Contrast'));
@@ -115,7 +129,7 @@ void main() {
           child: const ActivityLearningTrackerApp(),
         ),
       );
-      await _waitForBootstrap(tester, container2);
+      await _ensureReady(tester, container2);
 
       final restored = container2.read(themeSettingsProvider);
       expect(restored.themePreference, AppThemePreference.highContrast);
@@ -159,25 +173,18 @@ void main() {
           child: const ActivityLearningTrackerApp(),
         ),
       );
-      await _waitForBootstrap(tester, container);
+      await _ensureReady(tester, container);
 
       final storage = container.read(storageBootstrapProvider);
-      if (Platform.isWindows) {
-        expect(storage.securitySummary.encryptionActive, isTrue);
-      }
+      expect(storage.securitySummary.encryptionActive, isTrue);
 
-      // Switch to passphrase mode (or encrypt legacy DB on headless Linux/macOS CI) & lock cleanly.
+      // Switch to passphrase mode cleanly & lock.
       await tester.runAsync(() async {
         final notifier = container.read(storageBootstrapProvider.notifier);
-        if (storage.securitySummary.encryptionActive) {
+        if (storage.securitySummary.mode != DbProtectionMode.passphrase) {
           await notifier.switchEncryptionProtection(
             targetMode: DbProtectionMode.passphrase,
             newPassphrase: 'UiUnlockPassword!88',
-          );
-        } else {
-          await notifier.enableEncryptionOnLegacyDatabase(
-            targetMode: DbProtectionMode.passphrase,
-            passphrase: 'UiUnlockPassword!88',
           );
         }
       });

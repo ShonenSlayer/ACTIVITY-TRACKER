@@ -23,8 +23,8 @@ Remaining uncompleted items are strictly **external, hardware-blocked, or human-
 ## 2. Implemented Scope by Workstream
 
 1. **CI & Security Remediation (from `caaa879` Run):**
-   - Scoped historical `deduplicationKey: 'journal_daily_1'` false positive inside `^test/` `[[allowlists]]` in `.gitleaks.toml` and renamed test fixture key to `'rem_daily_check_1'` in `test/unit/b04_platform_adapters_test.dart`.
-   - Fixed headless timing and non-Windows unencrypted startup assumptions in `test/widget/b01_persistence_and_lock_ui_test.dart`.
+   - Scoped the legacy notification deduplication fixture key in `.gitleaks.toml` to `^test/` `[[allowlists]]` and renamed the test fixture key to `'rem_daily_check_1'` in `test/unit/b04_platform_adapters_test.dart`.
+   - Fixed headless timing and non-Windows passphrase-first startup handling in `test/widget/b01_persistence_and_lock_ui_test.dart`.
 2. **Batch `B06` (`REQ-NFR-09`, `REQ-SUP-01`, Schema `v16`):**
    - Enabled `flutter_localizations`, `intl` (`^0.20.3`), `l10n.yaml`, and 54-key `lib/l10n/app_{en,es,ar}.arb` catalogs (including Arabic RTL layout and `DateFormat`/`NumberFormat` formatting).
    - Added `appearance_preferences.locale_code` (`v16`), `AppLocalePreference`, persistence in `DriftPreferencesRepository`, localized banners/shell navigation, and `SupportDiagnosticsScreen` (`/settings/support`) backed by `SupportDiagnosticsBuilder` & expanded `SensitiveDataRedactor` (`Bearer`, `apiKey=`, user paths, 64-hex keys).
