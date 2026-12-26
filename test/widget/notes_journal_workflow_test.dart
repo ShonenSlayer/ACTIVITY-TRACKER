@@ -186,7 +186,9 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Notes (1)'), findsOneWidget);
 
-        await tester.tap(find.byTooltip('Move to Trash').first);
+        await tester.tap(
+          find.byTooltip('Move Phase 09 Integration Note to Trash').first,
+        );
         await tester.pumpAndSettle();
 
         await tester.tap(find.text('Reset Filters'));

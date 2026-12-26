@@ -90,13 +90,22 @@ class _NoteFolderDialogState extends ConsumerState<_NoteFolderDialog> {
             ],
             onChanged: (val) => setState(() => _parentFolderId = val),
           ),
-          if (_error != null) ...[
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              _error!,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
-          ],
+          Semantics(
+            container: true,
+            liveRegion: true,
+            label: _error ?? '',
+            child: _error == null
+                ? const SizedBox.shrink()
+                : Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.xs),
+                    child: Text(
+                      _error!,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ),
+          ),
         ],
       ),
       actions: [
@@ -226,13 +235,22 @@ class _NoteCollectionDialogState extends ConsumerState<_NoteCollectionDialog> {
               labelText: 'Description (optional)',
             ),
           ),
-          if (_error != null) ...[
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              _error!,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
-          ],
+          Semantics(
+            container: true,
+            liveRegion: true,
+            label: _error ?? '',
+            child: _error == null
+                ? const SizedBox.shrink()
+                : Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.xs),
+                    child: Text(
+                      _error!,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ),
+          ),
         ],
       ),
       actions: [
@@ -310,6 +328,7 @@ class _NoteTagManagerDialog extends ConsumerStatefulWidget {
 
 class _NoteTagManagerDialogState extends ConsumerState<_NoteTagManagerDialog> {
   final _newTagCtrl = TextEditingController();
+  String? _tagError;
 
   @override
   void dispose() {
@@ -337,13 +356,18 @@ class _NoteTagManagerDialogState extends ConsumerState<_NoteTagManagerDialog> {
                   label: 'New tag name',
                   controller: _newTagCtrl,
                   hintText: 'e.g. reflection, kotlin, sql',
+                  errorText: _tagError,
                 ),
               ),
               const SizedBox(width: AppSpacing.xs),
               FilledButton(
                 onPressed: () async {
                   final raw = _newTagCtrl.text.trim();
-                  if (raw.isEmpty) return;
+                  if (raw.isEmpty) {
+                    setState(() => _tagError = 'Enter a tag name.');
+                    return;
+                  }
+                  setState(() => _tagError = null);
                   await notifier.createOrSelectTagForNote(
                     noteId: widget.noteId,
                     tagName: raw,
@@ -353,6 +377,12 @@ class _NoteTagManagerDialogState extends ConsumerState<_NoteTagManagerDialog> {
                 child: const Text('Add'),
               ),
             ],
+          ),
+          Semantics(
+            container: true,
+            liveRegion: true,
+            label: _tagError ?? '',
+            child: const SizedBox.shrink(),
           ),
           const SizedBox(height: AppSpacing.sm),
           if (state.tags.isEmpty)
@@ -1355,13 +1385,20 @@ class _NoteExportImportDialogState
                 ),
               ],
             ],
-            if (_statusMessage != null) ...[
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                _statusMessage!,
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-            ],
+            Semantics(
+              container: true,
+              liveRegion: true,
+              label: _statusMessage ?? '',
+              child: _statusMessage == null
+                  ? const SizedBox.shrink()
+                  : Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.sm),
+                      child: Text(
+                        _statusMessage!,
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                    ),
+            ),
           ],
         ),
       ),

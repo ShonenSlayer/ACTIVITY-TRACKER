@@ -104,74 +104,105 @@ class _SkillsMatrixViewState extends ConsumerState<SkillsMatrixView> {
         else if (_tableMode)
           AppCard(
             density: density,
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: DataTable(
-                dataRowMinHeight: 48,
-                dataRowMaxHeight: double.infinity,
-                headingRowHeight: 64,
-                columns: const [
-                  DataColumn(label: Text('Skill')),
-                  DataColumn(label: Text('Verified Level')),
-                  DataColumn(label: Text('Target')),
-                  DataColumn(label: Text('Criteria'), numeric: true),
-                  DataColumn(label: Text('Passed / Total')),
-                  DataColumn(
-                    label: Text('Study Time (Not Proof)'),
-                    numeric: true,
-                  ),
-                  DataColumn(label: Text('Actions')),
-                ],
-                rows: [
-                  for (final p in filtered)
-                    DataRow(
-                      cells: [
-                        DataCell(Text(p.skillTitle)),
-                        DataCell(Text(p.currentVerifiedLevel.label)),
-                        DataCell(Text(p.targetLevel.label)),
-                        DataCell(
-                          Semantics(
-                            label: '${p.criteriaCount} rubric criteria',
-                            excludeSemantics: true,
-                            child: Text('${p.criteriaCount}'),
-                          ),
-                        ),
-                        DataCell(
-                          Semantics(
-                            label:
-                                '${p.passedAssessmentCount} of ${p.assessmentCount} assessments passed',
-                            excludeSemantics: true,
-                            child: Text(
-                              '${p.passedAssessmentCount}/${p.assessmentCount}',
+            child: Semantics(
+              container: true,
+              label: 'Skills competency table, ${filtered.length} skills',
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: DataTable(
+                  dataRowMinHeight: 48,
+                  dataRowMaxHeight: double.infinity,
+                  headingRowHeight: 64,
+                  columns: const [
+                    DataColumn(label: Text('Skill')),
+                    DataColumn(label: Text('Verified Level')),
+                    DataColumn(label: Text('Target')),
+                    DataColumn(label: Text('Criteria'), numeric: true),
+                    DataColumn(label: Text('Passed / Total')),
+                    DataColumn(
+                      label: Text('Study Time (Not Proof)'),
+                      numeric: true,
+                    ),
+                    DataColumn(label: Text('Actions')),
+                  ],
+                  rows: [
+                    for (final p in filtered)
+                      DataRow(
+                        cells: [
+                          DataCell(Text(p.skillTitle)),
+                          DataCell(Text(p.currentVerifiedLevel.label)),
+                          DataCell(Text(p.targetLevel.label)),
+                          DataCell(
+                            Semantics(
+                              label: '${p.criteriaCount} rubric criteria',
+                              excludeSemantics: true,
+                              child: Text('${p.criteriaCount}'),
                             ),
                           ),
-                        ),
-                        DataCell(
-                          Semantics(
-                            label:
-                                '${p.totalStudyMinutes} minutes logged (not proof)',
-                            excludeSemantics: true,
-                            child: Text('${p.totalStudyMinutes}m'),
-                          ),
-                        ),
-                        DataCell(
-                          Wrap(
-                            spacing: AppSpacing.xs,
-                            children: [
-                              TextButton(
-                                onPressed: () => showDialog<void>(
-                                  context: context,
-                                  builder: (_) =>
-                                      _AddRubricCriterionDialog(profile: p),
-                                ),
-                                child: Text('Add Criterion (${p.skillTitle})'),
+                          DataCell(
+                            Semantics(
+                              label:
+                                  '${p.passedAssessmentCount} of ${p.assessmentCount} assessments passed',
+                              excludeSemantics: true,
+                              child: Text(
+                                '${p.passedAssessmentCount}/${p.assessmentCount}',
                               ),
-                            ],
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                ],
+                          DataCell(
+                            Semantics(
+                              label:
+                                  '${p.totalStudyMinutes} minutes logged (not proof)',
+                              excludeSemantics: true,
+                              child: Text('${p.totalStudyMinutes}m'),
+                            ),
+                          ),
+                          DataCell(
+                            Builder(
+                              builder: (context) {
+                                final itemCriteria =
+                                    state.rubricCriteriaByItem[p
+                                        .learningItemId] ??
+                                    const <RubricCriterion>[];
+                                return Wrap(
+                                  spacing: AppSpacing.xs,
+                                  children: [
+                                    TextButton(
+                                      onPressed: () => showDialog<void>(
+                                        context: context,
+                                        builder: (_) =>
+                                            _AddRubricCriterionDialog(
+                                              profile: p,
+                                            ),
+                                      ),
+                                      child: Text(
+                                        'Add Criterion (${p.skillTitle})',
+                                      ),
+                                    ),
+                                    TextButton(
+                                      onPressed: itemCriteria.isEmpty
+                                          ? null
+                                          : () => showDialog<void>(
+                                              context: context,
+                                              builder: (_) =>
+                                                  _EvaluateRubricDialog(
+                                                    profile: p,
+                                                    criteria: itemCriteria,
+                                                  ),
+                                            ),
+                                      child: Text(
+                                        'Evaluate Rubric (${p.skillTitle})',
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
               ),
             ),
           )

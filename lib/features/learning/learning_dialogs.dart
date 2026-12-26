@@ -558,7 +558,8 @@ class _LearningSessionDialogState
   late final TextEditingController _notesCtrl;
   late final TextEditingController _reasonCtrl;
   late bool _isRevision;
-  String? _error;
+  String? _minutesError;
+  String? _reasonError;
   bool _saving = false;
 
   @override
@@ -604,7 +605,7 @@ class _LearningSessionDialogState
             AppTextInput(
               label: 'Duration (minutes) *',
               controller: _minutesCtrl,
-              errorText: _error,
+              errorText: _minutesError,
             ),
             const SizedBox(height: AppSpacing.sm),
             SwitchListTile(
@@ -620,8 +621,15 @@ class _LearningSessionDialogState
                 label: 'Correction Reason (required for audit) *',
                 controller: _reasonCtrl,
                 hintText: 'e.g. Forgot to pause during break',
+                errorText: _reasonError,
               ),
             ],
+            Semantics(
+              container: true,
+              liveRegion: true,
+              label: '${_minutesError ?? ''} ${_reasonError ?? ''}'.trim(),
+              child: const SizedBox.shrink(),
+            ),
           ],
         ),
       ),
@@ -640,18 +648,24 @@ class _LearningSessionDialogState
 
   Future<void> _submit() async {
     final mins = int.tryParse(_minutesCtrl.text.trim());
-    if (mins == null || mins < 0) {
-      setState(() => _error = 'Duration must be a non-negative integer.');
-      return;
-    }
     final isCorrecting = widget.correctingSession != null;
-    if (isCorrecting && _reasonCtrl.text.trim().isEmpty) {
-      setState(() => _error = 'Correction reason is required.');
+    final minsErr = (mins == null || mins < 0)
+        ? 'Duration must be a non-negative integer.'
+        : null;
+    final reasonErr = (isCorrecting && _reasonCtrl.text.trim().isEmpty)
+        ? 'Correction reason is required.'
+        : null;
+    if (mins == null || minsErr != null || reasonErr != null) {
+      setState(() {
+        _minutesError = minsErr;
+        _reasonError = reasonErr;
+      });
       return;
     }
     setState(() {
       _saving = true;
-      _error = null;
+      _minutesError = null;
+      _reasonError = null;
     });
     final notifier = ref.read(learningControllerProvider.notifier);
     if (isCorrecting) {
@@ -701,7 +715,8 @@ class _LearningAssessmentDialogState
   final _scoreCtrl = TextEditingController();
   final _notesCtrl = TextEditingController();
   bool _passed = true;
-  String? _error;
+  String? _titleError;
+  String? _scoreError;
   bool _saving = false;
 
   @override
@@ -727,12 +742,19 @@ class _LearningAssessmentDialogState
               label: 'Assessment / Check Title *',
               controller: _titleCtrl,
               hintText: 'e.g. Chapter 3 Quiz or Live Coding Demo',
-              errorText: _error,
+              errorText: _titleError,
             ),
             const SizedBox(height: AppSpacing.sm),
             AppTextInput(
               label: 'Score % (0..100, optional)',
               controller: _scoreCtrl,
+              errorText: _scoreError,
+            ),
+            Semantics(
+              container: true,
+              liveRegion: true,
+              label: '${_titleError ?? ''} ${_scoreError ?? ''}'.trim(),
+              child: const SizedBox.shrink(),
             ),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
@@ -758,22 +780,29 @@ class _LearningAssessmentDialogState
   }
 
   Future<void> _submit() async {
-    if (_titleCtrl.text.trim().isEmpty) {
-      setState(() => _error = 'Assessment title is required.');
-      return;
-    }
+    final titleErr = _titleCtrl.text.trim().isEmpty
+        ? 'Assessment title is required.'
+        : null;
     double? score;
+    String? scoreErr;
     final rawScore = _scoreCtrl.text.trim();
     if (rawScore.isNotEmpty) {
       score = double.tryParse(rawScore);
       if (score == null || score < 0 || score > 100) {
-        setState(() => _error = 'Score must be between 0 and 100.');
-        return;
+        scoreErr = 'Score must be between 0 and 100.';
       }
+    }
+    if (titleErr != null || scoreErr != null) {
+      setState(() {
+        _titleError = titleErr;
+        _scoreError = scoreErr;
+      });
+      return;
     }
     setState(() {
       _saving = true;
-      _error = null;
+      _titleError = null;
+      _scoreError = null;
     });
     await ref
         .read(learningControllerProvider.notifier)

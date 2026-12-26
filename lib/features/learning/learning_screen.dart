@@ -561,12 +561,14 @@ class _LearningItemCard extends ConsumerWidget {
                 if (openSession == null) ...[
                   AppPrimaryButton(
                     label: 'Start Study',
+                    semanticLabel: 'Start Study: ${item.title}',
                     icon: Icons.play_arrow,
                     onPressed: () =>
                         notifier.startSession(item.id, isRevision: false),
                   ),
                   AppSecondaryButton(
                     label: 'Start Revision',
+                    semanticLabel: 'Start Revision: ${item.title}',
                     icon: Icons.refresh,
                     onPressed: () =>
                         notifier.startSession(item.id, isRevision: true),
@@ -575,17 +577,20 @@ class _LearningItemCard extends ConsumerWidget {
                   if (openSession!.status == LearningSessionStatus.active)
                     AppSecondaryButton(
                       label: 'Pause Session',
+                      semanticLabel: 'Pause Session: ${item.title}',
                       icon: Icons.pause,
                       onPressed: () => notifier.pauseSession(openSession!.id),
                     )
                   else
                     AppPrimaryButton(
                       label: 'Resume Session',
+                      semanticLabel: 'Resume Session: ${item.title}',
                       icon: Icons.play_arrow,
                       onPressed: () => notifier.resumeSession(openSession!.id),
                     ),
                   AppPrimaryButton(
                     label: 'Complete Session',
+                    semanticLabel: 'Complete Session: ${item.title}',
                     icon: Icons.stop,
                     onPressed: () => notifier.completeSession(openSession!.id),
                   ),
@@ -709,7 +714,7 @@ class _LearningDetailPanelState extends ConsumerState<_LearningDetailPanel> {
             children: [
               Semantics(
                 header: true,
-                headingLevel: 1,
+                headingLevel: 2,
                 child: Text(
                   item.title,
                   style: Theme.of(context).textTheme.titleLarge,
@@ -717,6 +722,7 @@ class _LearningDetailPanelState extends ConsumerState<_LearningDetailPanel> {
               ),
               AppSecondaryButton(
                 label: 'Edit',
+                semanticLabel: 'Edit ${item.title}',
                 icon: Icons.edit_outlined,
                 onPressed: () =>
                     showLearningItemDialog(context: context, existing: item),
@@ -783,7 +789,7 @@ class _LearningDetailPanelState extends ConsumerState<_LearningDetailPanel> {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Move up',
+                    tooltip: 'Move ${detail.childLinks[i].item.title} up',
                     onPressed: i == 0
                         ? null
                         : () => notifier.reorderChildRelationship(
@@ -794,7 +800,7 @@ class _LearningDetailPanelState extends ConsumerState<_LearningDetailPanel> {
                     icon: const Icon(Icons.arrow_upward),
                   ),
                   IconButton(
-                    tooltip: 'Move down',
+                    tooltip: 'Move ${detail.childLinks[i].item.title} down',
                     onPressed: i == detail.childLinks.length - 1
                         ? null
                         : () => notifier.reorderChildRelationship(
@@ -805,7 +811,7 @@ class _LearningDetailPanelState extends ConsumerState<_LearningDetailPanel> {
                     icon: const Icon(Icons.arrow_downward),
                   ),
                   IconButton(
-                    tooltip: 'Open child item',
+                    tooltip: 'Open ${detail.childLinks[i].item.title}',
                     onPressed: () =>
                         notifier.selectItem(detail.childLinks[i].item.id),
                     icon: const Icon(Icons.open_in_new),

@@ -26,13 +26,50 @@ class AdaptiveAppShell extends ConsumerStatefulWidget {
 
 class _AdaptiveAppShellState extends ConsumerState<AdaptiveAppShell> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  final FocusScopeNode _workspaceScopeNode = FocusScopeNode(
+    debugLabel: 'WorkspaceScope',
+  );
   bool _sidebarExpanded = true;
+  bool _lastIsDesktop = true;
+  String _shellAnnouncement = '';
+
+  @override
+  void dispose() {
+    _workspaceScopeNode.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(covariant AdaptiveAppShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final oldIdx = oldWidget.navigationShell.currentIndex;
+    final newIdx = widget.navigationShell.currentIndex;
+    if (oldWidget.currentLocation != widget.currentLocation ||
+        oldIdx != newIdx) {
+      final dest = AppDestination.fromLocation(widget.currentLocation);
+      _shellAnnouncement = 'Navigated to ${dest.label}';
+      if (dest != AppDestination.search) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _workspaceScopeNode.requestFocus();
+        });
+      }
+    }
+  }
 
   void _goToBranch(int index) {
+    final dest = AppDestination.values[index];
+    setState(() {
+      _shellAnnouncement = 'Navigated to ${dest.label}';
+    });
     widget.navigationShell.goBranch(
       index,
       initialLocation: index == widget.navigationShell.currentIndex,
     );
+    if (dest != AppDestination.search) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _workspaceScopeNode.requestFocus();
+      });
+    }
   }
 
   @override
@@ -53,6 +90,7 @@ class _AdaptiveAppShellState extends ConsumerState<AdaptiveAppShell> {
         final width = constraints.maxWidth;
         final isDesktop = AppBreakpoints.isDesktop(width);
         final isTablet = AppBreakpoints.isTablet(width);
+        _lastIsDesktop = isDesktop;
 
         final header = _ShellTopBar(
           title: activeDest.label,
@@ -73,6 +111,12 @@ class _AdaptiveAppShellState extends ConsumerState<AdaptiveAppShell> {
 
         final mainWorkspace = Column(
           children: [
+            Semantics(
+              container: true,
+              liveRegion: true,
+              label: _shellAnnouncement,
+              child: const SizedBox.shrink(),
+            ),
             header,
             const Divider(height: 1),
             banners,
@@ -93,7 +137,10 @@ class _AdaptiveAppShellState extends ConsumerState<AdaptiveAppShell> {
                 ),
                 StorageInitPhase.idle ||
                 StorageInitPhase.ready ||
-                StorageInitPhase.unavailable => widget.navigationShell,
+                StorageInitPhase.unavailable => FocusScope(
+                  node: _workspaceScopeNode,
+                  child: widget.navigationShell,
+                ),
               },
             ),
           ],
@@ -111,8 +158,12 @@ class _AdaptiveAppShellState extends ConsumerState<AdaptiveAppShell> {
                     expanded: _sidebarExpanded,
                     selectedIndex: activeIndex,
                     reduceMotion: themeSettings.reduceMotion,
-                    onToggleExpanded: () =>
-                        setState(() => _sidebarExpanded = !_sidebarExpanded),
+                    onToggleExpanded: () => setState(() {
+                      _sidebarExpanded = !_sidebarExpanded;
+                      _shellAnnouncement = _sidebarExpanded
+                          ? 'Sidebar expanded'
+                          : 'Sidebar collapsed';
+                    }),
                     onSelect: _goToBranch,
                   ),
                   const VerticalDivider(width: 1),
@@ -234,8 +285,15 @@ class _AdaptiveAppShellState extends ConsumerState<AdaptiveAppShell> {
           _goToBranch(AppDestination.search.index);
           ref.read(searchFocusRequestProvider.notifier).requestFocus();
         },
-        const SingleActivator(LogicalKeyboardKey.keyB, alt: true): () =>
-            setState(() => _sidebarExpanded = !_sidebarExpanded),
+        const SingleActivator(LogicalKeyboardKey.keyB, alt: true): () {
+          if (!_lastIsDesktop) return;
+          setState(() {
+            _sidebarExpanded = !_sidebarExpanded;
+            _shellAnnouncement = _sidebarExpanded
+                ? 'Sidebar expanded'
+                : 'Sidebar collapsed';
+          });
+        },
         const SingleActivator(LogicalKeyboardKey.digit1, alt: true): () =>
             _goToBranch(0),
         const SingleActivator(LogicalKeyboardKey.digit2, alt: true): () =>
@@ -292,14 +350,11 @@ class _ShellTopBar extends StatelessWidget {
         builder: (context, constraints) {
           final singleLineTopBar = (constraints.maxWidth / textScale) >= 680;
           final titleWidget = Expanded(
-            child: Semantics(
-              header: true,
-              child: Text(
-                title,
-                style: Theme.of(context).textTheme.titleLarge,
-                maxLines: singleLineTopBar ? 1 : 2,
-                overflow: TextOverflow.ellipsis,
-              ),
+            child: Text(
+              title,
+              style: Theme.of(context).textTheme.titleLarge,
+              maxLines: singleLineTopBar ? 1 : 2,
+              overflow: TextOverflow.ellipsis,
             ),
           );
           final searchButton = IconButton(
@@ -468,64 +523,69 @@ class _DesktopSidebar extends StatelessWidget {
       width: expanded ? 260 : 80,
       child: Material(
         color: Theme.of(context).colorScheme.surfaceContainerLow,
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.sm),
-              child: Row(
-                mainAxisAlignment: expanded
-                    ? MainAxisAlignment.start
-                    : MainAxisAlignment.center,
-                children: [
-                  if (expanded) ...[
-                    Icon(
-                      Icons.track_changes,
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
-                    const SizedBox(width: AppSpacing.xs),
-                    Expanded(
-                      child: Semantics(
-                        header: true,
-                        child: Text(
-                          appName,
-                          style: Theme.of(context).textTheme.titleMedium,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final showExpanded = expanded && constraints.maxWidth >= 160;
+            return Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(AppSpacing.sm),
+                  child: Row(
+                    mainAxisAlignment: showExpanded
+                        ? MainAxisAlignment.start
+                        : MainAxisAlignment.center,
+                    children: [
+                      if (showExpanded) ...[
+                        Icon(
+                          Icons.track_changes,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                        const SizedBox(width: AppSpacing.xs),
+                        Expanded(
+                          child: Semantics(
+                            header: true,
+                            child: Text(
+                              appName,
+                              style: Theme.of(context).textTheme.titleMedium,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ),
+                      ],
+                      IconButton(
+                        tooltip: expanded
+                            ? 'Collapse sidebar (Alt+B)'
+                            : 'Expand sidebar (Alt+B)',
+                        onPressed: onToggleExpanded,
+                        icon: Icon(
+                          expanded ? Icons.chevron_left : Icons.chevron_right,
                         ),
                       ),
-                    ),
-                  ],
-                  IconButton(
-                    tooltip: expanded
-                        ? 'Collapse sidebar (Alt+B)'
-                        : 'Expand sidebar (Alt+B)',
-                    onPressed: onToggleExpanded,
-                    icon: Icon(
-                      expanded ? Icons.chevron_left : Icons.chevron_right,
-                    ),
+                    ],
                   ),
-                ],
-              ),
-            ),
-            Divider(color: semantic.borderSubtle, height: 1),
-            Expanded(
-              child: ListView.builder(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.xs,
-                  vertical: AppSpacing.xs,
                 ),
-                itemCount: AppDestination.values.length,
-                itemBuilder: (context, idx) {
-                  return _DesktopSidebarItem(
-                    destination: AppDestination.values[idx],
-                    expanded: expanded,
-                    selected: idx == selectedIndex,
-                    onTap: () => onSelect(idx),
-                  );
-                },
-              ),
-            ),
-          ],
+                Divider(color: semantic.borderSubtle, height: 1),
+                Expanded(
+                  child: ListView.builder(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.xs,
+                      vertical: AppSpacing.xs,
+                    ),
+                    itemCount: AppDestination.values.length,
+                    itemBuilder: (context, idx) {
+                      return _DesktopSidebarItem(
+                        destination: AppDestination.values[idx],
+                        expanded: showExpanded,
+                        selected: idx == selectedIndex,
+                        onTap: () => onSelect(idx),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -578,9 +638,12 @@ class _DesktopSidebarItemState extends State<_DesktopSidebarItem> {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 borderRadius: AppRadii.controlRadius,
-                border: _isFocused
-                    ? Border.all(color: scheme.primary, width: 2.5)
-                    : null,
+                border: Border.all(
+                  color: _isFocused
+                      ? (selected ? scheme.onPrimaryContainer : scheme.primary)
+                      : Colors.transparent,
+                  width: 2.5,
+                ),
               ),
               child: Material(
                 color: selected ? scheme.primaryContainer : Colors.transparent,
@@ -613,10 +676,12 @@ class _DesktopSidebarItemState extends State<_DesktopSidebarItem> {
                             if (expanded) ...[
                               const SizedBox(width: AppSpacing.sm),
                               Expanded(
+                                flex: 3,
                                 child: Text(
                                   dest.label,
                                   maxLines: 2,
                                   softWrap: true,
+                                  overflow: TextOverflow.ellipsis,
                                   style: Theme.of(context).textTheme.bodyMedium
                                       ?.copyWith(
                                         fontWeight: selected
@@ -630,14 +695,22 @@ class _DesktopSidebarItemState extends State<_DesktopSidebarItem> {
                               ),
                               if (dest.shortcutHint.isNotEmpty) ...[
                                 const SizedBox(width: AppSpacing.xxs),
-                                Text(
-                                  dest.shortcutHint,
-                                  style: Theme.of(context).textTheme.labelMedium
-                                      ?.copyWith(
-                                        color: selected
-                                            ? scheme.onPrimaryContainer
-                                            : scheme.onSurfaceVariant,
-                                      ),
+                                Flexible(
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: Alignment.centerRight,
+                                    child: Text(
+                                      dest.shortcutHint,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelMedium
+                                          ?.copyWith(
+                                            color: selected
+                                                ? scheme.onPrimaryContainer
+                                                : scheme.onSurfaceVariant,
+                                          ),
+                                    ),
+                                  ),
                                 ),
                               ],
                             ],

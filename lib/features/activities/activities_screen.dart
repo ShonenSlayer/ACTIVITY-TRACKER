@@ -29,7 +29,9 @@ class _ActivitiesScreenState extends ConsumerState<ActivitiesScreen> {
 
   ActivityKind _quickKind = ActivityKind.habit;
   MeasurementKind _quickMeasurementKind = MeasurementKind.boolean;
-  String? _quickError;
+  String? _quickTitleError;
+  String? _quickUnitError;
+  String? _quickTargetError;
 
   @override
   void dispose() {
@@ -228,12 +230,21 @@ class _ActivitiesScreenState extends ConsumerState<ActivitiesScreen> {
         children: [
           Semantics(
             header: true,
+            headingLevel: 2,
             child: Text(
               'Quick Create',
               style: Theme.of(context).textTheme.titleMedium,
             ),
           ),
           const SizedBox(height: AppSpacing.xs),
+          Semantics(
+            container: true,
+            liveRegion: true,
+            label:
+                '${_quickTitleError ?? ''} ${_quickUnitError ?? ''} ${_quickTargetError ?? ''}'
+                    .trim(),
+            child: const SizedBox.shrink(),
+          ),
           Wrap(
             spacing: AppSpacing.xs,
             runSpacing: AppSpacing.xs,
@@ -245,7 +256,7 @@ class _ActivitiesScreenState extends ConsumerState<ActivitiesScreen> {
                   label: 'Activity Title *',
                   controller: _quickTitleCtrl,
                   hintText: 'e.g. Morning Reading',
-                  errorText: _quickError,
+                  errorText: _quickTitleError,
                 ),
               ),
               SizedBox(
@@ -277,6 +288,11 @@ class _ActivitiesScreenState extends ConsumerState<ActivitiesScreen> {
                     if (v != null) {
                       setState(() {
                         _quickMeasurementKind = v;
+                        _quickUnitError = null;
+                        if (v == MeasurementKind.boolean) {
+                          _quickTargetCtrl.clear();
+                          _quickTargetError = null;
+                        }
                         _quickUnitCtrl.text = switch (v) {
                           MeasurementKind.boolean => 'done',
                           MeasurementKind.duration => 'min',
@@ -297,6 +313,7 @@ class _ActivitiesScreenState extends ConsumerState<ActivitiesScreen> {
                 child: AppTextInput(
                   label: 'Unit *',
                   controller: _quickUnitCtrl,
+                  errorText: _quickUnitError,
                 ),
               ),
               if (_quickMeasurementKind != MeasurementKind.boolean)
@@ -305,6 +322,7 @@ class _ActivitiesScreenState extends ConsumerState<ActivitiesScreen> {
                   child: AppTextInput(
                     label: 'Target',
                     controller: _quickTargetCtrl,
+                    errorText: _quickTargetError,
                   ),
                 ),
               AppPrimaryButton(
@@ -322,24 +340,38 @@ class _ActivitiesScreenState extends ConsumerState<ActivitiesScreen> {
   Future<void> _submitQuickCreate(ActivitiesController notifier) async {
     final title = _quickTitleCtrl.text.trim();
     final unit = _quickUnitCtrl.text.trim();
+    String? titleErr;
+    String? unitErr;
+    String? targetErr;
     if (title.isEmpty) {
-      setState(() => _quickError = 'Title is required.');
-      return;
+      titleErr = 'Title is required.';
     }
     if (unit.isEmpty) {
-      setState(() => _quickError = 'Unit is required.');
-      return;
+      unitErr = 'Unit is required.';
     }
     double? target;
-    final rawTarget = _quickTargetCtrl.text.trim();
-    if (rawTarget.isNotEmpty) {
-      target = double.tryParse(rawTarget);
-      if (target == null || target < 0) {
-        setState(() => _quickError = 'Target must be a non-negative number.');
-        return;
+    if (_quickMeasurementKind != MeasurementKind.boolean) {
+      final rawTarget = _quickTargetCtrl.text.trim();
+      if (rawTarget.isNotEmpty) {
+        target = double.tryParse(rawTarget);
+        if (target == null || target < 0) {
+          targetErr = 'Target must be a non-negative number.';
+        }
       }
     }
-    setState(() => _quickError = null);
+    if (titleErr != null || unitErr != null || targetErr != null) {
+      setState(() {
+        _quickTitleError = titleErr;
+        _quickUnitError = unitErr;
+        _quickTargetError = targetErr;
+      });
+      return;
+    }
+    setState(() {
+      _quickTitleError = null;
+      _quickUnitError = null;
+      _quickTargetError = null;
+    });
 
     final created = await notifier.quickCreate(
       title: title,

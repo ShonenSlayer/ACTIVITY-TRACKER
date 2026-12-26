@@ -539,6 +539,15 @@ class _ReviewPlayerCardState extends State<_ReviewPlayerCard> {
 
   KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
+    if (!widget.answerRevealed &&
+        event.logicalKey == LogicalKeyboardKey.space) {
+      final primary = FocusManager.instance.primaryFocus;
+      if (primary == _revealFocus || primary == _cardScope) {
+        widget.onReveal();
+        return KeyEventResult.handled;
+      }
+      return KeyEventResult.ignored;
+    }
     if (widget.answerRevealed) {
       switch (event.logicalKey) {
         case LogicalKeyboardKey.digit1:
@@ -622,13 +631,11 @@ class _ReviewPlayerCardState extends State<_ReviewPlayerCard> {
                 spacing: AppSpacing.sm,
                 runSpacing: AppSpacing.xs,
                 children: [
-                  Focus(
+                  AppPrimaryButton(
                     focusNode: _revealFocus,
-                    child: AppPrimaryButton(
-                      label: 'Show Answer',
-                      icon: Icons.visibility_outlined,
-                      onPressed: widget.onReveal,
-                    ),
+                    label: 'Show Answer',
+                    icon: Icons.visibility_outlined,
+                    onPressed: widget.onReveal,
                   ),
                   AppSecondaryButton(
                     label: 'Previous',
@@ -638,27 +645,20 @@ class _ReviewPlayerCardState extends State<_ReviewPlayerCard> {
                 ],
               )
             else ...[
-              Semantics(
-                container: true,
-                liveRegion: true,
-                child: Text(
-                  widget.card.backMarkdown,
-                  style: Theme.of(context).textTheme.bodyLarge,
-                ),
+              Text(
+                widget.card.backMarkdown,
+                style: Theme.of(context).textTheme.bodyLarge,
               ),
               const SizedBox(height: AppSpacing.md),
               Wrap(
                 spacing: AppSpacing.xs,
                 runSpacing: AppSpacing.xs,
                 children: [
-                  Focus(
+                  AppSecondaryButton(
                     focusNode: _firstRatingFocus,
-                    child: AppSecondaryButton(
-                      label: 'Again (1)',
-                      icon: Icons.replay,
-                      onPressed: () =>
-                          widget.onRate(FlashcardReviewRating.again),
-                    ),
+                    label: 'Again (1)',
+                    icon: Icons.replay,
+                    onPressed: () => widget.onRate(FlashcardReviewRating.again),
                   ),
                   AppSecondaryButton(
                     label: 'Hard (2)',

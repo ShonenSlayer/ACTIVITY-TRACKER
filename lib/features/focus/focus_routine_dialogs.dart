@@ -600,40 +600,34 @@ class _RoutineTemplateDialogState
                             '${i + 1}. ${_steps[i].title} (${_steps[i].kind.name}, ${_steps[i].estimatedMinutes}m${_steps[i].isOptional ? ', Optional' : ''})',
                           ),
                           if (i > 0)
-                            Semantics(
-                              label:
+                            AppSecondaryButton(
+                              label: 'Up',
+                              semanticLabel:
                                   'Move step ${i + 1} (${_steps[i].title}) up',
-                              child: AppSecondaryButton(
-                                label: 'Up',
-                                onPressed: () {
-                                  setState(() {
-                                    final item = _steps.removeAt(i);
-                                    _steps.insert(i - 1, item);
-                                  });
-                                },
-                              ),
+                              onPressed: () {
+                                setState(() {
+                                  final item = _steps.removeAt(i);
+                                  _steps.insert(i - 1, item);
+                                });
+                              },
                             ),
                           if (i < _steps.length - 1)
-                            Semantics(
-                              label:
+                            AppSecondaryButton(
+                              label: 'Down',
+                              semanticLabel:
                                   'Move step ${i + 1} (${_steps[i].title}) down',
-                              child: AppSecondaryButton(
-                                label: 'Down',
-                                onPressed: () {
-                                  setState(() {
-                                    final item = _steps.removeAt(i);
-                                    _steps.insert(i + 1, item);
-                                  });
-                                },
-                              ),
+                              onPressed: () {
+                                setState(() {
+                                  final item = _steps.removeAt(i);
+                                  _steps.insert(i + 1, item);
+                                });
+                              },
                             ),
-                          Semantics(
-                            label: 'Remove step ${i + 1} (${_steps[i].title})',
-                            child: AppSecondaryButton(
-                              label: 'Remove',
-                              onPressed: () =>
-                                  setState(() => _steps.removeAt(i)),
-                            ),
+                          AppSecondaryButton(
+                            label: 'Remove',
+                            semanticLabel:
+                                'Remove step ${i + 1} (${_steps[i].title})',
+                            onPressed: () => setState(() => _steps.removeAt(i)),
                           ),
                         ],
                       ),

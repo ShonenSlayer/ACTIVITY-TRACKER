@@ -29,6 +29,8 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
   final _notesCtrl = TextEditingController();
   final _focusMinCtrl = TextEditingController(text: '25');
   final _breakMinCtrl = TextEditingController(text: '5');
+  final _distractionToggleFocus = FocusNode();
+  final _sessionActionFocus = FocusNode();
   FocusTimerMode _timerMode = FocusTimerMode.countdown;
   String? _selectedPresetId;
   String? _categoryId;
@@ -42,7 +44,15 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
     _notesCtrl.dispose();
     _focusMinCtrl.dispose();
     _breakMinCtrl.dispose();
+    _distractionToggleFocus.dispose();
+    _sessionActionFocus.dispose();
     super.dispose();
+  }
+
+  void _requestFocusPostFrame(FocusNode node) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) node.requestFocus();
+    });
   }
 
   @override
@@ -210,9 +220,13 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
                   ),
                 ),
               AppSecondaryButton(
+                focusNode: _distractionToggleFocus,
                 label: 'Exit Focus View',
                 icon: Icons.fullscreen_exit_outlined,
-                onPressed: () => notifier.toggleDistractionFree(false),
+                onPressed: () {
+                  notifier.toggleDistractionFree(false);
+                  _requestFocusPostFrame(_distractionToggleFocus);
+                },
               ),
             ],
           ),
@@ -607,9 +621,13 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
             children: [
               _buildSessionControls(context, notifier, session),
               AppSecondaryButton(
+                focusNode: _distractionToggleFocus,
                 label: 'Distraction-Free View',
                 icon: Icons.center_focus_strong_outlined,
-                onPressed: () => notifier.toggleDistractionFree(true),
+                onPressed: () {
+                  notifier.toggleDistractionFree(true);
+                  _requestFocusPostFrame(_distractionToggleFocus);
+                },
               ),
               FilterChip(
                 label: const Text('Completion Chime'),
@@ -645,15 +663,21 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
       children: [
         if (session.status == FocusSessionStatus.active) ...[
           AppSecondaryButton(
+            focusNode: _sessionActionFocus,
             label: 'Pause Focus',
             icon: Icons.pause_outlined,
-            onPressed: () => notifier.pauseFocusSession(session.id),
+            onPressed: () async {
+              await notifier.pauseFocusSession(session.id);
+              if (mounted) _requestFocusPostFrame(_sessionActionFocus);
+            },
           ),
           AppSecondaryButton(
             label: 'Take Break',
             icon: Icons.coffee_outlined,
-            onPressed: () =>
-                notifier.pauseFocusSession(session.id, startBreak: true),
+            onPressed: () async {
+              await notifier.pauseFocusSession(session.id, startBreak: true);
+              if (mounted) _requestFocusPostFrame(_sessionActionFocus);
+            },
           ),
           AppPrimaryButton(
             label: 'Finish Session',
@@ -667,14 +691,21 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
           ),
         ] else if (session.isOnBreak) ...[
           AppPrimaryButton(
+            focusNode: _sessionActionFocus,
             label: 'Resume Focus',
             icon: Icons.play_arrow_outlined,
-            onPressed: () => notifier.resumeFocusSession(session.id),
+            onPressed: () async {
+              await notifier.resumeFocusSession(session.id);
+              if (mounted) _requestFocusPostFrame(_sessionActionFocus);
+            },
           ),
           AppSecondaryButton(
             label: 'End Break',
             icon: Icons.stop_outlined,
-            onPressed: () => notifier.endBreakForSession(session.id),
+            onPressed: () async {
+              await notifier.endBreakForSession(session.id);
+              if (mounted) _requestFocusPostFrame(_sessionActionFocus);
+            },
           ),
           AppSecondaryButton(
             label: 'Finish Session',
@@ -688,14 +719,21 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
           ),
         ] else ...[
           AppPrimaryButton(
+            focusNode: _sessionActionFocus,
             label: 'Resume Focus',
             icon: Icons.play_arrow_outlined,
-            onPressed: () => notifier.resumeFocusSession(session.id),
+            onPressed: () async {
+              await notifier.resumeFocusSession(session.id);
+              if (mounted) _requestFocusPostFrame(_sessionActionFocus);
+            },
           ),
           AppSecondaryButton(
             label: 'Start Break',
             icon: Icons.coffee_outlined,
-            onPressed: () => notifier.startBreakForSession(session.id),
+            onPressed: () async {
+              await notifier.startBreakForSession(session.id);
+              if (mounted) _requestFocusPostFrame(_sessionActionFocus);
+            },
           ),
           AppSecondaryButton(
             label: 'Finish Session',
@@ -1267,41 +1305,34 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
                   s.status != RoutineStepRunStatus.skipped) ...[
                 AppPrimaryButton(
                   label: 'Complete Step',
+                  semanticLabel: 'Complete step ${s.titleSnapshot}',
                   onPressed: () => notifier.completeStepInRun(run.id, s.id),
                 ),
-                Semantics(
-                  label: 'Skip step ${s.titleSnapshot}',
-                  child: AppSecondaryButton(
-                    label: 'Skip Step',
-                    onPressed: () => notifier.skipStepInRun(run.id, s.id),
-                  ),
+                AppSecondaryButton(
+                  label: 'Skip Step',
+                  semanticLabel: 'Skip step ${s.titleSnapshot}',
+                  onPressed: () => notifier.skipStepInRun(run.id, s.id),
                 ),
-                Semantics(
-                  label: 'Focus on step ${s.titleSnapshot}',
-                  child: AppSecondaryButton(
-                    label: 'Focus Step',
-                    icon: Icons.timer_outlined,
-                    onPressed: () => notifier.launchFocusForStep(run.id, s.id),
-                  ),
+                AppSecondaryButton(
+                  label: 'Focus Step',
+                  semanticLabel: 'Focus on step ${s.titleSnapshot}',
+                  icon: Icons.timer_outlined,
+                  onPressed: () => notifier.launchFocusForStep(run.id, s.id),
                 ),
               ],
               if (index > 0)
-                Semantics(
-                  label: 'Move step ${s.titleSnapshot} up',
-                  child: AppSecondaryButton(
-                    label: 'Move Up',
-                    onPressed: () =>
-                        notifier.reorderRunSteps(run.id, index, index - 1),
-                  ),
+                AppSecondaryButton(
+                  label: 'Move Up',
+                  semanticLabel: 'Move step ${s.titleSnapshot} up',
+                  onPressed: () =>
+                      notifier.reorderRunSteps(run.id, index, index - 1),
                 ),
               if (index < run.steps.length - 1)
-                Semantics(
-                  label: 'Move step ${s.titleSnapshot} down',
-                  child: AppSecondaryButton(
-                    label: 'Move Down',
-                    onPressed: () =>
-                        notifier.reorderRunSteps(run.id, index, index + 1),
-                  ),
+                AppSecondaryButton(
+                  label: 'Move Down',
+                  semanticLabel: 'Move step ${s.titleSnapshot} down',
+                  onPressed: () =>
+                      notifier.reorderRunSteps(run.id, index, index + 1),
                 ),
               if (linkedRoute != null)
                 AppSecondaryButton(
@@ -1455,6 +1486,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
                     children: [
                       AppSecondaryButton(
                         label: 'Correct Duration',
+                        semanticLabel: 'Correct Duration: ${s.title}',
                         icon: Icons.edit_note_outlined,
                         onPressed: () => showFocusManualCorrectionDialog(
                           context: context,
@@ -1465,6 +1497,8 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
                         label: s.lifecycle.archivedAtUtc == null
                             ? 'Archive'
                             : 'Restore',
+                        semanticLabel:
+                            '${s.lifecycle.archivedAtUtc == null ? 'Archive' : 'Restore'}: ${s.title}',
                         onPressed: () => notifier.archiveSession(
                           s.id,
                           s.lifecycle.archivedAtUtc == null,
@@ -1472,6 +1506,7 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
                       ),
                       AppSecondaryButton(
                         label: 'Delete',
+                        semanticLabel: 'Delete focus session: ${s.title}',
                         icon: Icons.delete_outline,
                         onPressed: () async {
                           final ok = await showAppConfirmDialog(
@@ -1594,11 +1629,13 @@ class _FocusScreenState extends ConsumerState<FocusScreen> {
                   children: [
                     AppSecondaryButton(
                       label: 'Edit',
+                      semanticLabel: 'Edit preset: ${p.name}',
                       onPressed: () =>
                           showFocusPresetDialog(context: context, existing: p),
                     ),
                     AppSecondaryButton(
                       label: 'Delete',
+                      semanticLabel: 'Delete preset: ${p.name}',
                       onPressed: () => notifier.deletePreset(p.id),
                     ),
                   ],

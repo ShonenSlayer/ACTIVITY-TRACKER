@@ -26,6 +26,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
   final _searchCtrl = TextEditingController();
   final _titleCtrl = TextEditingController();
   final _bodyCtrl = TextEditingController();
+  final _bodyFocus = FocusNode();
   final _moodCtrl = TextEditingController();
 
   String? _loadedNoteId;
@@ -45,6 +46,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
     _searchCtrl.dispose();
     _titleCtrl.dispose();
     _bodyCtrl.dispose();
+    _bodyFocus.dispose();
     _moodCtrl.dispose();
     super.dispose();
   }
@@ -860,6 +862,15 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
       color: isSelected
           ? Theme.of(context).colorScheme.primaryContainer.withAlpha(70)
           : null,
+      shape: RoundedRectangleBorder(
+        borderRadius: AppRadii.cardRadius,
+        side: BorderSide(
+          color: isSelected
+              ? Theme.of(context).colorScheme.primary
+              : Colors.transparent,
+          width: isSelected ? 2 : 0,
+        ),
+      ),
       margin: const EdgeInsets.only(bottom: 8),
       child: InkWell(
         onTap: () => notifier.selectNote(note.id),
@@ -943,7 +954,9 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
                 children: [
                   if (!isTrash) ...[
                     IconButton(
-                      tooltip: note.isPinned ? 'Unpin' : 'Pin note',
+                      tooltip: note.isPinned
+                          ? 'Unpin ${note.title}'
+                          : 'Pin ${note.title}',
                       icon: Icon(
                         note.isPinned
                             ? Icons.push_pin
@@ -960,8 +973,8 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
                     ),
                     IconButton(
                       tooltip: note.isTemplate
-                          ? 'Use Template'
-                          : 'Duplicate Note',
+                          ? 'Use Template: ${note.title}'
+                          : 'Duplicate ${note.title}',
                       icon: const Icon(Icons.copy_outlined, size: 18),
                       onPressed: () => notifier.duplicateSelectedNote(
                         note,
@@ -970,8 +983,8 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
                     ),
                     IconButton(
                       tooltip: note.lifecycle.archivedAtUtc != null
-                          ? 'Unarchive'
-                          : 'Archive',
+                          ? 'Unarchive ${note.title}'
+                          : 'Archive ${note.title}',
                       icon: Icon(
                         note.lifecycle.archivedAtUtc != null
                             ? Icons.unarchive_outlined
@@ -984,13 +997,14 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Move to Trash',
+                      tooltip: 'Move ${note.title} to Trash',
                       icon: const Icon(Icons.delete_outline, size: 18),
                       onPressed: () => notifier.moveToTrash(note),
                     ),
                   ] else ...[
                     AppSecondaryButton(
                       label: 'Restore',
+                      semanticLabel: 'Restore ${note.title}',
                       icon: Icons.restore_from_trash,
                       onPressed: () => notifier.restoreFromTrash(note),
                     ),
@@ -1049,6 +1063,12 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
       );
     }
 
+    void wrapIfBodyFocused(String left, String right) {
+      if (_bodyFocus.hasFocus) {
+        _wrapSelection(note, left, right);
+      }
+    }
+
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.keyS, control: true):
@@ -1056,13 +1076,13 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
         const SingleActivator(LogicalKeyboardKey.keyS, meta: true):
             saveShortcut,
         const SingleActivator(LogicalKeyboardKey.keyB, control: true): () =>
-            _wrapSelection(note, '**', '**'),
+            wrapIfBodyFocused('**', '**'),
         const SingleActivator(LogicalKeyboardKey.keyB, meta: true): () =>
-            _wrapSelection(note, '**', '**'),
+            wrapIfBodyFocused('**', '**'),
         const SingleActivator(LogicalKeyboardKey.keyI, control: true): () =>
-            _wrapSelection(note, '*', '*'),
+            wrapIfBodyFocused('*', '*'),
         const SingleActivator(LogicalKeyboardKey.keyI, meta: true): () =>
-            _wrapSelection(note, '*', '*'),
+            wrapIfBodyFocused('*', '*'),
       },
       child: AppCard(
         child: Column(
@@ -1512,6 +1532,7 @@ class _NotesScreenState extends ConsumerState<NotesScreen> {
   ) {
     final editorField = TextField(
       controller: _bodyCtrl,
+      focusNode: _bodyFocus,
       enabled: !isTrash,
       minLines: 10,
       maxLines: 18,

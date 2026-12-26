@@ -289,99 +289,103 @@ class DatabaseSecurityCard extends ConsumerWidget {
     try {
       await showDialog<void>(
         context: context,
+        barrierDismissible: false,
         builder: (ctx) => StatefulBuilder(
-          builder: (ctx, setModalState) => AlertDialog(
-            scrollable: true,
-            title: const Text('Encrypt Existing Local Database'),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Creates an atomic pre-encryption snapshot before converting '
-                  'local SQLite storage to SQLite3MultipleCiphers encryption.',
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                DropdownButtonFormField<DbProtectionMode>(
-                  initialValue: mode,
-                  isExpanded: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Key Protection Mode',
-                    border: OutlineInputBorder(),
+          builder: (ctx, setModalState) => PopScope(
+            canPop: !busy,
+            child: AlertDialog(
+              scrollable: true,
+              title: const Text('Encrypt Existing Local Database'),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Creates an atomic pre-encryption snapshot before converting '
+                    'local SQLite storage to SQLite3MultipleCiphers encryption.',
                   ),
-                  items: [
-                    if (security.osKeyProtectorAvailable)
+                  const SizedBox(height: AppSpacing.sm),
+                  DropdownButtonFormField<DbProtectionMode>(
+                    initialValue: mode,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Key Protection Mode',
+                      border: OutlineInputBorder(),
+                    ),
+                    items: [
+                      if (security.osKeyProtectorAvailable)
+                        const DropdownMenuItem(
+                          value: DbProtectionMode.osProtected,
+                          child: Text('OS-Protected Keychain (Windows DPAPI)'),
+                        ),
                       const DropdownMenuItem(
-                        value: DbProtectionMode.osProtected,
-                        child: Text('OS-Protected Keychain (Windows DPAPI)'),
+                        value: DbProtectionMode.passphrase,
+                        child: Text('Custom Passphrase Lock (PBKDF2 + GCM)'),
                       ),
-                    const DropdownMenuItem(
-                      value: DbProtectionMode.passphrase,
-                      child: Text('Custom Passphrase Lock (PBKDF2 + GCM)'),
+                    ],
+                    onChanged: busy
+                        ? null
+                        : (v) {
+                            if (v != null) {
+                              setModalState(() {
+                                mode = v;
+                                error = null;
+                                passError = null;
+                                confirmError = null;
+                              });
+                            }
+                          },
+                  ),
+                  if (mode == DbProtectionMode.passphrase) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    _buildDialogSecretField(
+                      controller: passCtrl,
+                      focusNode: passFocus,
+                      labelText: 'Passphrase (min 8 chars)',
+                      obscure: obscurePass,
+                      onToggleObscure: () =>
+                          setModalState(() => obscurePass = !obscurePass),
+                      toggleNoun: 'passphrase',
+                      errorText: passError,
+                      textInputAction: TextInputAction.next,
+                      onSubmitted: (_) => confirmFocus.requestFocus(),
+                      onChanged: () => setModalState(() {
+                        error = null;
+                        passError = null;
+                      }),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    _buildDialogSecretField(
+                      controller: confirmCtrl,
+                      focusNode: confirmFocus,
+                      labelText: 'Confirm Passphrase',
+                      obscure: obscureConfirm,
+                      onToggleObscure: () =>
+                          setModalState(() => obscureConfirm = !obscureConfirm),
+                      toggleNoun: 'confirmation passphrase',
+                      errorText: confirmError,
+                      textInputAction: TextInputAction.done,
+                      onSubmitted: (_) => submit(ctx, setModalState),
+                      onChanged: () => setModalState(() {
+                        error = null;
+                        confirmError = null;
+                      }),
                     ),
                   ],
-                  onChanged: busy
-                      ? null
-                      : (v) {
-                          if (v != null) {
-                            setModalState(() {
-                              mode = v;
-                              error = null;
-                              passError = null;
-                              confirmError = null;
-                            });
-                          }
-                        },
-                ),
-                if (mode == DbProtectionMode.passphrase) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  _buildDialogSecretField(
-                    controller: passCtrl,
-                    focusNode: passFocus,
-                    labelText: 'Passphrase (min 8 chars)',
-                    obscure: obscurePass,
-                    onToggleObscure: () =>
-                        setModalState(() => obscurePass = !obscurePass),
-                    toggleNoun: 'passphrase',
-                    errorText: passError,
-                    textInputAction: TextInputAction.next,
-                    onSubmitted: (_) => confirmFocus.requestFocus(),
-                    onChanged: () => setModalState(() {
-                      error = null;
-                      passError = null;
-                    }),
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  _buildDialogSecretField(
-                    controller: confirmCtrl,
-                    focusNode: confirmFocus,
-                    labelText: 'Confirm Passphrase',
-                    obscure: obscureConfirm,
-                    onToggleObscure: () =>
-                        setModalState(() => obscureConfirm = !obscureConfirm),
-                    toggleNoun: 'confirmation passphrase',
-                    errorText: confirmError,
-                    textInputAction: TextInputAction.done,
-                    onSubmitted: (_) => submit(ctx, setModalState),
-                    onChanged: () => setModalState(() {
-                      error = null;
-                      confirmError = null;
-                    }),
-                  ),
+                  _buildDialogErrorRegion(ctx, error),
                 ],
-                _buildDialogErrorRegion(ctx, error),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: busy ? null : () => Navigator.of(ctx).pop(),
+                  child: const Text('Cancel'),
+                ),
+                FilledButton(
+                  onPressed: busy ? null : () => submit(ctx, setModalState),
+                  child: Text(busy ? 'Encrypting...' : 'Encrypt Database'),
+                ),
               ],
             ),
-            actions: [
-              TextButton(
-                onPressed: busy ? null : () => Navigator.of(ctx).pop(),
-                child: const Text('Cancel'),
-              ),
-              FilledButton(
-                onPressed: busy ? null : () => submit(ctx, setModalState),
-                child: Text(busy ? 'Encrypting...' : 'Encrypt Database'),
-              ),
-            ],
           ),
         ),
       );
@@ -472,94 +476,98 @@ class DatabaseSecurityCard extends ConsumerWidget {
     try {
       await showDialog<void>(
         context: context,
+        barrierDismissible: false,
         builder: (ctx) => StatefulBuilder(
-          builder: (ctx, setModalState) => AlertDialog(
-            scrollable: true,
-            title: const Text('Update Key Protection Mode'),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                DropdownButtonFormField<DbProtectionMode>(
-                  initialValue: mode,
-                  isExpanded: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Key Protection Mode',
-                    border: OutlineInputBorder(),
-                  ),
-                  items: [
-                    if (security.osKeyProtectorAvailable)
+          builder: (ctx, setModalState) => PopScope(
+            canPop: !busy,
+            child: AlertDialog(
+              scrollable: true,
+              title: const Text('Update Key Protection Mode'),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  DropdownButtonFormField<DbProtectionMode>(
+                    initialValue: mode,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Key Protection Mode',
+                      border: OutlineInputBorder(),
+                    ),
+                    items: [
+                      if (security.osKeyProtectorAvailable)
+                        const DropdownMenuItem(
+                          value: DbProtectionMode.osProtected,
+                          child: Text('OS-Protected Keychain (Windows DPAPI)'),
+                        ),
                       const DropdownMenuItem(
-                        value: DbProtectionMode.osProtected,
-                        child: Text('OS-Protected Keychain (Windows DPAPI)'),
+                        value: DbProtectionMode.passphrase,
+                        child: Text('Custom Passphrase Lock (PBKDF2 + GCM)'),
                       ),
-                    const DropdownMenuItem(
-                      value: DbProtectionMode.passphrase,
-                      child: Text('Custom Passphrase Lock (PBKDF2 + GCM)'),
+                    ],
+                    onChanged: busy
+                        ? null
+                        : (v) {
+                            if (v != null) {
+                              setModalState(() {
+                                mode = v;
+                                error = null;
+                                passError = null;
+                                confirmError = null;
+                              });
+                            }
+                          },
+                  ),
+                  if (mode == DbProtectionMode.passphrase) ...[
+                    const SizedBox(height: AppSpacing.sm),
+                    _buildDialogSecretField(
+                      controller: passCtrl,
+                      focusNode: passFocus,
+                      labelText: 'New Passphrase (min 8 chars)',
+                      obscure: obscurePass,
+                      onToggleObscure: () =>
+                          setModalState(() => obscurePass = !obscurePass),
+                      toggleNoun: 'new passphrase',
+                      errorText: passError,
+                      textInputAction: TextInputAction.next,
+                      onSubmitted: (_) => confirmFocus.requestFocus(),
+                      onChanged: () => setModalState(() {
+                        error = null;
+                        passError = null;
+                      }),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    _buildDialogSecretField(
+                      controller: confirmCtrl,
+                      focusNode: confirmFocus,
+                      labelText: 'Confirm Passphrase',
+                      obscure: obscureConfirm,
+                      onToggleObscure: () =>
+                          setModalState(() => obscureConfirm = !obscureConfirm),
+                      toggleNoun: 'confirmation passphrase',
+                      errorText: confirmError,
+                      textInputAction: TextInputAction.done,
+                      onSubmitted: (_) => submit(ctx, setModalState),
+                      onChanged: () => setModalState(() {
+                        error = null;
+                        confirmError = null;
+                      }),
                     ),
                   ],
-                  onChanged: busy
-                      ? null
-                      : (v) {
-                          if (v != null) {
-                            setModalState(() {
-                              mode = v;
-                              error = null;
-                              passError = null;
-                              confirmError = null;
-                            });
-                          }
-                        },
-                ),
-                if (mode == DbProtectionMode.passphrase) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  _buildDialogSecretField(
-                    controller: passCtrl,
-                    focusNode: passFocus,
-                    labelText: 'New Passphrase (min 8 chars)',
-                    obscure: obscurePass,
-                    onToggleObscure: () =>
-                        setModalState(() => obscurePass = !obscurePass),
-                    toggleNoun: 'new passphrase',
-                    errorText: passError,
-                    textInputAction: TextInputAction.next,
-                    onSubmitted: (_) => confirmFocus.requestFocus(),
-                    onChanged: () => setModalState(() {
-                      error = null;
-                      passError = null;
-                    }),
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  _buildDialogSecretField(
-                    controller: confirmCtrl,
-                    focusNode: confirmFocus,
-                    labelText: 'Confirm Passphrase',
-                    obscure: obscureConfirm,
-                    onToggleObscure: () =>
-                        setModalState(() => obscureConfirm = !obscureConfirm),
-                    toggleNoun: 'confirmation passphrase',
-                    errorText: confirmError,
-                    textInputAction: TextInputAction.done,
-                    onSubmitted: (_) => submit(ctx, setModalState),
-                    onChanged: () => setModalState(() {
-                      error = null;
-                      confirmError = null;
-                    }),
-                  ),
+                  _buildDialogErrorRegion(ctx, error),
                 ],
-                _buildDialogErrorRegion(ctx, error),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: busy ? null : () => Navigator.of(ctx).pop(),
+                  child: const Text('Cancel'),
+                ),
+                FilledButton(
+                  onPressed: busy ? null : () => submit(ctx, setModalState),
+                  child: Text(busy ? 'Saving...' : 'Save Protection Mode'),
+                ),
               ],
             ),
-            actions: [
-              TextButton(
-                onPressed: busy ? null : () => Navigator.of(ctx).pop(),
-                child: const Text('Cancel'),
-              ),
-              FilledButton(
-                onPressed: busy ? null : () => submit(ctx, setModalState),
-                child: Text(busy ? 'Saving...' : 'Save Protection Mode'),
-              ),
-            ],
           ),
         ),
       );

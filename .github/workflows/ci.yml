@@ -44,6 +44,9 @@ jobs:
       - name: Run full automated test suite
         run: flutter test --no-pub --coverage -r expanded
 
+      - name: Run Web Chrome DDC smoke tests (POSIX path safety per ADR-0013 / B05)
+        run: flutter test --no-pub --platform chrome -r expanded test/widget_test.dart test/unit/domain_foundation_test.dart test/widget/web_accessibility_smoke_test.dart
+
       - name: Validate encryption_poc package independently
         working-directory: poc/encryption_poc
         run: |

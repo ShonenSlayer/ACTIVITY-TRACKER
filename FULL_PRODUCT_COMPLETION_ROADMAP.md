@@ -88,16 +88,14 @@
 
 ---
 
-### Batch `B05` — Complete Accessibility Verification & Chrome DDC Resolution
+### Batch `B05` — Complete Accessibility Verification & Chrome DDC Resolution — **PARTIAL (`PHASE_30_B05_COMPLETION_REPORT.md`, Engineering & Web/AT Preparation Complete; Human Audio Walkthrough & Upstream Windows DDC Pending)**
 - **Requirement IDs:** `REQ-NFR-07`, `REQ-NFR-08`
-- **Objective:** Execute full human interactive **Windows Narrator & NVDA** accessibility walkthrough across all 12+ destinations, fix any real screen-reader navigation/announcement defects found, and diagnose the Flutter Chrome DDC test-runner timeout (`>40s`).
-- **Existing Implementation:** `accessibility_hardening_test.dart`, `keyboard_accessibility_test.dart`, Chrome `159` & Edge `156` AXTree checks (`headings=2..13`), human Narrator test checklist (`PHASE_22` Section 3.2).
-- **Missing Work:** Human/interactive NVDA & Windows Narrator walkthrough recording exact behavior per module; remediate any focus/announcement bugs discovered (e.g., complex calendar grid announcements, Split Markdown live preview, Kanban card focus retention after move); isolate why `flutter test --platform chrome` stalls (e.g. `sqlite3.wasm` / DDC worker resolution in test harness) and fix or establish `flutter drive`/Playwright Web integration CI test coverage.
-- **Dependencies:** `B02`–`B04` UI changes should land or re-verify after `B05`.
-- **Assigned Agents:** `a11y-specialist` + `qa-automation-lead` + **Human QA Tester (Audio AT)**.
-- **Tests & Checks:** Signed manual AT checklist report + regression widget/CDP tests for every fixed defect + non-hanging Web test runner verification.
-- **Acceptance Criteria:** Full interactive Narrator & NVDA pass across all modules with zero navigation traps or unannounced validation errors.
-- **Completion Evidence:** Completed signed AT test log enabling honest WCAG 2.2 AA readiness evaluation.
+- **Outcome:**
+  1. Closed `2 CRITICAL`, `7 HIGH`, `5 MEDIUM`, & `3 LOW` screen-reader/keyboard findings across 18 `lib/` files plus `4` post-review findings and `3.0x` sidebar overflow; added `test/widget/b05_accessibility_audit_test.dart` & `test/widget/web_accessibility_smoke_test.dart`.
+  2. Isolated Windows Chrome DDC/Wasm test timeout (`>60-100s`) to an upstream Flutter `3.50.3` path separator bug (`flutter_web_platform.dart:510` checking `'canvaskit/'` against Windows backslashes -> HTTP `404`), preserved global Flutter SDK untouched, added Ubuntu Linux CI `--platform chrome` smoke execution in `.github/workflows/ci.yml`, and updated `REQ-NFR-07` honestly to `PARTIALLY_IMPLEMENTED`.
+  3. Confirmed `Narrator.exe` present and `NVDA` absent locally; preserved `REQ-NFR-08` as `IMPLEMENTED_BUT_NOT_VERIFIED` with a complete 12-destination human Narrator + NVDA audio walkthrough checklist and NVDA installation guide in `PHASE_30_B05_COMPLETION_REPORT.md`.
+- **Verification:** `186` formatted (`0` changed), `0` analyzer issues, **`130/130` VM tests**, `encryption_poc` (`2/2`), `poc_harness` (`15/15`), `flutter build web --release` (`83.7s`), live Chrome `159` & Edge `156.0.4314.58` CDP (`alt-app-shell-v5`, `24,300` B offline WAV, `0` console/CSP/external errors) + deep Chromium `AXTree` (`83`->`190` nodes, `12` headings, `26` buttons), and `3/3` independent `APPROVED` reviews (`flutter_a11y_agent`, `security-privacy-eng`, `independent-reviewer`).
+- **Remaining Gap:** Interactive human **Windows Narrator & NVDA** audio pass (`REQ-NFR-08`) plus `ubuntu-latest` CI Chrome DDC run on push (`REQ-NFR-07`).
 
 ---
 

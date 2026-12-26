@@ -318,6 +318,7 @@ class _DataManagementScreenState extends ConsumerState<DataManagementScreen> {
           const AppSectionHeader(
             title: 'Create Backup',
             subtitle: 'Choose Full Application Backup (all data + attachments), Selective Backup, or raw SQLite Snapshot.',
+            headingLevel: 2,
           ),
           const SizedBox(height: AppSpacing.sm),
           DropdownButtonFormField<BackupKind>(
@@ -541,6 +542,7 @@ class _DataManagementScreenState extends ConsumerState<DataManagementScreen> {
           const AppSectionHeader(
             title: 'Verify & Restore Backup',
             subtitle: 'Validate integrity, preview record counts & conflicts, then choose Full Replacement, Merge, or Selective Restore.',
+            headingLevel: 2,
           ),
           const SizedBox(height: AppSpacing.sm),
           if (_adapterInfo.supportsLocalBackupDirectory) ...[
@@ -798,6 +800,7 @@ class _DataManagementScreenState extends ConsumerState<DataManagementScreen> {
           const AppSectionHeader(
             title: 'Portable Exports & CSV Import',
             subtitle: 'Human-readable portability formats (CSV, Markdown, JSON, ICS). Partial exports do not replace full backups.',
+            headingLevel: 2,
           ),
           const SizedBox(height: AppSpacing.sm),
           Wrap(
@@ -1026,6 +1029,7 @@ class _DataManagementScreenState extends ConsumerState<DataManagementScreen> {
           const AppSectionHeader(
             title: 'Auto-Backup Retention & Database Diagnostics',
             subtitle: 'Opt-in background backups preserve your most recent verified snapshot and manual backups.',
+            headingLevel: 2,
           ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
@@ -1160,6 +1164,7 @@ class _DataManagementScreenState extends ConsumerState<DataManagementScreen> {
             title: 'Backup & Restore History',
             subtitle:
                 'Recent local verification, snapshot, and restore events.',
+            headingLevel: 2,
           ),
           const SizedBox(height: AppSpacing.sm),
           if (state.history.isEmpty)

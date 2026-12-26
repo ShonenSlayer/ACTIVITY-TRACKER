@@ -82,7 +82,9 @@ class _ActivityLearningTrackerAppState
       builder: (context, child) {
         final media = MediaQuery.of(context);
         final composedScale =
-            media.textScaler.scale(1.0) * themeSettings.textScale;
+            (media.textScaler.scale(1.0) * themeSettings.textScale)
+                .clamp(0.85, 3.0)
+                .toDouble();
         return MediaQuery(
           data: media.copyWith(
             textScaler: TextScaler.linear(composedScale),

@@ -132,7 +132,8 @@ class _OccurrenceCorrectionDialogState
   late ActivityExecutionStatus _status;
   late final TextEditingController _valueCtrl;
   late final TextEditingController _reasonCtrl;
-  String? _error;
+  String? _valueError;
+  String? _reasonError;
 
   @override
   void initState() {
@@ -191,13 +192,20 @@ class _OccurrenceCorrectionDialogState
             AppTextInput(
               label: 'Corrected Value (${activity.measurement.unit}, optional)',
               controller: _valueCtrl,
+              errorText: _valueError,
             ),
             const SizedBox(height: AppSpacing.sm),
             AppTextInput(
               label: 'Correction Reason (required for audit)',
               controller: _reasonCtrl,
               hintText: 'e.g. Logged wrong unit earlier',
-              errorText: _error,
+              errorText: _reasonError,
+            ),
+            Semantics(
+              container: true,
+              liveRegion: true,
+              label: '${_valueError ?? ''} ${_reasonError ?? ''}'.trim(),
+              child: const SizedBox.shrink(),
             ),
           ],
         ),
@@ -210,24 +218,30 @@ class _OccurrenceCorrectionDialogState
         FilledButton(
           onPressed: () {
             final reason = _reasonCtrl.text.trim();
-            if (reason.isEmpty) {
-              setState(() => _error = 'Reason is required for audit trail.');
-              return;
-            }
+            final reasonErr = reason.isEmpty
+                ? 'Reason is required for audit trail.'
+                : null;
             double? parsed;
+            String? valErr;
             final rawVal = _valueCtrl.text.trim();
             if (rawVal.isNotEmpty) {
               parsed = double.tryParse(rawVal);
               if (parsed == null) {
-                setState(() => _error = 'Corrected value must be numeric.');
-                return;
+                valErr = 'Corrected value must be numeric.';
+              } else {
+                try {
+                  activity.measurement.validateValue(parsed);
+                } catch (e) {
+                  valErr = e.toString();
+                }
               }
-              try {
-                activity.measurement.validateValue(parsed);
-              } catch (e) {
-                setState(() => _error = e.toString());
-                return;
-              }
+            }
+            if (reasonErr != null || valErr != null) {
+              setState(() {
+                _reasonError = reasonErr;
+                _valueError = valErr;
+              });
+              return;
             }
             Navigator.of(context)
                 .pop((status: _status, value: parsed, reason: reason));
@@ -754,6 +768,9 @@ class _TaxonomyManagerDialogState
   final _cfCtrl = TextEditingController();
   String? _parentCategoryId;
   CustomFieldType _cfType = CustomFieldType.text;
+  String? _catError;
+  String? _tagError;
+  String? _cfError;
 
   @override
   void dispose() {
@@ -786,19 +803,34 @@ class _TaxonomyManagerDialogState
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: AppSpacing.xs),
+                Semantics(
+                  container: true,
+                  liveRegion: true,
+                  label:
+                      '${_catError ?? ''} ${_tagError ?? ''} ${_cfError ?? ''}'
+                          .trim(),
+                  child: const SizedBox.shrink(),
+                ),
                 Row(
                   children: [
                     Expanded(
                       child: AppTextInput(
                         label: 'Category Name',
                         controller: _catCtrl,
+                        errorText: _catError,
                       ),
                     ),
                     const SizedBox(width: AppSpacing.xs),
                     AppSecondaryButton(
                       label: 'Add Category',
                       onPressed: () async {
-                        if (_catCtrl.text.trim().isEmpty) return;
+                        if (_catCtrl.text.trim().isEmpty) {
+                          setState(
+                            () => _catError = 'Category name is required.',
+                          );
+                          return;
+                        }
+                        setState(() => _catError = null);
                         await notifier.createCategory(
                           name: _catCtrl.text,
                           parentId: _parentCategoryId,
@@ -839,13 +871,18 @@ class _TaxonomyManagerDialogState
                       child: AppTextInput(
                         label: 'Tag Name',
                         controller: _tagCtrl,
+                        errorText: _tagError,
                       ),
                     ),
                     const SizedBox(width: AppSpacing.xs),
                     AppSecondaryButton(
                       label: 'Add Tag',
                       onPressed: () async {
-                        if (_tagCtrl.text.trim().isEmpty) return;
+                        if (_tagCtrl.text.trim().isEmpty) {
+                          setState(() => _tagError = 'Tag name is required.');
+                          return;
+                        }
+                        setState(() => _tagError = null);
                         await notifier.createTag(name: _tagCtrl.text);
                         _tagCtrl.clear();
                       },
@@ -858,7 +895,11 @@ class _TaxonomyManagerDialogState
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: AppSpacing.xs),
-                AppTextInput(label: 'Field Name', controller: _cfCtrl),
+                AppTextInput(
+                  label: 'Field Name',
+                  controller: _cfCtrl,
+                  errorText: _cfError,
+                ),
                 const SizedBox(height: AppSpacing.xs),
                 Row(
                   children: [
@@ -882,7 +923,11 @@ class _TaxonomyManagerDialogState
                     AppSecondaryButton(
                       label: 'Add Field',
                       onPressed: () async {
-                        if (_cfCtrl.text.trim().isEmpty) return;
+                        if (_cfCtrl.text.trim().isEmpty) {
+                          setState(() => _cfError = 'Field name is required.');
+                          return;
+                        }
+                        setState(() => _cfError = null);
                         await notifier.createCustomField(
                           name: _cfCtrl.text,
                           fieldType: _cfType,

@@ -129,7 +129,12 @@ abstract final class AppThemeFactory {
       filledButtonTheme: FilledButtonThemeData(
         style: ButtonStyle(
           minimumSize: const WidgetStatePropertyAll(Size(48, 48)),
-          side: focusOutline,
+          side: WidgetStateProperty.resolveWith<BorderSide?>((states) {
+            if (states.contains(WidgetState.focused)) {
+              return BorderSide(color: colorScheme.onPrimary, width: 2.5);
+            }
+            return null;
+          }),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -155,7 +160,23 @@ abstract final class AppThemeFactory {
           side: focusOutline,
         ),
       ),
-      chipTheme: ChipThemeData(side: BorderSide(color: colorScheme.outline)),
+      chipTheme: ChipThemeData(
+        side: WidgetStateBorderSide.resolveWith((states) {
+          if (states.contains(WidgetState.focused)) {
+            return BorderSide(color: focusBorderColor, width: 2.5);
+          }
+          return BorderSide(color: colorScheme.outline);
+        }),
+      ),
+      dialogTheme: DialogThemeData(
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadii.cardRadius,
+          side: BorderSide(
+            color: highContrast ? colorScheme.outline : semantic.borderSubtle,
+            width: highContrast ? 1.5 : 1,
+          ),
+        ),
+      ),
       cardTheme: CardThemeData(
         elevation: AppElevation.none,
         color: colorScheme.surfaceContainerLowest,

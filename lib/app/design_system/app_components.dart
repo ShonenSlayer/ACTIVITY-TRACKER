@@ -176,6 +176,7 @@ class AppPrimaryButton extends StatelessWidget {
     required this.onPressed,
     this.icon,
     this.semanticLabel,
+    this.focusNode,
     super.key,
   });
 
@@ -183,6 +184,7 @@ class AppPrimaryButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final IconData? icon;
   final String? semanticLabel;
+  final FocusNode? focusNode;
 
   @override
   Widget build(BuildContext context) {
@@ -196,8 +198,13 @@ class AppPrimaryButton extends StatelessWidget {
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 48),
       child: icon == null
-          ? FilledButton(onPressed: onPressed, child: textChild)
+          ? FilledButton(
+              focusNode: focusNode,
+              onPressed: onPressed,
+              child: textChild,
+            )
           : FilledButton.icon(
+              focusNode: focusNode,
               onPressed: onPressed,
               icon: Icon(icon, size: AppIconSizes.md),
               label: textChild,
@@ -213,6 +220,7 @@ class AppSecondaryButton extends StatelessWidget {
     required this.onPressed,
     this.icon,
     this.semanticLabel,
+    this.focusNode,
     super.key,
   });
 
@@ -220,6 +228,7 @@ class AppSecondaryButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final IconData? icon;
   final String? semanticLabel;
+  final FocusNode? focusNode;
 
   @override
   Widget build(BuildContext context) {
@@ -233,8 +242,13 @@ class AppSecondaryButton extends StatelessWidget {
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 48),
       child: icon == null
-          ? OutlinedButton(onPressed: onPressed, child: textChild)
+          ? OutlinedButton(
+              focusNode: focusNode,
+              onPressed: onPressed,
+              child: textChild,
+            )
           : OutlinedButton.icon(
+              focusNode: focusNode,
               onPressed: onPressed,
               icon: Icon(icon, size: AppIconSizes.md),
               label: textChild,
@@ -390,22 +404,29 @@ class _AppAccessibleChartPlaceholderState
           if (widget.rows.isEmpty)
             const Text('No recorded data available for chart.')
           else if (_showTable)
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: DataTable(
-                columns: const [
-                  DataColumn(label: Text('Label')),
-                  DataColumn(label: Text('Value'), numeric: true),
-                ],
-                rows: [
-                  for (final row in widget.rows)
-                    DataRow(
-                      cells: [
-                        DataCell(Text(row.label)),
-                        DataCell(Text('${row.value} ${row.unit}')),
-                      ],
-                    ),
-                ],
+            Semantics(
+              container: true,
+              label:
+                  '${widget.title} data table with ${widget.rows.length} rows',
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: DataTable(
+                  dataRowMinHeight: 48,
+                  dataRowMaxHeight: double.infinity,
+                  columns: const [
+                    DataColumn(label: Text('Label')),
+                    DataColumn(label: Text('Value'), numeric: true),
+                  ],
+                  rows: [
+                    for (final row in widget.rows)
+                      DataRow(
+                        cells: [
+                          DataCell(Text(row.label)),
+                          DataCell(Text('${row.value} ${row.unit}')),
+                        ],
+                      ),
+                  ],
+                ),
               ),
             )
           else

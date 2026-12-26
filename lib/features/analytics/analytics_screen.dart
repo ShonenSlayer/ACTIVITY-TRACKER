@@ -126,10 +126,17 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                       child: SelectableText(payload),
                     ),
                   ),
-                  if (status.isNotEmpty) ...[
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(status),
-                  ],
+                  Semantics(
+                    container: true,
+                    liveRegion: true,
+                    label: status,
+                    child: status.isEmpty
+                        ? const SizedBox.shrink()
+                        : Padding(
+                            padding: const EdgeInsets.only(top: AppSpacing.xs),
+                            child: Text(status),
+                          ),
+                  ),
                 ],
               ),
             ),
@@ -866,15 +873,36 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                                           color: scheme.outline,
                                         ),
                                       ),
-                                      child: Text(
-                                        '${p.date.day}',
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .labelSmall
-                                            ?.copyWith(
-                                              color: cellFg,
-                                              fontWeight: FontWeight.w600,
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(
+                                            '${p.date.day}',
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .labelSmall
+                                                ?.copyWith(
+                                                  color: cellFg,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                          ),
+                                          if (totalActions > 0)
+                                            Text(
+                                              totalActions >= 5
+                                                  ? '•••'
+                                                  : (totalActions >= 2
+                                                        ? '••'
+                                                        : '•'),
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .labelSmall
+                                                  ?.copyWith(
+                                                    color: cellFg,
+                                                    height: 0.9,
+                                                    fontWeight: FontWeight.w700,
+                                                  ),
                                             ),
+                                        ],
                                       ),
                                     ),
                                   ),
@@ -918,33 +946,39 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                       'No verified focus, study, or break minutes in range.',
                     )
                   else if (_showDonutTable)
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: DataTable(
-                        columns: const [
-                          DataColumn(label: Text('Category')),
-                          DataColumn(label: Text('Minutes'), numeric: true),
-                        ],
-                        rows: [
-                          DataRow(
-                            cells: [
-                              const DataCell(Text('Verified Focus Active')),
-                              DataCell(Text('$focusMin min')),
-                            ],
-                          ),
-                          DataRow(
-                            cells: [
-                              const DataCell(Text('Study & Revision')),
-                              DataCell(Text('$learnMin min')),
-                            ],
-                          ),
-                          DataRow(
-                            cells: [
-                              const DataCell(Text('Focus Breaks (Excluded)')),
-                              DataCell(Text('$breakMin min')),
-                            ],
-                          ),
-                        ],
+                    Semantics(
+                      container: true,
+                      label: 'Time breakdown table: Verified Focus, Study and Revision, and Tracked Breaks',
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: DataTable(
+                          dataRowMinHeight: 48,
+                          dataRowMaxHeight: double.infinity,
+                          columns: const [
+                            DataColumn(label: Text('Category')),
+                            DataColumn(label: Text('Minutes'), numeric: true),
+                          ],
+                          rows: [
+                            DataRow(
+                              cells: [
+                                const DataCell(Text('Verified Focus Active')),
+                                DataCell(Text('$focusMin min')),
+                              ],
+                            ),
+                            DataRow(
+                              cells: [
+                                const DataCell(Text('Study & Revision')),
+                                DataCell(Text('$learnMin min')),
+                              ],
+                            ),
+                            DataRow(
+                              cells: [
+                                const DataCell(Text('Focus Breaks (Excluded)')),
+                                DataCell(Text('$breakMin min')),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                     )
                   else
@@ -1028,30 +1062,36 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
   }
 
   Widget _buildDailyTrendDataTable(List<DailyAnalyticsTrendPoint> trends) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: DataTable(
-        columns: const [
-          DataColumn(label: Text('Date')),
-          DataColumn(label: Text('Activities'), numeric: true),
-          DataColumn(label: Text('Tasks'), numeric: true),
-          DataColumn(label: Text('Focus (m)'), numeric: true),
-          DataColumn(label: Text('Learn (m)'), numeric: true),
-          DataColumn(label: Text('Journal'), numeric: true),
-        ],
-        rows: [
-          for (final p in trends)
-            DataRow(
-              cells: [
-                DataCell(Text(p.date.toIsoDate())),
-                DataCell(Text('${p.completedOccurrences}')),
-                DataCell(Text('${p.tasksCompleted}')),
-                DataCell(Text('${p.focusMinutes}')),
-                DataCell(Text('${p.learningMinutes}')),
-                DataCell(Text('${p.journalEntries}')),
-              ],
-            ),
-        ],
+    return Semantics(
+      container: true,
+      label: 'Daily activity trend table with ${trends.length} days',
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: DataTable(
+          dataRowMinHeight: 48,
+          dataRowMaxHeight: double.infinity,
+          columns: const [
+            DataColumn(label: Text('Date')),
+            DataColumn(label: Text('Activities'), numeric: true),
+            DataColumn(label: Text('Tasks'), numeric: true),
+            DataColumn(label: Text('Focus (m)'), numeric: true),
+            DataColumn(label: Text('Learn (m)'), numeric: true),
+            DataColumn(label: Text('Journal'), numeric: true),
+          ],
+          rows: [
+            for (final p in trends)
+              DataRow(
+                cells: [
+                  DataCell(Text(p.date.toIsoDate())),
+                  DataCell(Text('${p.completedOccurrences}')),
+                  DataCell(Text('${p.tasksCompleted}')),
+                  DataCell(Text('${p.focusMinutes}')),
+                  DataCell(Text('${p.learningMinutes}')),
+                  DataCell(Text('${p.journalEntries}')),
+                ],
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -1433,13 +1473,16 @@ class _DonutBreakdownPainter extends CustomPainter {
     final stroke = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 18;
+    final activeSlices = values.where((v) => v > 0).length;
+    final gapAngle = activeSlices > 1 ? 0.04 : 0.0;
     var startAngle = -math.pi / 2;
     for (var i = 0; i < values.length; i++) {
-      final sweep = (values[i] / total) * (math.pi * 2);
-      if (sweep <= 0) continue;
+      final rawSweep = (values[i] / total) * (math.pi * 2);
+      if (rawSweep <= 0) continue;
+      final drawSweep = math.max(0.02, rawSweep - gapAngle);
       stroke.color = colors[i % colors.length];
-      canvas.drawArc(rect.deflate(12), startAngle, sweep, false, stroke);
-      startAngle += sweep;
+      canvas.drawArc(rect.deflate(12), startAngle, drawSweep, false, stroke);
+      startAngle += rawSweep;
     }
   }
 

@@ -465,15 +465,13 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
             const SizedBox(height: AppSpacing.xs),
             Align(
               alignment: Alignment.centerRight,
-              child: Semantics(
-                label: 'Open ${result.title}',
-                child: AppSecondaryButton(
-                  label: 'Open',
-                  icon: Icons.open_in_new,
-                  onPressed: result.isDeleted
-                      ? null
-                      : () => context.go(result.route),
-                ),
+              child: AppSecondaryButton(
+                label: 'Open',
+                semanticLabel: 'Open ${result.title}',
+                icon: Icons.open_in_new,
+                onPressed: result.isDeleted
+                    ? null
+                    : () => context.go(result.route),
               ),
             ),
           ],
