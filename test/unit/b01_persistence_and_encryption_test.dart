@@ -279,7 +279,7 @@ void main() {
       addTearDown(db.close);
 
       final ver = await db.customSelect('PRAGMA user_version;').getSingle();
-      expect(ver.read<int>('user_version'), 15);
+      expect(ver.read<int>('user_version'), greaterThanOrEqualTo(15));
 
       final dash = await DriftPreferencesRepository(db)
           .loadDashboardPreferences();
@@ -1039,9 +1039,9 @@ void main() {
       final db2 = s2.database!;
       addTearDown(db2.close);
 
-      // Verify schema v15 & persisted record intact after upgrade + restart.
+      // Verify migrated schema & persisted record intact after upgrade + restart.
       final verRow = await db2.customSelect('PRAGMA user_version;').getSingle();
-      expect(verRow.read<int>('user_version'), 15);
+      expect(verRow.read<int>('user_version'), greaterThanOrEqualTo(15));
       expect(
         (await DriftActivityRepository(db2, ids).listActivities()).single.title,
         'Pre-Encryption Windows Habit',

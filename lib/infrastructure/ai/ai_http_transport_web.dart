@@ -31,6 +31,8 @@ final class WebAiHttpTransport implements AiHttpTransport {
     required Duration timeout,
     String? body,
     AiCancellationToken? cancellationToken,
+    int maxResponseBytes = AiHttpTransport.maxResponseBytes,
+    bool followRedirects = true,
   }) async {
     if (cancellationToken?.isCancelled == true) {
       throw const ValidationException('Cancelled by user.');
@@ -50,6 +52,7 @@ final class WebAiHttpTransport implements AiHttpTransport {
     init['method'] = method.toJS;
     init['headers'] = jsHeaders;
     init['signal'] = controller.signal;
+    init['redirect'] = (followRedirects ? 'follow' : 'error').toJS;
     if (body != null) {
       init['body'] = body.toJS;
     }
@@ -62,9 +65,9 @@ final class WebAiHttpTransport implements AiHttpTransport {
       },
     );
     final text = (await resp.text().toDart).toDart;
-    if (text.length > AiHttpTransport.maxResponseBytes) {
+    if (text.length > maxResponseBytes) {
       throw const ValidationException(
-        'AI endpoint response exceeded the 512 KB safety limit.',
+        'HTTP endpoint response exceeded the safety size limit.',
       );
     }
     return AiHttpResponse(statusCode: resp.status, body: text);

@@ -196,7 +196,7 @@ void main() {
           ),
           findsOneWidget,
         );
-        await tester.tap(find.text('JSON (.json)'));
+        await tester.tap(find.text('JSON'));
         await tester.pumpAndSettle();
         expect(
           find.textContaining('"schema": "alt-analytics-report/v1"'),

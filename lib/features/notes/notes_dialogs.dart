@@ -93,7 +93,6 @@ class _NoteFolderDialogState extends ConsumerState<_NoteFolderDialog> {
           Semantics(
             container: true,
             liveRegion: true,
-            label: _error ?? '',
             child: _error == null
                 ? const SizedBox.shrink()
                 : Padding(
@@ -238,7 +237,6 @@ class _NoteCollectionDialogState extends ConsumerState<_NoteCollectionDialog> {
           Semantics(
             container: true,
             liveRegion: true,
-            label: _error ?? '',
             child: _error == null
                 ? const SizedBox.shrink()
                 : Padding(
@@ -1187,6 +1185,10 @@ class _NoteExportImportDialogState
                     value: NoteExportFormat.html,
                     child: Text('Sanitized HTML (.html — reader output)'),
                   ),
+                  DropdownMenuItem(
+                    value: NoteExportFormat.pdf,
+                    child: Text('PDF Document (.pdf — offline printable)'),
+                  ),
                 ],
                 onChanged: (v) {
                   if (v == null) return;
@@ -1197,7 +1199,9 @@ class _NoteExportImportDialogState
               const SizedBox(height: AppSpacing.xs),
               Text(
                 _format == NoteExportFormat.json
-                    ? 'Structured JSON preserves full metadata, tags, folder/collection names, attachment references, and version history. PDF export requires a dedicated PDF engine (not bundled in this local build).'
+                    ? 'Structured JSON preserves full metadata, tags, folder/collection names, attachment references, and version history.'
+                    : _format == NoteExportFormat.pdf
+                    ? 'PDF Document (.pdf) renders a multi-page offline %PDF-1.4 file with titles, journal dates, tags, and sanitized body text.'
                     : 'Plain Text, Markdown, and Sanitized HTML omit binary attachments and full revision history; use Structured JSON for complete fidelity.',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
@@ -1218,22 +1222,93 @@ class _NoteExportImportDialogState
                 ),
               ),
               const SizedBox(height: AppSpacing.sm),
-              AppSecondaryButton(
-                label: 'Copy Export to Clipboard',
-                icon: Icons.copy_outlined,
-                onPressed: _exportedPayload.isEmpty
-                    ? null
-                    : () async {
-                        await Clipboard.setData(
-                          ClipboardData(text: _exportedPayload),
-                        );
-                        if (mounted) {
-                          setState(
-                            () => _statusMessage =
-                                'Copied exported payload to clipboard.',
-                          );
-                        }
-                      },
+              Wrap(
+                spacing: AppSpacing.xs,
+                runSpacing: AppSpacing.xs,
+                children: [
+                  if (_format != NoteExportFormat.pdf)
+                    AppSecondaryButton(
+                      label: 'Copy Export to Clipboard',
+                      icon: Icons.copy_outlined,
+                      onPressed: _exportedPayload.isEmpty
+                          ? null
+                          : () async {
+                              await Clipboard.setData(
+                                ClipboardData(text: _exportedPayload),
+                              );
+                              if (mounted) {
+                                setState(
+                                  () => _statusMessage =
+                                      'Copied exported payload to clipboard.',
+                                );
+                              }
+                            },
+                    ),
+                  AppPrimaryButton(
+                    label: _format == NoteExportFormat.pdf
+                        ? 'Save PDF File (.pdf)'
+                        : 'Save Export File',
+                    icon: Icons.save_alt_outlined,
+                    onPressed: _exportedPayload.isEmpty
+                        ? null
+                        : () async {
+                            final picker = ref.read(filePickerAdapterProvider);
+                            final ids = widget.defaultExportIds.isNotEmpty
+                                ? widget.defaultExportIds
+                                : state.notes.map((n) => n.id).toList();
+                            final (ext, mime, bytes) = switch (_format) {
+                              NoteExportFormat.markdown => (
+                                'md',
+                                'text/markdown',
+                                Uint8List.fromList(
+                                  utf8.encode(_exportedPayload),
+                                ),
+                              ),
+                              NoteExportFormat.json => (
+                                'json',
+                                'application/json',
+                                Uint8List.fromList(
+                                  utf8.encode(_exportedPayload),
+                                ),
+                              ),
+                              NoteExportFormat.plainText => (
+                                'txt',
+                                'text/plain',
+                                Uint8List.fromList(
+                                  utf8.encode(_exportedPayload),
+                                ),
+                              ),
+                              NoteExportFormat.html => (
+                                'html',
+                                'text/html',
+                                Uint8List.fromList(
+                                  utf8.encode(_exportedPayload),
+                                ),
+                              ),
+                              NoteExportFormat.pdf => (
+                                'pdf',
+                                'application/pdf',
+                                await notifier.exportNotesPdfBytes(
+                                  noteIds: ids,
+                                ),
+                              ),
+                            };
+                            final ok = await picker.saveExportFile(
+                              fileName: 'alt_notes_export.$ext',
+                              bytes: bytes,
+                              mimeType: mime,
+                              dialogTitle: 'Save Notes Export',
+                            );
+                            if (mounted) {
+                              setState(
+                                () => _statusMessage = ok
+                                    ? 'Saved alt_notes_export.$ext (${bytes.length} bytes).'
+                                    : 'Export save cancelled.',
+                              );
+                            }
+                          },
+                  ),
+                ],
               ),
             ] else ...[
               TextField(
@@ -1388,7 +1463,6 @@ class _NoteExportImportDialogState
             Semantics(
               container: true,
               liveRegion: true,
-              label: _statusMessage ?? '',
               child: _statusMessage == null
                   ? const SizedBox.shrink()
                   : Padding(

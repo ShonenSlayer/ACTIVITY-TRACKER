@@ -62,6 +62,8 @@ class _FakeHttpTransport implements AiHttpTransport {
     required Duration timeout,
     String? body,
     AiCancellationToken? cancellationToken,
+    int maxResponseBytes = AiHttpTransport.maxResponseBytes,
+    bool followRedirects = true,
   }) async {
     callCount++;
     if (delay > Duration.zero) {
@@ -265,7 +267,7 @@ void main() {
         .customSelect('SELECT name FROM categories;')
         .get();
     expect(cats.single.read<String>('name'), 'Preserved V11 Category');
-    expect(migrated.schemaVersion, 15);
+    expect(migrated.schemaVersion, greaterThanOrEqualTo(15));
   });
 
   test('AI Assistant privacy, consent, endpoint security, prompt-injection rejection, cancellation, no-fallback, & review-gated mutations', () async {

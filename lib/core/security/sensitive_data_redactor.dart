@@ -18,13 +18,21 @@ abstract final class SensitiveDataRedactor {
     // Redact 64-hex raw database keys or secret tokens.
     safe = safe.replaceAll(RegExp(r'\b[0-9a-fA-F]{64}\b'), '<redacted-hex>');
 
-    // Redact key=value / passphrase=... / key:... patterns.
+    // Redact Bearer tokens & key=value / passphrase=... / apiKey=... patterns.
+    safe = safe.replaceAll(
+      RegExp(r'\bBearer\s+\S+', caseSensitive: false),
+      'Bearer <redacted>',
+    );
     safe = safe.replaceAllMapped(
       RegExp(
-        r'(passphrase|password|hexKey256|secret|token)\s*[:=]\s*\S+',
+        r'(passphrase|password|hexKey256|apiKey|api_key|secret|token|key)\s*[:=]\s*("[^"]*"|'
+        r"'[^']*'"
+        r'|\S+)',
         caseSensitive: false,
       ),
-      (m) => '${m.group(1)}=<redacted>',
+      (m) => m.group(2) == '<redacted-hex>'
+          ? '${m.group(1)}=<redacted-hex>'
+          : '${m.group(1)}=<redacted>',
     );
 
     if (safe.length > maxLength) {

@@ -10,6 +10,8 @@ final class _UnsupportedAiHttpTransport implements AiHttpTransport {
     required Duration timeout,
     String? body,
     AiCancellationToken? cancellationToken,
+    int maxResponseBytes = AiHttpTransport.maxResponseBytes,
+    bool followRedirects = true,
   }) {
     throw UnsupportedError(
       'HTTP AI transport is unavailable on this platform.',

@@ -81,7 +81,7 @@ class _ProjectsTasksScreenState extends ConsumerState<ProjectsTasksScreen> {
                 padding: EdgeInsets.all(pad),
                 children: [
                   Align(
-                    alignment: Alignment.centerLeft,
+                    alignment: AlignmentDirectional.centerStart,
                     child: AppSecondaryButton(
                       label: 'Back to Tasks',
                       icon: Icons.arrow_back,
@@ -728,99 +728,151 @@ class _KanbanBoardSection extends ConsumerWidget {
         for (final col in columns)
           SizedBox(
             width: 260,
-            child: AppCard(
-              density: density,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      col.title,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpacing.xs),
-                  for (final t in tasks.where((t) {
-                    if (col.status == TaskStatus.blocked) {
-                      return t.status != TaskStatus.completed &&
-                          state.isEffectivelyBlocked(t);
-                    }
-                    if (col.status == TaskStatus.todo ||
-                        col.status == TaskStatus.inProgress) {
-                      return t.status == col.status &&
-                          !state.isEffectivelyBlocked(t);
-                    }
-                    return t.status == col.status;
-                  })) ...[
-                    Card(
-                      child: Padding(
-                        padding: const EdgeInsets.all(AppSpacing.xs),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              t.title,
-                              style: Theme.of(context).textTheme.titleSmall,
-                            ),
-                            Text('Priority: ${t.priority.name}'),
-                            const SizedBox(height: AppSpacing.xxs),
-                            Wrap(
-                              spacing: AppSpacing.xxs,
-                              runSpacing: AppSpacing.xxs,
-                              crossAxisAlignment: WrapCrossAlignment.center,
-                              children: [
-                                if (t.status != TaskStatus.inProgress)
-                                  Semantics(
-                                    label: 'Start ${t.title}',
-                                    child: TextButton(
-                                      onPressed: () =>
-                                          notifier.transitionTaskStatus(
-                                            t,
-                                            TaskStatus.inProgress,
-                                          ),
-                                      child: const Text('Start'),
-                                    ),
-                                  ),
-                                if (t.status != TaskStatus.completed)
-                                  Semantics(
-                                    label: 'Mark ${t.title} done',
-                                    child: TextButton(
-                                      onPressed: () =>
-                                          notifier.transitionTaskStatus(
-                                            t,
-                                            TaskStatus.completed,
-                                          ),
-                                      child: const Text('Done'),
-                                    ),
-                                  ),
-                                PopupMenuButton<TaskStatus>(
-                                  tooltip: 'Move ${t.title} to status column',
-                                  onSelected: (target) =>
-                                      notifier.transitionTaskStatus(t, target),
-                                  itemBuilder: (ctx) => [
-                                    for (final s in [
-                                      TaskStatus.todo,
-                                      TaskStatus.inProgress,
-                                      TaskStatus.blocked,
-                                      TaskStatus.completed,
-                                    ])
-                                      if (s != t.status)
-                                        PopupMenuItem(
-                                          value: s,
-                                          child: Text('Move to ${s.name}'),
-                                        ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ],
+            child: DragTarget<TaskItem>(
+              onWillAcceptWithDetails: (details) {
+                final displayedCol =
+                    (details.data.status != TaskStatus.completed &&
+                        state.isEffectivelyBlocked(details.data))
+                    ? TaskStatus.blocked
+                    : details.data.status;
+                return displayedCol != col.status;
+              },
+              onAcceptWithDetails: (details) =>
+                  notifier.transitionTaskStatus(details.data, col.status),
+              builder: (context, candidateData, rejectedData) => AppCard(
+                density: density,
+                child: Container(
+                  decoration: candidateData.isNotEmpty
+                      ? BoxDecoration(
+                          border: Border.all(
+                            color: Theme.of(context).colorScheme.primary,
+                            width: 2,
+                          ),
+                          borderRadius: AppRadii.cardRadius,
+                        )
+                      : null,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          col.title,
+                          style: Theme.of(context).textTheme.titleMedium,
                         ),
                       ),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                  ],
-                ],
+                      const SizedBox(height: AppSpacing.xs),
+                      for (final t in tasks.where((t) {
+                        if (col.status == TaskStatus.blocked) {
+                          return t.status != TaskStatus.completed &&
+                              state.isEffectivelyBlocked(t);
+                        }
+                        if (col.status == TaskStatus.todo ||
+                            col.status == TaskStatus.inProgress) {
+                          return t.status == col.status &&
+                              !state.isEffectivelyBlocked(t);
+                        }
+                        return t.status == col.status;
+                      })) ...[
+                        Draggable<TaskItem>(
+                          data: t,
+                          feedback: Material(
+                            elevation: 6,
+                            borderRadius: AppRadii.cardRadius,
+                            child: SizedBox(
+                              width: 236,
+                              child: Padding(
+                                padding: const EdgeInsets.all(AppSpacing.xs),
+                                child: Text(
+                                  t.title,
+                                  style: Theme.of(context).textTheme.titleSmall,
+                                ),
+                              ),
+                            ),
+                          ),
+                          child: Card(
+                            child: Padding(
+                              padding: const EdgeInsets.all(AppSpacing.xs),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    t.title,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleSmall,
+                                  ),
+                                  Text('Priority: ${t.priority.name}'),
+                                  const SizedBox(height: AppSpacing.xxs),
+                                  Wrap(
+                                    spacing: AppSpacing.xxs,
+                                    runSpacing: AppSpacing.xxs,
+                                    crossAxisAlignment:
+                                        WrapCrossAlignment.center,
+                                    children: [
+                                      if (t.status != TaskStatus.inProgress)
+                                        Semantics(
+                                          button: true,
+                                          label: 'Start ${t.title}',
+                                          child: TextButton(
+                                            onPressed: () =>
+                                                notifier.transitionTaskStatus(
+                                                  t,
+                                                  TaskStatus.inProgress,
+                                                ),
+                                            child: const ExcludeSemantics(
+                                              child: Text('Start'),
+                                            ),
+                                          ),
+                                        ),
+                                      if (t.status != TaskStatus.completed)
+                                        Semantics(
+                                          button: true,
+                                          label: 'Mark ${t.title} done',
+                                          child: TextButton(
+                                            onPressed: () =>
+                                                notifier.transitionTaskStatus(
+                                                  t,
+                                                  TaskStatus.completed,
+                                                ),
+                                            child: const ExcludeSemantics(
+                                              child: Text('Done'),
+                                            ),
+                                          ),
+                                        ),
+                                      PopupMenuButton<TaskStatus>(
+                                        tooltip:
+                                            'Move ${t.title} to status column',
+                                        onSelected: (target) => notifier
+                                            .transitionTaskStatus(t, target),
+                                        itemBuilder: (ctx) => [
+                                          for (final s in [
+                                            TaskStatus.todo,
+                                            TaskStatus.inProgress,
+                                            TaskStatus.blocked,
+                                            TaskStatus.completed,
+                                          ])
+                                            if (s != t.status)
+                                              PopupMenuItem(
+                                                value: s,
+                                                child: Text(
+                                                  'Move to ${s.name}',
+                                                ),
+                                              ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                      ],
+                    ],
+                  ),
+                ),
               ),
             ),
           ),

@@ -494,6 +494,48 @@ final class CalendarController extends Notifier<CalendarState> {
     });
   }
 
+  /// Reschedules a standalone non-recurring [CalendarEventEntry] to [targetDate].
+  Future<void> rescheduleStandaloneEventToDate(
+    String eventId,
+    LocalDate targetDate,
+  ) async {
+    final wired = _wired();
+    if (wired == null) return;
+    final match = state.rawEvents.where((e) => e.id == eventId).firstOrNull;
+    if (match == null || match.recurrenceRuleId != null) return;
+    final startUtc = DateTime.utc(
+      match.startDate.year,
+      match.startDate.month,
+      match.startDate.day,
+    );
+    final endUtc = DateTime.utc(
+      match.endDate.year,
+      match.endDate.month,
+      match.endDate.day,
+    );
+    final spanDays = endUtc.difference(startUtc).inDays;
+    final newEndUtc = DateTime.utc(
+      targetDate.year,
+      targetDate.month,
+      targetDate.day,
+    ).add(Duration(days: spanDays < 0 ? 0 : spanDays));
+    final newEndDate = LocalDate(
+      newEndUtc.year,
+      newEndUtc.month,
+      newEndUtc.day,
+    );
+    await _runPersistedWrite(() async {
+      final nowUtc = DateTime.now().toUtc();
+      await wired.calRepo.saveCalendarEvent(
+        match.copyWith(
+          startDate: targetDate,
+          endDate: newEndDate,
+          lifecycle: match.lifecycle.touch(nowUtc),
+        ),
+      );
+    });
+  }
+
   Future<void> deleteStandaloneEvent(String eventId) async {
     final wired = _wired();
     if (wired == null) return;

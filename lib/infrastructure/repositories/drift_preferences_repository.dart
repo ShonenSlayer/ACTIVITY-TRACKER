@@ -12,6 +12,7 @@ final class AppearancePreferencesRecord {
     this.accent = AppAccentPreset.tealSlate,
     this.textScale = 1.0,
     this.reduceMotion = false,
+    this.localePreference = AppLocalePreference.system,
   });
 
   final AppThemePreference themePreference;
@@ -19,6 +20,7 @@ final class AppearancePreferencesRecord {
   final AppAccentPreset accent;
   final double textScale;
   final bool reduceMotion;
+  final AppLocalePreference localePreference;
 }
 
 final class DashboardPreferencesRecord {
@@ -28,11 +30,13 @@ final class DashboardPreferencesRecord {
     required this.wideWidgetIds,
     required this.showSamplePreview,
     required this.recentSearches,
+    this.widgetSizes = const {},
   });
 
   final List<String> widgetOrder;
   final Set<String> hiddenWidgetIds;
   final Set<String> wideWidgetIds;
+  final Map<String, String> widgetSizes;
   final bool showSamplePreview;
   final List<String> recentSearches;
 }
@@ -55,6 +59,7 @@ final class DriftPreferencesRepository {
       widgetOrder: _decodeStringList(row.widgetOrderJson),
       hiddenWidgetIds: _decodeStringList(row.hiddenWidgetIdsJson).toSet(),
       wideWidgetIds: _decodeStringList(row.wideWidgetIdsJson).toSet(),
+      widgetSizes: _decodeStringMap(row.widgetSizesJson),
       showSamplePreview: row.showSamplePreview,
       recentSearches: _decodeStringList(row.recentSearchesJson),
     );
@@ -66,6 +71,7 @@ final class DriftPreferencesRepository {
     required Set<String> wideWidgetIds,
     required bool showSamplePreview,
     required DateTime nowUtc,
+    Map<String, String>? widgetSizes,
   }) async {
     await db.transaction(() async {
       final existing = await loadDashboardPreferences();
@@ -77,6 +83,13 @@ final class DriftPreferencesRepository {
               widgetOrderJson: Value(jsonEncode(widgetOrder)),
               hiddenWidgetIdsJson: Value(jsonEncode(hiddenWidgetIds.toList())),
               wideWidgetIdsJson: Value(jsonEncode(wideWidgetIds.toList())),
+              widgetSizesJson: Value(
+                jsonEncode(
+                  widgetSizes ??
+                      existing?.widgetSizes ??
+                      const <String, String>{},
+                ),
+              ),
               showSamplePreview: Value(showSamplePreview),
               recentSearchesJson: Value(
                 jsonEncode(existing?.recentSearches ?? const <String>[]),
@@ -165,6 +178,7 @@ final class DriftPreferencesRepository {
               widgetOrderJson: const Value('[]'),
               hiddenWidgetIdsJson: const Value('[]'),
               wideWidgetIdsJson: const Value('[]'),
+              widgetSizesJson: const Value('{}'),
               showSamplePreview: const Value(false),
               recentSearchesJson: Value(
                 jsonEncode(existing?.recentSearches ?? const <String>[]),
@@ -183,6 +197,19 @@ final class DriftPreferencesRepository {
       }
     } catch (_) {}
     return const <String>[];
+  }
+
+  Map<String, String> _decodeStringMap(String raw) {
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map) {
+        return {
+          for (final entry in decoded.entries)
+            entry.key.toString(): entry.value.toString(),
+        };
+      }
+    } catch (_) {}
+    return const <String, String>{};
   }
 
   /// Loads persisted appearance and accessibility preferences safely, falling back
@@ -211,6 +238,7 @@ final class DriftPreferencesRepository {
         ),
         textScale: _sanitizeTextScale(row.textScale),
         reduceMotion: row.reduceMotion,
+        localePreference: AppLocalePreference.parse(row.localeCode),
       );
     } catch (_) {
       return null;
@@ -224,6 +252,7 @@ final class DriftPreferencesRepository {
     required double textScale,
     required bool reduceMotion,
     required DateTime nowUtc,
+    AppLocalePreference localePreference = AppLocalePreference.system,
   }) async {
     final safeScale = _sanitizeTextScale(textScale);
     await db.transaction(() async {
@@ -237,6 +266,7 @@ final class DriftPreferencesRepository {
               accentPreset: Value(accent.name),
               textScale: Value(safeScale),
               reduceMotion: Value(reduceMotion),
+              localeCode: Value(localePreference.code),
               updatedAtUtcMs: nowUtc.toUtc().millisecondsSinceEpoch,
             ),
           );
@@ -250,6 +280,7 @@ final class DriftPreferencesRepository {
       accent: AppAccentPreset.tealSlate,
       textScale: 1.0,
       reduceMotion: false,
+      localePreference: AppLocalePreference.system,
       nowUtc: nowUtc,
     );
   }

@@ -15,6 +15,8 @@ import 'package:activity_learning_tracker/features/notifications/reminders_cente
 import 'package:activity_learning_tracker/features/projects/projects_tasks_screen.dart';
 import 'package:activity_learning_tracker/features/search/global_search_screen.dart';
 import 'package:activity_learning_tracker/features/settings/settings_shell_screen.dart';
+import 'package:activity_learning_tracker/features/settings/support_diagnostics_screen.dart';
+import 'package:activity_learning_tracker/features/settings/sync_engine_screen.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -70,6 +72,22 @@ GoRouter createAppRouter({String initialLocation = '/home'}) {
                                 NoTransitionPage<void>(
                                   key: state.pageKey,
                                   child: const AiAutomationScreen(),
+                                ),
+                          ),
+                          GoRoute(
+                            path: 'support',
+                            pageBuilder: (context, state) =>
+                                NoTransitionPage<void>(
+                                  key: state.pageKey,
+                                  child: const SupportDiagnosticsScreen(),
+                                ),
+                          ),
+                          GoRoute(
+                            path: 'sync',
+                            pageBuilder: (context, state) =>
+                                NoTransitionPage<void>(
+                                  key: state.pageKey,
+                                  child: const SyncEngineScreen(),
                                 ),
                           ),
                         ]

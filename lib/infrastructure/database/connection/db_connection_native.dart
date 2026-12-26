@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:activity_learning_tracker/core/errors/domain_errors.dart';
 import 'package:activity_learning_tracker/infrastructure/database/app_database.dart';
 import 'package:activity_learning_tracker/infrastructure/database/connection/db_connection.dart';
+import 'package:activity_learning_tracker/infrastructure/platform/app_storage_path_provider.dart';
 import 'package:drift/native.dart';
 import 'package:path/path.dart' as p;
 
@@ -67,45 +68,8 @@ void _overwriteAndUnlink(File file) {
 
 /// Resolves a durable, OS-standard local user application data directory without
 /// requiring Flutter C++ plugins (never falls back to volatile OS temp directories).
-String resolveDefaultNativeDataDirectory() {
-  if (Platform.isWindows) {
-    final localAppData = Platform.environment['LOCALAPPDATA']?.trim();
-    final appData = Platform.environment['APPDATA']?.trim();
-    final userProfile = Platform.environment['USERPROFILE']?.trim();
-    final base = (localAppData != null && localAppData.isNotEmpty)
-        ? localAppData
-        : ((appData != null && appData.isNotEmpty)
-              ? appData
-              : ((userProfile != null && userProfile.isNotEmpty)
-                    ? userProfile
-                    : null));
-    if (base == null) {
-      throw const PersistenceFailureException(
-        'Unable to resolve a durable Windows local data directory from environment variables; refusing temp fallback.',
-      );
-    }
-    return p.join(base, 'ActivityLearningTracker');
-  }
-  final home = Platform.environment['HOME']?.trim();
-  if (Platform.isMacOS && home != null && home.isNotEmpty) {
-    return p.join(
-      home,
-      'Library',
-      'Application Support',
-      'ActivityLearningTracker',
-    );
-  }
-  final xdg = Platform.environment['XDG_DATA_HOME']?.trim();
-  if (xdg != null && xdg.isNotEmpty) {
-    return p.join(xdg, 'activity_learning_tracker');
-  }
-  if (home != null && home.isNotEmpty) {
-    return p.join(home, '.local', 'share', 'activity_learning_tracker');
-  }
-  throw const PersistenceFailureException(
-    'Unable to resolve a durable local application data directory from environment variables; refusing temp fallback.',
-  );
-}
+String resolveDefaultNativeDataDirectory() =>
+    AppStoragePathProvider.resolvePersistentDataDirectory();
 
 /// Opens a native SQLite (or SQLite3MultipleCiphers) database with strict PRAGMA ordering.
 Future<DatabaseConnectionResult> openPlatformDatabase({

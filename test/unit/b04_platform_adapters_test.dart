@@ -267,7 +267,7 @@ void main() {
         exactScheduledUtc: now,
         scheduledForUtc: now,
         effectiveDeliveryUtc: now,
-        deduplicationKey: 'journal_daily_1',
+        deduplicationKey: 'rem_daily_check_1',
         taskId: ids.nextId(),
         lifecycle: LifecycleMetadata.created(now),
       );

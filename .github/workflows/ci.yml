@@ -108,6 +108,10 @@ jobs:
             test/unit/b02_srs_skills_achievements_test.dart `
             test/unit/b03_activity_session_recovery_test.dart `
             test/unit/b04_platform_adapters_test.dart `
+            test/unit/b06_l10n_diagnostics_test.dart `
+            test/unit/b07_e2ee_sync_test.dart `
+            test/unit/b08_exports_reports_test.dart `
+            test/unit/b09_b10_platform_ai_updater_test.dart `
             test/performance/phase14_performance_benchmark_test.dart
 
       - name: Build Windows x64 release

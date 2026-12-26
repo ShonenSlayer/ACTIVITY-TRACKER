@@ -1328,6 +1328,7 @@ class DashboardPreferences extends Table {
       text().withDefault(const Constant('[]'))();
   TextColumn get wideWidgetIdsJson =>
       text().withDefault(const Constant('[]'))();
+  TextColumn get widgetSizesJson => text().withDefault(const Constant('{}'))();
   BoolColumn get showSamplePreview =>
       boolean().withDefault(const Constant(false))();
   TextColumn get recentSearchesJson =>
@@ -1348,6 +1349,7 @@ class AppearancePreferences extends Table {
       text().withDefault(const Constant('tealSlate'))();
   RealColumn get textScale => real().withDefault(const Constant(1.0))();
   BoolColumn get reduceMotion => boolean().withDefault(const Constant(false))();
+  TextColumn get localeCode => text().withDefault(const Constant('system'))();
   IntColumn get updatedAtUtcMs => integer()();
 
   @override
@@ -1525,7 +1527,70 @@ class AutomationExecutions extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
-/// Canonical Drift relational database with ordered migrations v1 -> v2 -> v3 -> v4 -> v5 -> v6 -> v7 -> v8 -> v9 -> v10 -> v11 -> v12 -> v13 -> v14 -> v15.
+class DeviceSyncProfiles extends Table {
+  TextColumn get id => text()();
+  TextColumn get accountLabel => text().withDefault(const Constant(''))();
+  TextColumn get deviceId => text()();
+  TextColumn get transportKind =>
+      text().withDefault(const Constant('unlinked'))();
+  TextColumn get endpointOrPath => text().withDefault(const Constant(''))();
+  TextColumn get keyFingerprintSha256 =>
+      text().withDefault(const Constant(''))();
+  BoolColumn get encryptionEnabled =>
+      boolean().withDefault(const Constant(true))();
+  IntColumn get lastSyncedAtUtcMs => integer().nullable()();
+  IntColumn get lastSyncedSeq => integer().withDefault(const Constant(0))();
+  IntColumn get updatedAtUtcMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class SyncPeerCursors extends Table {
+  TextColumn get peerDeviceId => text()();
+  TextColumn get peerLabel => text().withDefault(const Constant(''))();
+  IntColumn get lastReceivedSeq => integer().withDefault(const Constant(0))();
+  TextColumn get lastPacketSha256 => text().withDefault(const Constant(''))();
+  IntColumn get updatedAtUtcMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {peerDeviceId};
+}
+
+class SyncConflictRecords extends Table {
+  TextColumn get id => text()();
+  TextColumn get entityTableName => text()();
+  TextColumn get entityId => text()();
+  IntColumn get localVersion => integer().withDefault(const Constant(1))();
+  IntColumn get remoteVersion => integer().withDefault(const Constant(1))();
+  TextColumn get localJson => text()();
+  TextColumn get remoteJson => text()();
+  IntColumn get detectedAtUtcMs => integer()();
+  IntColumn get resolvedAtUtcMs => integer().nullable()();
+  TextColumn get resolutionChoice =>
+      text().withDefault(const Constant('pending'))();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class SavedAnalyticsReports extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get periodKind => text().withDefault(const Constant('week'))();
+  TextColumn get moduleFilter => text().withDefault(const Constant('all'))();
+  TextColumn get metricsJson => text().withDefault(const Constant('[]'))();
+  TextColumn get columnsJson => text().withDefault(const Constant('[]'))();
+  BoolColumn get includeBreakdown =>
+      boolean().withDefault(const Constant(true))();
+  IntColumn get createdAtUtcMs => integer()();
+  IntColumn get updatedAtUtcMs => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Canonical Drift relational database with ordered migrations v1 -> ... -> v17.
 @DriftDatabase(
   tables: [
     Categories,
@@ -1596,6 +1661,10 @@ class AutomationExecutions extends Table {
     AiMessages,
     AutomationRules,
     AutomationExecutions,
+    DeviceSyncProfiles,
+    SyncPeerCursors,
+    SyncConflictRecords,
+    SavedAnalyticsReports,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -1604,7 +1673,7 @@ class AppDatabase extends _$AppDatabase {
   final bool simulateFailOnMigrationToV3;
 
   @override
-  int get schemaVersion => 15;
+  int get schemaVersion => 17;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -2393,6 +2462,44 @@ class AppDatabase extends _$AppDatabase {
           await m.createTable(activitySessionCorrections);
         }
         await _createV15Indexes();
+      }
+      if (from < 16) {
+        if (await _tableExists('appearance_preferences')) {
+          await _addColumnIfMissing(
+            m,
+            'appearance_preferences',
+            'locale_code',
+            () => m.addColumn(
+              appearancePreferences,
+              appearancePreferences.localeCode,
+            ),
+          );
+        }
+      }
+      if (from < 17) {
+        if (await _tableExists('dashboard_preferences')) {
+          await _addColumnIfMissing(
+            m,
+            'dashboard_preferences',
+            'widget_sizes_json',
+            () => m.addColumn(
+              dashboardPreferences,
+              dashboardPreferences.widgetSizesJson,
+            ),
+          );
+        }
+        if (!await _tableExists('device_sync_profiles')) {
+          await m.createTable(deviceSyncProfiles);
+        }
+        if (!await _tableExists('sync_peer_cursors')) {
+          await m.createTable(syncPeerCursors);
+        }
+        if (!await _tableExists('sync_conflict_records')) {
+          await m.createTable(syncConflictRecords);
+        }
+        if (!await _tableExists('saved_analytics_reports')) {
+          await m.createTable(savedAnalyticsReports);
+        }
       }
     },
     beforeOpen: (details) async {

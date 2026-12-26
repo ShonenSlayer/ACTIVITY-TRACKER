@@ -4,10 +4,29 @@ import 'package:activity_learning_tracker/app/design_system/design_tokens.dart';
 import 'package:activity_learning_tracker/app/routing/app_destinations.dart';
 import 'package:activity_learning_tracker/app/states/database_unlock_view.dart';
 import 'package:activity_learning_tracker/app/states/universal_state_widgets.dart';
+import 'package:activity_learning_tracker/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+
+String _localizedDestinationLabel(AppDestination dest, AppLocalizations? l10n) {
+  if (l10n == null) return dest.label;
+  return switch (dest) {
+    AppDestination.home => l10n.navHome,
+    AppDestination.activities => l10n.navActivities,
+    AppDestination.learning => l10n.navLearning,
+    AppDestination.goals => l10n.navGoals,
+    AppDestination.projects => l10n.navProjects,
+    AppDestination.calendar => l10n.navCalendar,
+    AppDestination.focus => l10n.navFocus,
+    AppDestination.notes => l10n.navNotes,
+    AppDestination.notifications => l10n.navNotifications,
+    AppDestination.analytics => l10n.navAnalytics,
+    AppDestination.search => l10n.navSearch,
+    AppDestination.settings => l10n.navSettings,
+  };
+}
 
 /// Adaptive navigation shell for desktop, tablet, mobile, and web/PWA viewports.
 class AdaptiveAppShell extends ConsumerStatefulWidget {
@@ -47,7 +66,10 @@ class _AdaptiveAppShellState extends ConsumerState<AdaptiveAppShell> {
     if (oldWidget.currentLocation != widget.currentLocation ||
         oldIdx != newIdx) {
       final dest = AppDestination.fromLocation(widget.currentLocation);
-      _shellAnnouncement = 'Navigated to ${dest.label}';
+      final l10n = AppLocalizations.of(context);
+      final label = _localizedDestinationLabel(dest, l10n);
+      _shellAnnouncement =
+          l10n?.navigatedToAnnouncement(label) ?? 'Navigated to $label';
       if (dest != AppDestination.search) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) _workspaceScopeNode.requestFocus();
@@ -58,8 +80,11 @@ class _AdaptiveAppShellState extends ConsumerState<AdaptiveAppShell> {
 
   void _goToBranch(int index) {
     final dest = AppDestination.values[index];
+    final l10n = AppLocalizations.of(context);
+    final label = _localizedDestinationLabel(dest, l10n);
     setState(() {
-      _shellAnnouncement = 'Navigated to ${dest.label}';
+      _shellAnnouncement =
+          l10n?.navigatedToAnnouncement(label) ?? 'Navigated to $label';
     });
     widget.navigationShell.goBranch(
       index,
@@ -74,6 +99,7 @@ class _AdaptiveAppShellState extends ConsumerState<AdaptiveAppShell> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final identity = ref.watch(appIdentityProvider);
     final themeSettings = ref.watch(themeSettingsProvider);
     final storage = ref.watch(storageBootstrapProvider);
@@ -93,7 +119,7 @@ class _AdaptiveAppShellState extends ConsumerState<AdaptiveAppShell> {
         _lastIsDesktop = isDesktop;
 
         final header = _ShellTopBar(
-          title: activeDest.label,
+          title: _localizedDestinationLabel(activeDest, l10n),
           showMenuButton: !isDesktop,
           onMenuPressed: () => _scaffoldKey.currentState?.openDrawer(),
           storage: storage,
@@ -161,8 +187,10 @@ class _AdaptiveAppShellState extends ConsumerState<AdaptiveAppShell> {
                     onToggleExpanded: () => setState(() {
                       _sidebarExpanded = !_sidebarExpanded;
                       _shellAnnouncement = _sidebarExpanded
-                          ? 'Sidebar expanded'
-                          : 'Sidebar collapsed';
+                          ? (l10n?.sidebarExpandedAnnouncement ??
+                                'Sidebar expanded')
+                          : (l10n?.sidebarCollapsedAnnouncement ??
+                                'Sidebar collapsed');
                     }),
                     onSelect: _goToBranch,
                   ),
@@ -208,7 +236,9 @@ class _AdaptiveAppShellState extends ConsumerState<AdaptiveAppShell> {
                                   top: AppSpacing.sm,
                                 ),
                                 child: IconButton(
-                                  tooltip: 'All destinations',
+                                  tooltip:
+                                      l10n?.allDestinationsTitle ??
+                                      'All destinations',
                                   onPressed: () =>
                                       _scaffoldKey.currentState?.openDrawer(),
                                   icon: const Icon(Icons.apps),
@@ -219,7 +249,9 @@ class _AdaptiveAppShellState extends ConsumerState<AdaptiveAppShell> {
                                   NavigationRailDestination(
                                     icon: Icon(d.icon),
                                     selectedIcon: Icon(d.selectedIcon),
-                                    label: Text(d.label),
+                                    label: Text(
+                                      _localizedDestinationLabel(d, l10n),
+                                    ),
                                   ),
                               ],
                             ),
@@ -263,11 +295,11 @@ class _AdaptiveAppShellState extends ConsumerState<AdaptiveAppShell> {
                 NavigationDestination(
                   icon: Icon(d.icon),
                   selectedIcon: Icon(d.selectedIcon),
-                  label: d.label.split(' ').first,
+                  label: _localizedDestinationLabel(d, l10n).split(' ').first,
                 ),
-              const NavigationDestination(
-                icon: Icon(Icons.menu),
-                label: 'More',
+              NavigationDestination(
+                icon: const Icon(Icons.menu),
+                label: l10n?.moreNavLabel ?? 'More',
               ),
             ],
           ),
@@ -290,8 +322,8 @@ class _AdaptiveAppShellState extends ConsumerState<AdaptiveAppShell> {
           setState(() {
             _sidebarExpanded = !_sidebarExpanded;
             _shellAnnouncement = _sidebarExpanded
-                ? 'Sidebar expanded'
-                : 'Sidebar collapsed';
+                ? (l10n?.sidebarExpandedAnnouncement ?? 'Sidebar expanded')
+                : (l10n?.sidebarCollapsedAnnouncement ?? 'Sidebar collapsed');
           });
         },
         const SingleActivator(LogicalKeyboardKey.digit1, alt: true): () =>
@@ -339,6 +371,7 @@ class _ShellTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final textScale = MediaQuery.textScalerOf(context).scale(1.0);
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -358,7 +391,7 @@ class _ShellTopBar extends StatelessWidget {
             ),
           );
           final searchButton = IconButton(
-            tooltip: 'Search (Ctrl+K)',
+            tooltip: l10n?.searchTooltip ?? 'Search (Ctrl+K)',
             onPressed: onSearchPressed,
             icon: const Icon(Icons.search),
           );
@@ -375,7 +408,7 @@ class _ShellTopBar extends StatelessWidget {
               children: [
                 if (showMenuButton)
                   IconButton(
-                    tooltip: 'Open navigation menu',
+                    tooltip: l10n?.openMenuTooltip ?? 'Open navigation menu',
                     onPressed: onMenuPressed,
                     icon: const Icon(Icons.menu),
                   ),
@@ -396,7 +429,7 @@ class _ShellTopBar extends StatelessWidget {
                 children: [
                   if (showMenuButton)
                     IconButton(
-                      tooltip: 'Open navigation menu',
+                      tooltip: l10n?.openMenuTooltip ?? 'Open navigation menu',
                       onPressed: onMenuPressed,
                       icon: const Icon(Icons.menu),
                     ),
@@ -448,23 +481,25 @@ class _GlobalStatusBanners extends StatelessWidget {
       );
     }
     if (storage.isOfflineMode) {
+      final l10n = AppLocalizations.of(context);
       children.add(
-        const AppAdvisoryBanner(
-          title: 'Offline Mode',
-          message: 'Working locally with on-device storage. Core features remain available offline.',
+        AppAdvisoryBanner(
+          title: l10n?.localOnlyLabel ?? 'Offline Mode',
+          message: l10n?.offlineBannerMessage ?? 'Working locally with on-device storage. Core features remain available offline.',
           tone: AppSemanticTone.info,
           icon: Icons.cloud_off_outlined,
         ),
       );
     }
     if (storage.isPermissionDenied) {
+      final l10n = AppLocalizations.of(context);
       children.add(
         AppAdvisoryBanner(
           title: 'Optional Permission Declined',
-          message: 'Notifications remain optional; reminders stay queued inside the app.',
+          message: l10n?.permissionDeniedBannerMessage ?? 'Notifications remain optional; reminders stay queued inside the app.',
           tone: AppSemanticTone.warning,
           icon: Icons.notifications_off_outlined,
-          actionLabel: 'Review Settings',
+          actionLabel: l10n?.openSettingsAction ?? 'Review Settings',
           onAction: onOpenSettings,
         ),
       );
@@ -555,11 +590,17 @@ class _DesktopSidebar extends StatelessWidget {
                       ],
                       IconButton(
                         tooltip: expanded
-                            ? 'Collapse sidebar (Alt+B)'
-                            : 'Expand sidebar (Alt+B)',
+                            ? (AppLocalizations.of(context)
+                                      ?.sidebarCollapseTooltip ??
+                                  'Collapse sidebar (Alt+B)')
+                            : (AppLocalizations.of(context)
+                                      ?.sidebarExpandTooltip ??
+                                  'Expand sidebar (Alt+B)'),
                         onPressed: onToggleExpanded,
                         icon: Icon(
-                          expanded ? Icons.chevron_left : Icons.chevron_right,
+                          expanded
+                              ? Icons.navigate_before
+                              : Icons.navigate_next,
                         ),
                       ),
                     ],
@@ -618,9 +659,13 @@ class _DesktopSidebarItemState extends State<_DesktopSidebarItem> {
     final selected = widget.selected;
     final expanded = widget.expanded;
     final scheme = Theme.of(context).colorScheme;
+    final labelText = _localizedDestinationLabel(
+      dest,
+      AppLocalizations.of(context),
+    );
     final semanticLabel = dest.shortcutHint.isEmpty
-        ? dest.label
-        : '${dest.label}, ${dest.shortcutHint}';
+        ? labelText
+        : '$labelText, ${dest.shortcutHint}';
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
@@ -631,9 +676,9 @@ class _DesktopSidebarItemState extends State<_DesktopSidebarItem> {
           child: Tooltip(
             message: expanded
                 ? (dest.shortcutHint.isEmpty
-                      ? dest.label
-                      : '${dest.label} (${dest.shortcutHint})')
-                : dest.label,
+                      ? labelText
+                      : '$labelText (${dest.shortcutHint})')
+                : labelText,
             excludeFromSemantics: true,
             child: DecoratedBox(
               decoration: BoxDecoration(
@@ -678,7 +723,7 @@ class _DesktopSidebarItemState extends State<_DesktopSidebarItem> {
                               Expanded(
                                 flex: 3,
                                 child: Text(
-                                  dest.label,
+                                  labelText,
                                   maxLines: 2,
                                   softWrap: true,
                                   overflow: TextOverflow.ellipsis,
@@ -698,7 +743,7 @@ class _DesktopSidebarItemState extends State<_DesktopSidebarItem> {
                                 Flexible(
                                   child: FittedBox(
                                     fit: BoxFit.scaleDown,
-                                    alignment: Alignment.centerRight,
+                                    alignment: AlignmentDirectional.centerEnd,
                                     child: Text(
                                       dest.shortcutHint,
                                       style: Theme.of(context)
@@ -744,6 +789,7 @@ class _NavigationDrawerSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Drawer(
       child: SafeArea(
         child: Column(
@@ -779,7 +825,12 @@ class _NavigationDrawerSheet extends StatelessWidget {
                               ? AppDestination.values[idx].selectedIcon
                               : AppDestination.values[idx].icon,
                         ),
-                        title: Text(AppDestination.values[idx].label),
+                        title: Text(
+                          _localizedDestinationLabel(
+                            AppDestination.values[idx],
+                            l10n,
+                          ),
+                        ),
                         onTap: () => onSelect(idx),
                       ),
                   ],

@@ -993,22 +993,54 @@ enum DashboardWidgetId {
   final String subtitle;
 }
 
+enum DashboardWidgetSize {
+  compact('Compact'),
+  standard('Standard'),
+  wide('Wide');
+
+  const DashboardWidgetSize(this.label);
+  final String label;
+
+  static DashboardWidgetSize parse(
+    String? raw, {
+    DashboardWidgetSize fallback = DashboardWidgetSize.standard,
+  }) {
+    for (final v in DashboardWidgetSize.values) {
+      if (v.name == raw) return v;
+    }
+    return fallback;
+  }
+}
+
 final class DashboardWidgetPlacement {
   const DashboardWidgetPlacement({
     required this.id,
     this.visible = true,
-    this.wideSpan = false,
+    this.size = DashboardWidgetSize.standard,
   });
 
   final DashboardWidgetId id;
   final bool visible;
-  final bool wideSpan;
+  final DashboardWidgetSize size;
 
-  DashboardWidgetPlacement copyWith({bool? visible, bool? wideSpan}) {
+  bool get wideSpan => size == DashboardWidgetSize.wide;
+
+  DashboardWidgetPlacement copyWith({
+    bool? visible,
+    DashboardWidgetSize? size,
+    bool? wideSpan,
+  }) {
+    final nextSize =
+        size ??
+        (wideSpan == null
+            ? this.size
+            : (wideSpan
+                  ? DashboardWidgetSize.wide
+                  : DashboardWidgetSize.standard));
     return DashboardWidgetPlacement(
       id: id,
       visible: visible ?? this.visible,
-      wideSpan: wideSpan ?? this.wideSpan,
+      size: nextSize,
     );
   }
 }
@@ -1025,9 +1057,11 @@ final class DashboardLayoutState {
         DashboardWidgetPlacement(
           id: id,
           visible: true,
-          wideSpan:
-              id == DashboardWidgetId.dailyOverview ||
-              id == DashboardWidgetId.quickActions,
+          size:
+              (id == DashboardWidgetId.dailyOverview ||
+                  id == DashboardWidgetId.quickActions)
+              ? DashboardWidgetSize.wide
+              : DashboardWidgetSize.standard,
         ),
     ],
   );
@@ -1074,11 +1108,28 @@ final class DashboardLayoutNotifier extends Notifier<DashboardLayoutState> {
     if (rec.widgetOrder.isEmpty &&
         rec.hiddenWidgetIds.isEmpty &&
         rec.wideWidgetIds.isEmpty &&
+        rec.widgetSizes.isEmpty &&
         !rec.showSamplePreview) {
       return;
     }
     final defaults = DashboardLayoutState.defaults();
     final byId = {for (final w in defaults.widgets) w.id.name: w.id};
+    DashboardWidgetSize resolveSize(DashboardWidgetId id) {
+      final explicit = rec.widgetSizes[id.name];
+      if (explicit != null) {
+        return DashboardWidgetSize.parse(explicit);
+      }
+      if (rec.wideWidgetIds.isNotEmpty) {
+        return rec.wideWidgetIds.contains(id.name)
+            ? DashboardWidgetSize.wide
+            : DashboardWidgetSize.standard;
+      }
+      return (id == DashboardWidgetId.dailyOverview ||
+              id == DashboardWidgetId.quickActions)
+          ? DashboardWidgetSize.wide
+          : DashboardWidgetSize.standard;
+    }
+
     final ordered = <DashboardWidgetPlacement>[];
     final seen = <DashboardWidgetId>{};
     for (final name in rec.widgetOrder) {
@@ -1088,10 +1139,7 @@ final class DashboardLayoutNotifier extends Notifier<DashboardLayoutState> {
           DashboardWidgetPlacement(
             id: id,
             visible: !rec.hiddenWidgetIds.contains(name),
-            wideSpan: rec.wideWidgetIds.isEmpty
-                ? (id == DashboardWidgetId.dailyOverview ||
-                      id == DashboardWidgetId.quickActions)
-                : rec.wideWidgetIds.contains(name),
+            size: resolveSize(id),
           ),
         );
       }
@@ -1101,9 +1149,7 @@ final class DashboardLayoutNotifier extends Notifier<DashboardLayoutState> {
         ordered.add(
           def.copyWith(
             visible: !rec.hiddenWidgetIds.contains(def.id.name),
-            wideSpan: rec.wideWidgetIds.isEmpty
-                ? def.wideSpan
-                : rec.wideWidgetIds.contains(def.id.name),
+            size: resolveSize(def.id),
           ),
         );
       }
@@ -1128,6 +1174,7 @@ final class DashboardLayoutNotifier extends Notifier<DashboardLayoutState> {
           for (final w in state.widgets)
             if (w.wideSpan) w.id.name,
         },
+        widgetSizes: {for (final w in state.widgets) w.id.name: w.size.name},
         showSamplePreview: state.showSamplePreview,
         nowUtc: DateTime.now().toUtc(),
       ),
@@ -1139,6 +1186,16 @@ final class DashboardLayoutNotifier extends Notifier<DashboardLayoutState> {
       widgets: [
         for (final w in state.widgets)
           if (w.id == id) w.copyWith(visible: !w.visible) else w,
+      ],
+    );
+    _persistCurrent();
+  }
+
+  void setWidgetSize(DashboardWidgetId id, DashboardWidgetSize size) {
+    state = state.copyWith(
+      widgets: [
+        for (final w in state.widgets)
+          if (w.id == id) w.copyWith(size: size) else w,
       ],
     );
     _persistCurrent();

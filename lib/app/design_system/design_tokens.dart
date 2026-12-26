@@ -3,6 +3,37 @@ import 'package:material_ui/material_ui.dart';
 /// Supported application theme modes including high-contrast accessibility.
 enum AppThemePreference { system, light, dark, highContrast }
 
+/// Supported UI language & layout-direction presets (`REQ-NFR-09`).
+enum AppLocalePreference {
+  system(code: 'system'),
+  en(code: 'en'),
+  es(code: 'es'),
+  ar(code: 'ar');
+
+  const AppLocalePreference({required this.code});
+
+  final String code;
+
+  Locale? get toLocale => switch (this) {
+    AppLocalePreference.system => null,
+    AppLocalePreference.en => const Locale('en'),
+    AppLocalePreference.es => const Locale('es'),
+    AppLocalePreference.ar => const Locale('ar'),
+  };
+
+  bool get isRtl => this == AppLocalePreference.ar;
+
+  static AppLocalePreference parse(String? raw) {
+    final clean = (raw ?? '').trim().toLowerCase();
+    for (final v in values) {
+      if (v.code == clean || v.name.toLowerCase() == clean) {
+        return v;
+      }
+    }
+    return AppLocalePreference.system;
+  }
+}
+
 /// UI density presets controlling padding, gaps, and list cadence.
 enum AppDensityMode {
   compact(scale: 0.78, minTouchTarget: 44),

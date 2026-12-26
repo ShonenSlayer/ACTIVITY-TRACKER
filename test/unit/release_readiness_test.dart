@@ -101,7 +101,10 @@ void main() {
       addTearDown(db.close);
 
       final userVer = await db.customSelect('PRAGMA user_version;').getSingle();
-      expect(userVer.read<int>('user_version'), 15);
+      expect(
+        userVer.read<int>('user_version'),
+        BackupBundleCodec.currentSupportedSchemaVersion,
+      );
 
       final integrity = await db
           .customSelect('PRAGMA integrity_check;')
@@ -208,8 +211,8 @@ void main() {
 
       final created = await backupSvc.createBackup(kind: BackupKind.full);
       final tampered = created.serializedPayload.replaceFirst(
-        '"schemaVersion":15',
-        '"schemaVersion":99',
+        '"schemaVersion":${BackupBundleCodec.currentSupportedSchemaVersion}',
+        '"schemaVersion":999',
       );
       final previewFuture = await backupSvc.verifyAndPreview(
         rawPayload: tampered,

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:activity_learning_tracker/app/bootstrap/app_state_providers.dart';
 import 'package:activity_learning_tracker/application/services/notes_journal_service.dart';
@@ -1347,6 +1348,12 @@ final class NotesController extends Notifier<NotesWorkspaceState> {
     final wired = _wired();
     if (wired == null) return '';
     return wired.service.exportNotes(noteIds: noteIds, format: format);
+  }
+
+  Future<Uint8List> exportNotesPdfBytes({required List<String> noteIds}) async {
+    final wired = _wired();
+    if (wired == null) return Uint8List(0);
+    return wired.service.exportNotesPdfBytes(noteIds: noteIds);
   }
 
   Future<NoteImportPreview?> previewImportPayload(String rawPayload) async {

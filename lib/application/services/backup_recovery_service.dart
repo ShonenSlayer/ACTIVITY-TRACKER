@@ -828,21 +828,31 @@ class BackupRecoveryService {
     final allNotes = await notesService.notesRepo.listNotes(
       includeArchived: true,
     );
-    final content = await notesService.exportNotes(
-      noteIds: [for (final n in allNotes) n.id],
-      format: format,
-    );
+    final noteIds = [for (final n in allNotes) n.id];
+    final content = format == NoteExportFormat.pdf
+        ? latin1.decode(
+            await notesService.exportNotesPdfBytes(noteIds: noteIds),
+          )
+        : await notesService.exportNotes(noteIds: noteIds, format: format);
     final ext = switch (format) {
       NoteExportFormat.plainText => 'txt',
       NoteExportFormat.markdown => 'md',
       NoteExportFormat.json => 'json',
       NoteExportFormat.html => 'html',
+      NoteExportFormat.pdf => 'pdf',
+    };
+    final mime = switch (format) {
+      NoteExportFormat.json => 'application/json',
+      NoteExportFormat.pdf => 'application/pdf',
+      NoteExportFormat.html => 'text/html',
+      NoteExportFormat.markdown => 'text/markdown',
+      NoteExportFormat.plainText => 'text/plain',
     };
     final outcome = await fileAdapter.writeBackupText(
       fileName: 'notes_export_${_fileTimestamp(DateTime.now().toUtc())}.$ext',
       content: content,
       triggerDownload: triggerBrowserDownload,
-      mimeType: ext == 'json' ? 'application/json' : 'text/plain',
+      mimeType: mime,
     );
     return PortableExportArtifact(
       outcome: outcome,

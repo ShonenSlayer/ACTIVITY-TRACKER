@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:activity_learning_tracker/core/errors/domain_errors.dart';
 import 'package:activity_learning_tracker/core/identifiers/id_generator.dart';
 import 'package:activity_learning_tracker/core/lifecycle/lifecycle_metadata.dart';
@@ -10,7 +12,7 @@ import 'package:activity_learning_tracker/domain/services/note_rich_content_code
 import 'package:activity_learning_tracker/infrastructure/attachments/attachment_storage_adapter.dart';
 import 'package:crypto/crypto.dart';
 
-enum NoteExportFormat { plainText, markdown, json, html }
+enum NoteExportFormat { plainText, markdown, json, html, pdf }
 
 enum NoteKindFilter { all, notesOnly, journalOnly, templatesOnly }
 
@@ -769,7 +771,33 @@ final class NotesJournalService {
         );
       case NoteExportFormat.html:
         return NoteRichContentCodec.toSanitizedHtml(notes);
+      case NoteExportFormat.pdf:
+        return 'PDF Document Ready (${notes.length} note(s)). Use Save PDF File to write a %PDF-1.4 document locally.';
     }
+  }
+
+  Future<Uint8List> exportNotesPdfBytes({required List<String> noteIds}) async {
+    final notes = <Note>[];
+    for (final id in noteIds) {
+      final n = await notesRepo.findNoteById(id);
+      if (n != null && n.lifecycle.deletedAtUtc == null) {
+        notes.add(n);
+      }
+    }
+    final folders = {
+      for (final f in await notesRepo.listFolders()) f.id: f.name,
+    };
+    final tagsMap = <String, List<String>>{};
+    for (final n in notes) {
+      tagsMap[n.id] = (await notesRepo.listTagsForNote(n.id))
+          .map((t) => t.name)
+          .toList();
+    }
+    return NoteRichContentCodec.toPdfBytes(
+      notes: notes,
+      tagsByNoteId: tagsMap,
+      folderNamesById: folders,
+    );
   }
 
   Future<NoteImportPreview> previewImport({

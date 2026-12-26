@@ -1,10 +1,12 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:activity_learning_tracker/core/errors/domain_errors.dart';
 import 'package:activity_learning_tracker/core/identifiers/id_generator.dart';
 import 'package:activity_learning_tracker/core/lifecycle/lifecycle_metadata.dart';
 import 'package:activity_learning_tracker/core/time/local_date.dart';
 import 'package:activity_learning_tracker/domain/entities/note.dart';
+import 'package:activity_learning_tracker/domain/services/document_export_codec.dart';
 
 /// Metrics computed from note body text without external dependencies.
 final class NoteTextStats {
@@ -522,6 +524,45 @@ abstract final class NoteRichContentCodec {
       candidates: candidates,
       warnings: warnings,
       errors: errors,
+    );
+  }
+
+  /// Exports a sanitized static PDF 1.4 document for one or more notes.
+  static Uint8List toPdfBytes({
+    required List<Note> notes,
+    Map<String, List<String>> tagsByNoteId = const {},
+    Map<String, String> folderNamesById = const {},
+  }) {
+    final lines = <String>[];
+    for (var i = 0; i < notes.length; i++) {
+      final n = notes[i];
+      if (i > 0) lines.add('----------------------------------------');
+      lines.add('# ${n.title}');
+      final metaParts = <String>[];
+      if (n.isJournalEntry && n.journalDate != null) {
+        metaParts.add('Journal ${n.journalDate!.toIsoDate()}');
+      }
+      final folder = folderNamesById[n.folderId] ?? n.folderName;
+      if (folder != null && folder.isNotEmpty) {
+        metaParts.add('Folder: $folder');
+      }
+      final tags = tagsByNoteId[n.id] ?? const <String>[];
+      if (tags.isNotEmpty) {
+        metaParts.add('Tags: ${tags.join(', ')}');
+      }
+      if (metaParts.isNotEmpty) {
+        lines.add(metaParts.join(' | '));
+      }
+      lines.add('');
+      final safeBody = sanitizeRichContentToSafeMarkdown(n.body);
+      lines.addAll(safeBody.split('\n'));
+      lines.add('');
+    }
+    return DocumentExportCodec.generatePdfBytes(
+      title: 'Activity & Learning Tracker — Notes & Journal Export',
+      subtitle: '${notes.length} note(s) exported offline',
+      lines: lines,
+      generatedAtUtc: DateTime.now().toUtc(),
     );
   }
 

@@ -23,6 +23,23 @@ void _tryDeleteTempDir(Directory dir) {
   } catch (_) {}
 }
 
+Future<void> _waitForBootstrap(
+  WidgetTester tester,
+  ProviderContainer container,
+) async {
+  for (var i = 0; i < 40; i++) {
+    final phase = container.read(storageBootstrapProvider).phase;
+    if (phase != StorageInitPhase.loading && phase != StorageInitPhase.idle) {
+      break;
+    }
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pump();
+  }
+  await tester.pumpAndSettle();
+}
+
 void main() {
   setUpAll(() {
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -54,10 +71,7 @@ void main() {
           child: const ActivityLearningTrackerApp(),
         ),
       );
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 250)),
-      );
-      await tester.pumpAndSettle();
+      await _waitForBootstrap(tester, container1);
 
       // Switch appearance settings cleanly in UI.
       await tester.tap(find.text('High Contrast'));
@@ -101,10 +115,7 @@ void main() {
           child: const ActivityLearningTrackerApp(),
         ),
       );
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 250)),
-      );
-      await tester.pumpAndSettle();
+      await _waitForBootstrap(tester, container2);
 
       final restored = container2.read(themeSettingsProvider);
       expect(restored.themePreference, AppThemePreference.highContrast);
@@ -148,25 +159,28 @@ void main() {
           child: const ActivityLearningTrackerApp(),
         ),
       );
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 250)),
-      );
-      await tester.pumpAndSettle();
+      await _waitForBootstrap(tester, container);
 
       final storage = container.read(storageBootstrapProvider);
       if (Platform.isWindows) {
         expect(storage.securitySummary.encryptionActive, isTrue);
       }
 
-      // Switch to passphrase mode & lock cleanly.
-      await tester.runAsync(
-        () => container
-            .read(storageBootstrapProvider.notifier)
-            .switchEncryptionProtection(
-              targetMode: DbProtectionMode.passphrase,
-              newPassphrase: 'UiUnlockPassword!88',
-            ),
-      );
+      // Switch to passphrase mode (or encrypt legacy DB on headless Linux/macOS CI) & lock cleanly.
+      await tester.runAsync(() async {
+        final notifier = container.read(storageBootstrapProvider.notifier);
+        if (storage.securitySummary.encryptionActive) {
+          await notifier.switchEncryptionProtection(
+            targetMode: DbProtectionMode.passphrase,
+            newPassphrase: 'UiUnlockPassword!88',
+          );
+        } else {
+          await notifier.enableEncryptionOnLegacyDatabase(
+            targetMode: DbProtectionMode.passphrase,
+            passphrase: 'UiUnlockPassword!88',
+          );
+        }
+      });
       await tester.runAsync(
         () => container.read(storageBootstrapProvider.notifier).lockDatabase(),
       );

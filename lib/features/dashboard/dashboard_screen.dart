@@ -67,6 +67,7 @@ class DashboardScreen extends ConsumerWidget {
               LayoutBuilder(
                 builder: (context, constraints) {
                   final twoCols = constraints.maxWidth >= 760;
+                  final threeCols = constraints.maxWidth >= 1080;
                   final gap = AppSpacing.scaled(
                     AppSpacing.sm,
                     themeSettings.density,
@@ -77,14 +78,27 @@ class DashboardScreen extends ConsumerWidget {
                     children: [
                       for (final placement in visibleWidgets)
                         SizedBox(
-                          width: !twoCols || placement.wideSpan
-                              ? constraints.maxWidth
-                              : (constraints.maxWidth - gap) / 2,
+                          width: switch (placement.size) {
+                            DashboardWidgetSize.wide => constraints.maxWidth,
+                            DashboardWidgetSize.standard =>
+                              !twoCols
+                                  ? constraints.maxWidth
+                                  : (constraints.maxWidth - gap) / 2,
+                            DashboardWidgetSize.compact =>
+                              threeCols
+                                  ? (constraints.maxWidth - gap * 2) / 3
+                                  : (twoCols
+                                        ? (constraints.maxWidth - gap) / 2
+                                        : constraints.maxWidth),
+                          },
                           child: _DashboardWidgetCard(
                             id: placement.id,
                             showSamplePreview: layout.showSamplePreview,
                             storage: storage,
-                            density: themeSettings.density,
+                            density:
+                                placement.size == DashboardWidgetSize.compact
+                                ? AppDensityMode.compact
+                                : themeSettings.density,
                           ),
                         ),
                     ],
@@ -649,44 +663,53 @@ class _DashboardConfigureDialog extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        Semantics(
-                          container: true,
-                          label: 'Show ${item.id.title} widget',
-                          child: Checkbox(
-                            value: item.visible,
-                            onChanged: (_) => notifier.toggleVisible(item.id),
+                    Semantics(
+                      container: true,
+                      label: 'Show ${item.id.title} widget',
+                      checked: item.visible,
+                      onTap: () => notifier.toggleVisible(item.id),
+                      child: ExcludeSemantics(
+                        child: CheckboxListTile(
+                          value: item.visible,
+                          controlAffinity: ListTileControlAffinity.leading,
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(
+                            item.id.title,
+                            style: Theme.of(context).textTheme.titleSmall,
                           ),
-                        ),
-                        const SizedBox(width: 4),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                item.id.title,
-                                style: Theme.of(context).textTheme.titleSmall,
-                              ),
-                              Text(
-                                item.wideSpan ? 'Wide span' : 'Standard span',
-                                style: Theme.of(context).textTheme.bodySmall,
-                              ),
-                            ],
+                          subtitle: Text(
+                            '${item.size.label} size',
+                            style: Theme.of(context).textTheme.bodySmall,
                           ),
+                          onChanged: (_) => notifier.toggleVisible(item.id),
                         ),
-                      ],
+                      ),
                     ),
                     Wrap(
-                      spacing: 4,
+                      spacing: 6,
+                      runSpacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        IconButton(
-                          tooltip: 'Toggle wide width for ${item.id.title}',
-                          onPressed: () => notifier.toggleWideSpan(item.id),
-                          icon: Icon(
-                            item.wideSpan
-                                ? Icons.unfold_less
-                                : Icons.unfold_more,
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: SegmentedButton<DashboardWidgetSize>(
+                            segments: const [
+                              ButtonSegment(
+                                value: DashboardWidgetSize.compact,
+                                label: Text('Compact'),
+                              ),
+                              ButtonSegment(
+                                value: DashboardWidgetSize.standard,
+                                label: Text('Standard'),
+                              ),
+                              ButtonSegment(
+                                value: DashboardWidgetSize.wide,
+                                label: Text('Wide'),
+                              ),
+                            ],
+                            selected: {item.size},
+                            onSelectionChanged: (s) =>
+                                notifier.setWidgetSize(item.id, s.first),
                           ),
                         ),
                         IconButton(

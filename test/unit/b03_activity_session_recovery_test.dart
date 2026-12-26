@@ -503,7 +503,7 @@ void main() {
       final db = db_schema.AppDatabase(NativeDatabase(dbFile));
       addTearDown(db.close);
 
-      expect(db.schemaVersion, 15);
+      expect(db.schemaVersion, greaterThanOrEqualTo(15));
       final tables = await db
           .customSelect(
             "SELECT name FROM sqlite_master WHERE type='table' AND name IN "

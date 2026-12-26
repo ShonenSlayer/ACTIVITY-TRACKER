@@ -24,8 +24,8 @@
 
 Four of the five planned infrastructure adapter contracts landed in **Batch `B04` (Phase 29)** while keeping pure-Dart `lib/core/` & `lib/domain/` completely plugin-free:
 
-1. **`AppStoragePathProvider` (Remaining for Android/iOS Mobile Sandboxes in `B10`):**
-   - *Current Status:* `resolveDefaultNativeDataDirectory()` still inspects `Platform.environment['LOCALAPPDATA']`, `XDG_DATA_HOME`, `HOME` for Windows/Linux desktop (`B10` will add sandboxed `path_provider` resolution for Android/iOS).
+1. **`AppStoragePathProvider` (`B10` Adapter Implemented; Mobile Hardware Runtime Blocked):**
+   - *Current Status:* `lib/infrastructure/platform/app_storage_path_provider.dart` (`_io.dart`, `_stub.dart`) resolves durable OS directories for Windows/Linux/macOS desktop AND provides `registerSandboxOverridePath(...)` for Android `Context.getFilesDir()` / iOS Sandbox containers; physical Android/iOS/macOS/Linux hardware runtime verification remains blocked by missing SDKs/runners.
 2. **`SecureKeyStorageAdapter` (Completed in `B01` + `B04`):**
    - `Win32 DPAPI FFI` (`os_key_protector_io.dart`) + `DbKeyEnvelopeCodec` (`wrapDekWithVaultKey`/`unwrapDekWithVaultKey`) + `PluginSecureKeyStorageAdapter` (`flutter_secure_storage` v11.2.0) fail-closed cross-OS vault adapter implemented and test-verified.
 3. **`NotificationPlatformAdapter` (Completed in `B04`):**

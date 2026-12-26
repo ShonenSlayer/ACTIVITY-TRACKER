@@ -128,15 +128,17 @@ final class GlobalSearchController extends Notifier<GlobalSearchState> {
 
   Future<void> submitQuery(String raw) async {
     _debounce?.cancel();
+    final gen = ++_generation;
     final clean = raw.trim();
     state = state.copyWith(query: raw, clearError: true);
     final db = ref.read(storageBootstrapProvider).database;
     if (db != null && clean.isNotEmpty) {
       final recents = await DriftPreferencesRepository(db)
           .recordRecentSearch(clean, nowUtc: DateTime.now().toUtc());
-      if (!ref.mounted) return;
+      if (!ref.mounted || gen != _generation) return;
       state = state.copyWith(recentSearches: recents);
     }
+    if (!ref.mounted || gen != _generation) return;
     await executeSearch(resetOffset: true);
   }
 
@@ -192,9 +194,17 @@ final class GlobalSearchController extends Notifier<GlobalSearchState> {
     state = state.copyWith(groupedByType: grouped);
   }
 
+  void cancelSearch() {
+    _debounce?.cancel();
+    _generation++;
+    state = state.copyWith(query: '', isLoading: false, clearError: true);
+    unawaited(executeSearch(resetOffset: true));
+  }
+
   Future<void> executeSearch({bool resetOffset = true}) async {
     final db = ref.read(storageBootstrapProvider).database;
     if (db == null) return;
+    final gen = ++_generation;
     final service = createGlobalSearchService(db);
     final offset = resetOffset ? 0 : state.items.length;
     state = state.copyWith(isLoading: true, clearError: true);
@@ -212,7 +222,7 @@ final class GlobalSearchController extends Notifier<GlobalSearchState> {
           offset: offset,
         ),
       );
-      if (!ref.mounted) return;
+      if (!ref.mounted || gen != _generation) return;
       state = state.copyWith(
         isLoading: false,
         items: resetOffset ? page.items : [...state.items, ...page.items],
@@ -221,7 +231,7 @@ final class GlobalSearchController extends Notifier<GlobalSearchState> {
         groupedCounts: page.groupedCounts,
       );
     } catch (e) {
-      if (!ref.mounted) return;
+      if (!ref.mounted || gen != _generation) return;
       state = state.copyWith(
         isLoading: false,
         errorMessage: 'Search error: $e',

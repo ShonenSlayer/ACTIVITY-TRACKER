@@ -15,6 +15,8 @@ final class NativeAiHttpTransport implements AiHttpTransport {
     required Duration timeout,
     String? body,
     AiCancellationToken? cancellationToken,
+    int maxResponseBytes = AiHttpTransport.maxResponseBytes,
+    bool followRedirects = true,
   }) async {
     if (cancellationToken?.isCancelled == true) {
       throw const ValidationException('Cancelled by user.');
@@ -29,6 +31,7 @@ final class NativeAiHttpTransport implements AiHttpTransport {
 
     try {
       final req = await client.openUrl(method, uri).timeout(timeout);
+      req.followRedirects = followRedirects;
       headers.forEach((k, v) {
         if (k.contains('\r') ||
             k.contains('\n') ||
@@ -50,9 +53,9 @@ final class NativeAiHttpTransport implements AiHttpTransport {
           throw const ValidationException('Cancelled by user.');
         }
         chunks.addAll(chunk);
-        if (chunks.length > AiHttpTransport.maxResponseBytes) {
+        if (chunks.length > maxResponseBytes) {
           throw const ValidationException(
-            'AI endpoint response exceeded the 512 KB safety limit.',
+            'HTTP endpoint response exceeded the safety size limit.',
           );
         }
       }

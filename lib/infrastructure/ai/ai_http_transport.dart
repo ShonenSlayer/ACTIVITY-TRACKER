@@ -23,6 +23,8 @@ abstract interface class AiHttpTransport {
     required Duration timeout,
     String? body,
     AiCancellationToken? cancellationToken,
+    int maxResponseBytes = maxResponseBytes,
+    bool followRedirects = true,
   });
 }
 

@@ -1,10 +1,13 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:activity_learning_tracker/domain/services/analytics_engine.dart';
 import 'package:activity_learning_tracker/domain/services/csv_portability_codec.dart';
+import 'package:activity_learning_tracker/domain/services/document_export_codec.dart';
 
 /// Pure-Dart multi-format export codec for [UnifiedAnalyticsReport].
-/// Supports RFC 4180 CSV and Structured JSON without bundling heavy PDF/XLSX binaries.
+/// Supports RFC 4180 CSV, Structured JSON, PDF 1.4, and OOXML XLSX (.xlsx)
+/// with offline pure-Dart generators and spreadsheet formula neutralization.
 abstract final class AnalyticsReportCodec {
   static String _csvCell(Object? value) =>
       CsvPortabilityCodec.escapeCell(value?.toString() ?? '');
@@ -219,5 +222,152 @@ abstract final class AnalyticsReportCodec {
       ],
     };
     return const JsonEncoder.withIndent('  ').convert(payload);
+  }
+
+  /// Exports a deterministic multi-page PDF 1.4 summary report.
+  static Uint8List toPdfBytes(UnifiedAnalyticsReport report) {
+    final lines = <String>[
+      'Date Range: ${report.rangeStart.toIsoDate()} .. ${report.rangeEnd.toIsoDate()} (${report.displayTimezone})',
+      'Module Scope: ${report.filter.moduleScope.label} | Partial Period: ${report.isPartialPeriod}',
+      'Privacy Guarantee: Aggregate counts and metadata only; private note/journal body text excluded.',
+      '',
+      '=== Summary Metrics ===',
+      'Activities Completed: ${report.activities.completedOccurrences} / ${report.activities.totalOccurrences} '
+          '(Skipped ${report.activities.skippedOccurrences}, Missed ${report.activities.missedOccurrences})',
+      'Activity Completion Rate: ${report.activities.completionRatePercent?.toStringAsFixed(1) ?? 'N/A'}%',
+      'Learning Study Duration: ${report.learning.totalStudyMinutes} min '
+          '(Revision ${report.learning.totalRevisionMinutes} min, Passed Assessments ${report.learning.assessmentsPassedCount}/${report.learning.assessmentsCount})',
+      'Tasks Completed in Range: ${report.planning.tasksCompletedInRange} '
+          '(Open ${report.planning.tasksOpenNowCount}, Overdue ${report.planning.tasksOverdueNowCount}, Blocked ${report.planning.tasksBlockedNowCount})',
+      'Planned vs Actual Task Effort: ${report.planning.plannedEffortMinutes} / ${report.planning.actualEffortMinutes} min',
+      'Verified Active Focus Time: ${report.focusRoutines.totalVerifiedActiveDuration.inMinutes} min '
+          '(Break ${report.focusRoutines.totalBreakDuration.inMinutes} min, Completed Sessions ${report.focusRoutines.completedSessionsCount})',
+      'Completed Routine Runs: ${report.focusRoutines.completedRoutineRuns} '
+          '(Skipped Steps ${report.focusRoutines.totalRoutineStepsSkipped})',
+      'Daily Journal Entries in Range: ${report.notesJournal.journalEntriesInRange}',
+      '',
+      '=== Daily Trend Breakdown ===',
+      for (final p in report.dailyTrends)
+        '${p.date.toIsoDate()}: occ=${p.completedOccurrences}, tasks=${p.tasksCompleted}, '
+            'focus=${p.focusMinutes}m, learn=${p.learningMinutes}m, journal=${p.journalEntries}',
+    ];
+    return DocumentExportCodec.generatePdfBytes(
+      title: 'Activity & Learning Tracker — Analytics Report',
+      subtitle:
+          '${report.rangeStart.toIsoDate()} .. ${report.rangeEnd.toIsoDate()} (${report.filter.moduleScope.label})',
+      lines: lines,
+      generatedAtUtc: DateTime.now().toUtc(),
+    );
+  }
+
+  /// Exports a deterministic OOXML `.xlsx` spreadsheet workbook.
+  static Uint8List toXlsxBytes(UnifiedAnalyticsReport report) {
+    const headers = [
+      'Section',
+      'Metric ID',
+      'Metric Name',
+      'Value',
+      'Unit',
+      'Provenance',
+      'Notes',
+    ];
+    final rows = <List<Object?>>[
+      [
+        'scope',
+        'date_range',
+        'Report Date Range',
+        '${report.rangeStart.toIsoDate()}..${report.rangeEnd.toIsoDate()}',
+        'ISO',
+        'DirectlyConfigured',
+        'Timezone=${report.displayTimezone}; PartialPeriod=${report.isPartialPeriod}',
+      ],
+      [
+        'activities',
+        'completed_occurrences',
+        'Completed Activity Occurrences',
+        report.activities.completedOccurrences,
+        'count',
+        'Recorded',
+        'Total=${report.activities.totalOccurrences}; Skipped=${report.activities.skippedOccurrences}; Missed=${report.activities.missedOccurrences}',
+      ],
+      [
+        'activities',
+        'completion_rate_pct',
+        'Activity Completion Rate',
+        report.activities.completionRatePercent ?? 'N/A',
+        'percent',
+        'Calculated',
+        'Missed never auto-completed',
+      ],
+      [
+        'learning',
+        'study_minutes',
+        'Study Duration',
+        report.learning.totalStudyMinutes,
+        'minutes',
+        'Recorded',
+        'Revision=${report.learning.totalRevisionMinutes}m; Passed=${report.learning.assessmentsPassedCount}/${report.learning.assessmentsCount}',
+      ],
+      [
+        'planning',
+        'tasks_completed_in_range',
+        'Tasks Completed (Unique)',
+        report.planning.tasksCompletedInRange,
+        'count',
+        'Recorded',
+        'Open=${report.planning.tasksOpenNowCount}; Overdue=${report.planning.tasksOverdueNowCount}; Blocked=${report.planning.tasksBlockedNowCount}',
+      ],
+      [
+        'planning',
+        'planned_effort_minutes',
+        'Planned Task Effort',
+        report.planning.plannedEffortMinutes,
+        'minutes',
+        'Estimated',
+        'Actual=${report.planning.actualEffortMinutes}m',
+      ],
+      [
+        'focus',
+        'verified_focus_minutes',
+        'Verified Active Focus Time',
+        report.focusRoutines.totalVerifiedActiveDuration.inMinutes,
+        'minutes',
+        'Recorded',
+        'Break=${report.focusRoutines.totalBreakDuration.inMinutes}m; CompletedSessions=${report.focusRoutines.completedSessionsCount}',
+      ],
+      [
+        'routines',
+        'completed_routine_runs',
+        'Completed Routine Runs',
+        report.focusRoutines.completedRoutineRuns,
+        'count',
+        'Recorded',
+        'SkippedSteps=${report.focusRoutines.totalRoutineStepsSkipped}',
+      ],
+      [
+        'notes_journal',
+        'journal_entries_in_range',
+        'Daily Journal Entries in Range',
+        report.notesJournal.journalEntriesInRange,
+        'count',
+        'Recorded',
+        'Private bodies excluded from analytics export',
+      ],
+      for (final p in report.dailyTrends)
+        [
+          'daily_trend',
+          p.date.toIsoDate(),
+          'Daily Breakdown',
+          p.completedOccurrences,
+          'completed_occurrences',
+          'Calculated',
+          'tasks=${p.tasksCompleted}; focusMin=${p.focusMinutes}; learnMin=${p.learningMinutes}; journal=${p.journalEntries}',
+        ],
+    ];
+    return DocumentExportCodec.generateXlsxBytes(
+      sheetName: 'Analytics Report',
+      headers: headers,
+      rows: rows,
+    );
   }
 }

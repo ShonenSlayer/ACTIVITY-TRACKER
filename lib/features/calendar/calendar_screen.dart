@@ -183,7 +183,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             children: [
               AppSecondaryButton(
                 label: 'Prev',
-                icon: Icons.chevron_left,
+                icon: Icons.navigate_before,
                 onPressed: () => notifier.navigatePeriod(-1),
               ),
               AppSecondaryButton(
@@ -193,7 +193,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
               ),
               AppSecondaryButton(
                 label: 'Next',
-                icon: Icons.chevron_right,
+                icon: Icons.navigate_next,
                 onPressed: () => notifier.navigatePeriod(1),
               ),
               AppSecondaryButton(
@@ -721,6 +721,18 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                                         count: count,
                                         selected: selected,
                                         onTap: () => notifier.selectDate(date),
+                                        onDropItem: (item) {
+                                          if (item.sourceModule ==
+                                                  CalendarSourceModule
+                                                      .standalone &&
+                                              item.recurrenceRuleId == null) {
+                                            notifier
+                                                .rescheduleStandaloneEventToDate(
+                                                  item.sourceId,
+                                                  date,
+                                                );
+                                          }
+                                        },
                                       );
                                     },
                                   ),
@@ -910,6 +922,7 @@ class _MonthGridDayCell extends StatefulWidget {
     required this.count,
     required this.selected,
     required this.onTap,
+    this.onDropItem,
   });
 
   final LocalDate date;
@@ -917,6 +930,7 @@ class _MonthGridDayCell extends StatefulWidget {
   final int count;
   final bool selected;
   final VoidCallback onTap;
+  final ValueChanged<CalendarProjectedItem>? onDropItem;
 
   @override
   State<_MonthGridDayCell> createState() => _MonthGridDayCellState();
@@ -928,45 +942,57 @@ class _MonthGridDayCellState extends State<_MonthGridDayCell> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return MergeSemantics(
-      child: Semantics(
-        button: true,
-        selected: widget.selected,
-        label: 'Select ${widget.date.toIsoDate()}, ${widget.count} item(s)',
-        child: InkWell(
-          onTap: widget.onTap,
-          onFocusChange: (f) => setState(() => _focused = f),
-          borderRadius: AppRadii.cardRadius,
-          child: ExcludeSemantics(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 56, minWidth: 44),
-              child: Container(
-                margin: const EdgeInsets.all(2),
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  borderRadius: AppRadii.cardRadius,
-                  color: widget.selected ? scheme.primaryContainer : null,
-                  border: Border.all(
-                    width: _focused ? 2.5 : 1,
-                    color: _focused || widget.selected
-                        ? scheme.primary
-                        : scheme.outlineVariant,
-                  ),
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      '${widget.dayNum}',
-                      style: Theme.of(context).textTheme.labelLarge,
+    return DragTarget<CalendarProjectedItem>(
+      onWillAcceptWithDetails: (d) =>
+          widget.onDropItem != null &&
+          d.data.sourceModule == CalendarSourceModule.standalone &&
+          d.data.recurrenceRuleId == null,
+      onAcceptWithDetails: (d) => widget.onDropItem?.call(d.data),
+      builder: (context, candidateData, _) => MergeSemantics(
+        child: Semantics(
+          button: true,
+          selected: widget.selected,
+          label: 'Select ${widget.date.toIsoDate()}, ${widget.count} item(s)',
+          child: InkWell(
+            onTap: widget.onTap,
+            onFocusChange: (f) => setState(() => _focused = f),
+            borderRadius: AppRadii.cardRadius,
+            child: ExcludeSemantics(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 56, minWidth: 44),
+                child: Container(
+                  margin: const EdgeInsets.all(2),
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    borderRadius: AppRadii.cardRadius,
+                    color: candidateData.isNotEmpty
+                        ? scheme.secondaryContainer
+                        : (widget.selected ? scheme.primaryContainer : null),
+                    border: Border.all(
+                      width: (_focused || candidateData.isNotEmpty) ? 2.5 : 1,
+                      color:
+                          _focused ||
+                              widget.selected ||
+                              candidateData.isNotEmpty
+                          ? scheme.primary
+                          : scheme.outlineVariant,
                     ),
-                    if (widget.count > 0)
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
                       Text(
-                        '${widget.count} item${widget.count == 1 ? '' : 's'}',
-                        style: Theme.of(context).textTheme.labelSmall,
-                        overflow: TextOverflow.ellipsis,
+                        '${widget.dayNum}',
+                        style: Theme.of(context).textTheme.labelLarge,
                       ),
-                  ],
+                      if (widget.count > 0)
+                        Text(
+                          '${widget.count} item${widget.count == 1 ? '' : 's'}',
+                          style: Theme.of(context).textTheme.labelSmall,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -1079,7 +1105,7 @@ class _CalendarItemCard extends StatelessWidget {
         : '${item.startWallTime?.toIsoTime() ?? '--:--'}'
               '${item.endWallTime != null ? '–${item.endWallTime!.toIsoTime()}' : ''}';
 
-    return AppCard(
+    final cardWidget = AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1193,6 +1219,29 @@ class _CalendarItemCard extends StatelessWidget {
         ],
       ),
     );
+
+    if (item.sourceModule == CalendarSourceModule.standalone &&
+        item.recurrenceRuleId == null) {
+      return Draggable<CalendarProjectedItem>(
+        data: item,
+        feedback: Material(
+          elevation: 6,
+          borderRadius: AppRadii.cardRadius,
+          child: SizedBox(
+            width: 260,
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              child: Text(
+                item.title,
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+            ),
+          ),
+        ),
+        child: cardWidget,
+      );
+    }
+    return cardWidget;
   }
 }
 

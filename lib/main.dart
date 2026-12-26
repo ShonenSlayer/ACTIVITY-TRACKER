@@ -4,6 +4,7 @@ import 'package:activity_learning_tracker/app/design_system/design_tokens.dart';
 import 'package:activity_learning_tracker/app/routing/app_router.dart';
 import 'package:activity_learning_tracker/app/theme/app_theme.dart';
 import 'package:activity_learning_tracker/infrastructure/database/connection/platform_database_opener.dart';
+import 'package:activity_learning_tracker/l10n/app_localizations.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -63,6 +64,15 @@ class _ActivityLearningTrackerAppState
 
     return MaterialApp.router(
       title: widget.identity.applicationName,
+      onGenerateTitle: (context) =>
+          AppLocalizations.of(context)?.appTitle ??
+          widget.identity.applicationName,
+      locale: themeSettings.localePreference.toLocale,
+      localizationsDelegates: [
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: router,
       themeMode: themeMode,
       theme: AppThemeFactory.build(

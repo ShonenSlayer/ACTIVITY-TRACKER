@@ -146,10 +146,23 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
                         onChanged: notifier.setQueryDebounced,
                         onSubmitted: notifier.submitQuery,
                       );
-                      final btn = AppPrimaryButton(
-                        label: 'Search',
-                        icon: Icons.search,
-                        onPressed: () => notifier.submitQuery(_queryCtrl.text),
+                      final btn = Wrap(
+                        spacing: AppSpacing.xs,
+                        runSpacing: AppSpacing.xs,
+                        children: [
+                          AppPrimaryButton(
+                            label: 'Search',
+                            icon: Icons.search,
+                            onPressed: () =>
+                                notifier.submitQuery(_queryCtrl.text),
+                          ),
+                          if (state.isLoading || _queryCtrl.text.isNotEmpty)
+                            AppSecondaryButton(
+                              label: 'Cancel Search',
+                              icon: Icons.cancel_outlined,
+                              onPressed: notifier.cancelSearch,
+                            ),
+                        ],
                       );
                       if (constraints.maxWidth < 460) {
                         return Column(
@@ -464,7 +477,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
             ],
             const SizedBox(height: AppSpacing.xs),
             Align(
-              alignment: Alignment.centerRight,
+              alignment: AlignmentDirectional.centerEnd,
               child: AppSecondaryButton(
                 label: 'Open',
                 semanticLabel: 'Open ${result.title}',
@@ -495,8 +508,8 @@ class _HighlightedText extends StatelessWidget {
     }
     final lower = text.toLowerCase();
     final idx = lower.indexOf(q);
-    final highlight = Theme.of(context).colorScheme.primaryContainer
-        .withAlpha(180);
+    final scheme = Theme.of(context).colorScheme;
+    final highlight = scheme.primaryContainer.withAlpha(180);
     return Text.rich(
       TextSpan(
         children: [
@@ -505,6 +518,7 @@ class _HighlightedText extends StatelessWidget {
             text: text.substring(idx, idx + q.length),
             style: TextStyle(
               backgroundColor: highlight,
+              color: scheme.onPrimaryContainer,
               fontWeight: FontWeight.w600,
             ),
           ),

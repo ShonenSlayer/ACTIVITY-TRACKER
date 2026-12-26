@@ -14,6 +14,7 @@ final class ThemeSettingsState {
     this.accent = AppAccentPreset.tealSlate,
     this.textScale = 1.0,
     this.reduceMotion = false,
+    this.localePreference = AppLocalePreference.system,
   });
 
   final AppThemePreference themePreference;
@@ -21,6 +22,7 @@ final class ThemeSettingsState {
   final AppAccentPreset accent;
   final double textScale;
   final bool reduceMotion;
+  final AppLocalePreference localePreference;
 
   ThemeSettingsState copyWith({
     AppThemePreference? themePreference,
@@ -28,6 +30,7 @@ final class ThemeSettingsState {
     AppAccentPreset? accent,
     double? textScale,
     bool? reduceMotion,
+    AppLocalePreference? localePreference,
   }) {
     return ThemeSettingsState(
       themePreference: themePreference ?? this.themePreference,
@@ -35,6 +38,7 @@ final class ThemeSettingsState {
       accent: accent ?? this.accent,
       textScale: textScale ?? this.textScale,
       reduceMotion: reduceMotion ?? this.reduceMotion,
+      localePreference: localePreference ?? this.localePreference,
     );
   }
 }
@@ -76,6 +80,7 @@ final class ThemeSettingsNotifier extends Notifier<ThemeSettingsState> {
         accent: rec.accent,
         textScale: rec.textScale,
         reduceMotion: rec.reduceMotion,
+        localePreference: rec.localePreference,
       );
     }
     return const ThemeSettingsState();
@@ -88,6 +93,7 @@ final class ThemeSettingsNotifier extends Notifier<ThemeSettingsState> {
       accent: rec.accent,
       textScale: rec.textScale,
       reduceMotion: rec.reduceMotion,
+      localePreference: rec.localePreference,
     );
   }
 
@@ -105,6 +111,7 @@ final class ThemeSettingsNotifier extends Notifier<ThemeSettingsState> {
       accent: rec.accent,
       textScale: rec.textScale,
       reduceMotion: rec.reduceMotion,
+      localePreference: rec.localePreference,
     );
   }
 
@@ -118,9 +125,17 @@ final class ThemeSettingsNotifier extends Notifier<ThemeSettingsState> {
         accent: next.accent,
         textScale: next.textScale,
         reduceMotion: next.reduceMotion,
+        localePreference: next.localePreference,
         nowUtc: DateTime.now().toUtc(),
       ),
     );
+  }
+
+  void setLocalePreference(AppLocalePreference value) {
+    _dirtyBeforeHydrate = true;
+    final next = state.copyWith(localePreference: value);
+    state = next;
+    _persist(next);
   }
 
   void setThemePreference(AppThemePreference value) {

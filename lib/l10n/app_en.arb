@@ -1,0 +1,77 @@
+{
+  "@@locale": "en",
+  "appTitle": "Activity & Learning Tracker",
+  "@appTitle": {
+    "description": "Default product title when not overridden by branding config."
+  },
+  "navHome": "Home",
+  "navActivities": "Activities & Habits",
+  "navLearning": "Learning",
+  "navGoals": "Goals",
+  "navProjects": "Projects & Tasks",
+  "navCalendar": "Calendar",
+  "navFocus": "Focus",
+  "navNotes": "Notes & Journal",
+  "navNotifications": "Notifications",
+  "navAnalytics": "Analytics & Reports",
+  "navSearch": "Search",
+  "navSettings": "Settings",
+  "sidebarCollapseTooltip": "Collapse sidebar (Alt+B)",
+  "sidebarExpandTooltip": "Expand sidebar (Alt+B)",
+  "sidebarExpandedAnnouncement": "Sidebar expanded",
+  "sidebarCollapsedAnnouncement": "Sidebar collapsed",
+  "navigatedToAnnouncement": "Navigated to {destination}",
+  "@navigatedToAnnouncement": {
+    "placeholders": {
+      "destination": {
+        "type": "String"
+      }
+    }
+  },
+  "searchTooltip": "Search (Ctrl+K)",
+  "openMenuTooltip": "Open navigation menu",
+  "moreNavLabel": "More",
+  "allDestinationsTitle": "All destinations",
+  "offlineBannerMessage": "Offline mode active. All core workflows remain available locally.",
+  "localOnlyLabel": "Local-only",
+  "nonDurableBannerMessage": "Browser storage is using IndexedDB without persistent OPFS locking; create regular encrypted backups.",
+  "openDataManagementAction": "Data Management",
+  "permissionDeniedBannerMessage": "A requested permission was denied. Manual fallback options remain available.",
+  "openSettingsAction": "Open Settings",
+  "settingsTitle": "Settings & Diagnostics",
+  "settingsSubtitle": "Customize appearance, language, accessibility, security, and inspect local-first storage and support diagnostics.",
+  "themeAccessibilityHeader": "Theme & Accessibility",
+  "densityModeLabel": "Density Mode",
+  "accentPresetLabel": "Accent Preset",
+  "languageRegionHeader": "Language & Region",
+  "languageRegionSubtitle": "Switch interface language and RTL/LTR layout direction immediately and persist cleanly across restarts.",
+  "localeSystemLabel": "System Default",
+  "localeEnglishLabel": "English (LTR)",
+  "localeSpanishLabel": "Español (LTR)",
+  "localeArabicLabel": "العربية (RTL)",
+  "localePreviewSample": "Formatted date & count: {dateText} · {count} items",
+  "@localePreviewSample": {
+    "placeholders": {
+      "dateText": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "supportCardTitle": "Help, Feedback & Redacted Diagnostics",
+  "supportCardDescription": "Read offline quick-start help, review privacy guarantees, export a path- and key-redacted diagnostic bundle, or report an issue.",
+  "openSupportAction": "Open Help & Diagnostics",
+  "supportScreenTitle": "Help, Privacy & Support Diagnostics",
+  "supportScreenSubtitle": "Offline quick-start reference, keyboard shortcuts, license summary, and zero-PII diagnostic export.",
+  "supportReturnToSettings": "Back to Settings",
+  "supportQuickStartTitle": "Offline Quick-Start & Accessibility Shortcuts",
+  "supportPrivacyTitle": "Privacy & Data Ownership Guarantees",
+  "supportDiagnosticsTitle": "Redacted Support Diagnostics Bundle",
+  "supportGenerateDiagnostics": "Refresh Redacted Diagnostics",
+  "supportCopyDiagnostics": "Copy Bundle JSON",
+  "supportSaveDiagnostics": "Save Bundle (.json)",
+  "supportFeedbackTitle": "Feedback & Issue Reporting",
+  "supportOpenIssuesButton": "Open GitHub Issues (Safe Confirmation)"
+}

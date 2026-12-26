@@ -440,7 +440,7 @@ class BackupBundleCodec {
   const BackupBundleCodec();
 
   static const String currentBundleFormatVersion = 'alt-backup/v1';
-  static const int currentSupportedSchemaVersion = 15;
+  static const int currentSupportedSchemaVersion = 17;
   static const int maxBundleBytes = 64 * 1024 * 1024; // 64 MiB defensive limit
   static const int maxAttachmentBytes = 25 * 1024 * 1024;
 
@@ -516,6 +516,7 @@ class BackupBundleCodec {
     // Preferences, AI/Automation Metadata & Audit History
     'dashboard_preferences',
     'appearance_preferences',
+    'saved_analytics_reports',
     'achievement_preferences',
     'ai_preferences',
     'automation_rules',
@@ -578,6 +579,7 @@ class BackupBundleCodec {
         'calendar_preferences': BackupModuleCategory.preferences,
         'dashboard_preferences': BackupModuleCategory.preferences,
         'appearance_preferences': BackupModuleCategory.preferences,
+        'saved_analytics_reports': BackupModuleCategory.preferences,
         'achievement_preferences': BackupModuleCategory.preferences,
         'ai_preferences': BackupModuleCategory.aiAndAutomation,
         'automation_rules': BackupModuleCategory.aiAndAutomation,

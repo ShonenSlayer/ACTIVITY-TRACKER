@@ -184,7 +184,10 @@ void main() {
 
         // 7. Also verify Non-Durable Banner "Export Recovery" button navigates to /settings/data
         await scrollAndTap(find.text('Back to Settings'), delta: -300);
-        await scrollAndTap(find.text('Simulate Non-Durable Storage Warning'));
+        await scrollAndTap(
+          find.text('Simulate Non-Durable Storage Warning'),
+          delta: -250,
+        );
         expect(find.text('Export Recovery'), findsOneWidget);
         await tester.tap(find.text('Export Recovery'));
         await tester.pumpAndSettle();

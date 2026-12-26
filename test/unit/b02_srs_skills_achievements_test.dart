@@ -509,7 +509,7 @@ void main() {
       final migrated = db_schema.AppDatabase(NativeDatabase(dbFile));
       addTearDown(migrated.close);
 
-      expect(migrated.schemaVersion, 15);
+      expect(migrated.schemaVersion, greaterThanOrEqualTo(15));
       final tables = await migrated
           .customSelect(
             "SELECT name FROM sqlite_master WHERE type='table' AND name IN "

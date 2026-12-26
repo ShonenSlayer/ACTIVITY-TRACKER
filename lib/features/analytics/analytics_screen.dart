@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:activity_learning_tracker/app/bootstrap/app_state_providers.dart';
@@ -62,6 +63,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
           projectId: current.projectId,
           learningItemId: current.learningItemId,
           activityId: current.activityId,
+          focusOnly: current.focusOnly,
         ),
       );
     } catch (_) {
@@ -80,9 +82,19 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setLocal) {
-          final payload = format == 'csv'
-              ? notifier.exportCsv()
-              : notifier.exportJson();
+          final isBinary = format == 'pdf' || format == 'xlsx';
+          final textPayload = switch (format) {
+            'csv' => notifier.exportCsv(),
+            'json' => notifier.exportJson(),
+            'pdf' =>
+              'PDF 1.4 Report Ready (${notifier.exportPdfBytes().length} bytes)\n'
+                  'Contains summary metrics, date range, and daily trend rows with private note bodies excluded.\n'
+                  'Click "Save File" below to export alt_analytics_report.pdf.',
+            _ =>
+              'OOXML XLSX Workbook Ready (${notifier.exportXlsxBytes().length} bytes)\n'
+                  'Contains structured worksheet "Analytics Report" with formula-injection neutralization.\n'
+                  'Click "Save File" below to export alt_analytics_report.xlsx.',
+          };
           return AlertDialog(
             scrollable: true,
             title: const Text('Export Analytics Report'),
@@ -100,17 +112,25 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                   ),
                   const SizedBox(height: AppSpacing.xs),
                   Text(
-                    'Formats available: RFC 4180 CSV and Structured JSON (alt-analytics-report/v1). PDF and XLSX exports require dedicated binary engines not bundled in this offline build.',
+                    'Formats available locally offline: RFC 4180 CSV, Structured JSON (alt-analytics-report/v1), PDF 1.4 (.pdf), and OOXML XLSX (.xlsx).',
                     style: Theme.of(dialogContext).textTheme.bodySmall,
                   ),
                   const SizedBox(height: AppSpacing.sm),
-                  SegmentedButton<String>(
-                    segments: const [
-                      ButtonSegment(value: 'csv', label: Text('CSV (.csv)')),
-                      ButtonSegment(value: 'json', label: Text('JSON (.json)')),
-                    ],
-                    selected: {format},
-                    onSelectionChanged: (s) => setLocal(() => format = s.first),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: SegmentedButton<String>(
+                      segments: const [
+                        ButtonSegment(value: 'csv', label: Text('CSV')),
+                        ButtonSegment(value: 'json', label: Text('JSON')),
+                        ButtonSegment(value: 'pdf', label: Text('PDF')),
+                        ButtonSegment(value: 'xlsx', label: Text('XLSX')),
+                      ],
+                      selected: {format},
+                      onSelectionChanged: (s) => setLocal(() {
+                        format = s.first;
+                        status = '';
+                      }),
+                    ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   Container(
@@ -123,13 +143,12 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                       ),
                     ),
                     child: SingleChildScrollView(
-                      child: SelectableText(payload),
+                      child: SelectableText(textPayload),
                     ),
                   ),
                   Semantics(
                     container: true,
                     liveRegion: true,
-                    label: status,
                     child: status.isEmpty
                         ? const SizedBox.shrink()
                         : Padding(
@@ -145,21 +164,100 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                 onPressed: () => Navigator.of(dialogContext).pop(),
                 child: const Text('Close'),
               ),
+              if (!isBinary)
+                TextButton.icon(
+                  icon: const Icon(Icons.copy_outlined),
+                  onPressed: () async {
+                    await Clipboard.setData(ClipboardData(text: textPayload));
+                    setLocal(
+                      () => status = 'Copied ${format.toUpperCase()} report.',
+                    );
+                  },
+                  label: Text('Copy ${format.toUpperCase()}'),
+                ),
               FilledButton.icon(
-                icon: const Icon(Icons.copy_outlined),
+                icon: const Icon(Icons.save_alt_outlined),
                 onPressed: () async {
-                  await Clipboard.setData(ClipboardData(text: payload));
+                  final picker = ref.read(filePickerAdapterProvider);
+                  final (ext, mime, bytes) = switch (format) {
+                    'pdf' => (
+                      'pdf',
+                      'application/pdf',
+                      notifier.exportPdfBytes(),
+                    ),
+                    'xlsx' => (
+                      'xlsx',
+                      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                      notifier.exportXlsxBytes(),
+                    ),
+                    'json' => (
+                      'json',
+                      'application/json',
+                      Uint8List.fromList(utf8.encode(textPayload)),
+                    ),
+                    _ => (
+                      'csv',
+                      'text/csv',
+                      Uint8List.fromList(utf8.encode(textPayload)),
+                    ),
+                  };
+                  final ok = await picker.saveExportFile(
+                    fileName: 'alt_analytics_report.$ext',
+                    bytes: bytes,
+                    mimeType: mime,
+                    dialogTitle:
+                        'Save Analytics Report (.${ext.toUpperCase()})',
+                  );
                   setLocal(
-                    () => status = 'Copied ${format.toUpperCase()} report.',
+                    () => status = ok
+                        ? 'Saved alt_analytics_report.$ext (${bytes.length} bytes).'
+                        : 'Save cancelled.',
                   );
                 },
-                label: Text('Copy ${format.toUpperCase()}'),
+                label: Text('Save .${format.toUpperCase()} File'),
               ),
             ],
           );
         },
       ),
     );
+  }
+
+  Future<void> _openSavePresetDialog(
+    BuildContext context,
+    AnalyticsController notifier,
+  ) async {
+    final nameCtrl = TextEditingController();
+    final saved = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Save Custom Report Preset'),
+        content: SizedBox(
+          width: 420,
+          child: TextField(
+            controller: nameCtrl,
+            decoration: const InputDecoration(
+              labelText: 'Preset Name',
+              hintText: 'e.g. Weekly Learning & Focus',
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(nameCtrl.text),
+            child: const Text('Save Preset'),
+          ),
+        ],
+      ),
+    );
+    nameCtrl.dispose();
+    if (saved != null && saved.trim().isNotEmpty) {
+      await notifier.saveCustomReportPreset(saved);
+    }
   }
 
   @override
@@ -291,6 +389,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                         projectId: f.projectId,
                         learningItemId: f.learningItemId,
                         activityId: f.activityId,
+                        focusOnly: f.focusOnly,
                       ),
                     );
                   },
@@ -315,6 +414,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                             projectId: f.projectId,
                             learningItemId: f.learningItemId,
                             activityId: f.activityId,
+                            focusOnly: f.focusOnly,
                           ),
                         );
                       },
@@ -398,6 +498,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                         projectId: f.projectId,
                         learningItemId: f.learningItemId,
                         activityId: f.activityId,
+                        focusOnly: f.focusOnly,
                       ),
                     );
                   },
@@ -437,6 +538,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                       projectId: f.projectId,
                       learningItemId: f.learningItemId,
                       activityId: f.activityId,
+                      focusOnly: f.focusOnly,
                     ),
                   ),
                 ),
@@ -474,6 +576,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                       projectId: f.projectId,
                       learningItemId: f.learningItemId,
                       activityId: f.activityId,
+                      focusOnly: f.focusOnly,
                     ),
                   ),
                 ),
@@ -511,6 +614,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                       projectId: f.projectId,
                       learningItemId: f.learningItemId,
                       activityId: f.activityId,
+                      focusOnly: f.focusOnly,
                     ),
                   ),
                 ),
@@ -548,6 +652,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                       projectId: v,
                       learningItemId: f.learningItemId,
                       activityId: f.activityId,
+                      focusOnly: f.focusOnly,
                     ),
                   ),
                 ),
@@ -588,6 +693,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                       projectId: f.projectId,
                       learningItemId: v,
                       activityId: f.activityId,
+                      focusOnly: f.focusOnly,
                     ),
                   ),
                 ),
@@ -608,6 +714,27 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
                     ),
                   ),
                   child: const Text('Clear Filters'),
+                ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              AppSecondaryButton(
+                label: 'Save Report Preset',
+                icon: Icons.bookmark_add_outlined,
+                onPressed: () => _openSavePresetDialog(context, notifier),
+              ),
+              for (final preset in state.savedReports)
+                InputChip(
+                  avatar: const Icon(Icons.analytics_outlined, size: 16),
+                  label: Text('${preset.name} (${preset.periodKind})'),
+                  deleteButtonTooltipMessage: 'Delete ${preset.name}',
+                  onPressed: () => notifier.applySavedReportPreset(preset),
+                  onDeleted: () => notifier.deleteSavedReportPreset(preset.id),
                 ),
             ],
           ),
