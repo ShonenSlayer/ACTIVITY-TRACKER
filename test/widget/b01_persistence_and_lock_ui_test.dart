@@ -1,6 +1,7 @@
 @TestOn('vm')
 library;
 
+import 'dart:async' show unawaited;
 import 'dart:io';
 
 import 'package:activity_learning_tracker/app/bootstrap/app_state_providers.dart';
@@ -29,15 +30,15 @@ Future<void> _ensureReady(
   String passphrase = 'UiUnlockPassword!88',
 }) async {
   Future<void> waitSettledPhase() async {
-    for (var i = 0; i < 40; i++) {
+    for (var i = 0; i < 160; i++) {
       final phase = container.read(storageBootstrapProvider).phase;
       if (phase != StorageInitPhase.loading && phase != StorageInitPhase.idle) {
         break;
       }
       await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
       );
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
     }
     await tester.pumpAndSettle();
   }
@@ -45,11 +46,12 @@ Future<void> _ensureReady(
   await waitSettledPhase();
   if (container.read(storageBootstrapProvider).phase ==
       StorageInitPhase.locked) {
-    await tester.runAsync(
-      () => container
+    unawaited(
+      container
           .read(storageBootstrapProvider.notifier)
           .initialize(passphrase: passphrase),
     );
+    await tester.pump();
     await waitSettledPhase();
   }
 }
@@ -106,10 +108,10 @@ void main() {
       final db1 = container1.read(storageBootstrapProvider).database;
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
-      container1.dispose();
       if (db1 != null) {
         await tester.runAsync(() => db1.close());
       }
+      container1.dispose();
 
       // Restart with fresh ProviderContainer against same directory.
       final container2 = ProviderContainer(
