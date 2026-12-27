@@ -88,6 +88,24 @@ function Invoke-SignAndVerify {
   }
 }
 
+function Get-Sha256Hex {
+  param([string]$FilePath)
+  if ([string]::IsNullOrWhiteSpace($FilePath) -or -not (Test-Path -LiteralPath $FilePath -PathType Leaf)) {
+    throw "Fail-closed: File not found for SHA-256 hashing: $FilePath"
+  }
+  $sha = $null
+  $stream = $null
+  try {
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    $stream = [System.IO.File]::OpenRead($FilePath)
+    $bytes = $sha.ComputeHash($stream)
+    return ([System.BitConverter]::ToString($bytes) -replace '-', '').ToLowerInvariant()
+  } finally {
+    if ($null -ne $stream) { $stream.Dispose() }
+    if ($null -ne $sha) { $sha.Dispose() }
+  }
+}
+
 New-Item -ItemType Directory -Path $OutputDir -Force | Out-Null
 $SignToolExe = $null
 if ($SigningEnabled) {
@@ -134,10 +152,10 @@ if ($BuildInstaller) {
 $StatusLine = if ($SigningEnabled) { 'SIGNING_STATUS=SIGNED' } else { 'SIGNING_STATUS=UNSIGNED (NotSigned - SmartScreen prompt expected)' }
 $Attestation = @($StatusLine, "VERSION=$AppVersion")
 if ($InstallerPath) {
-  $Hash = (Get-FileHash -Path $InstallerPath -Algorithm SHA256).Hash.ToLowerInvariant()
+  $Hash = Get-Sha256Hex -FilePath $InstallerPath
   $Attestation += "$Hash  $([System.IO.Path]::GetFileName($InstallerPath))"
 }
-$MainHash = (Get-FileHash -Path $MainExe -Algorithm SHA256).Hash.ToLowerInvariant()
+$MainHash = Get-Sha256Hex -FilePath $MainExe
 $Attestation += "$MainHash  activity_learning_tracker.exe"
 Set-Content -Path (Join-Path $OutputDir 'WINDOWS_SIGNING_ATTESTATION.txt') -Value $Attestation -Encoding UTF8
 

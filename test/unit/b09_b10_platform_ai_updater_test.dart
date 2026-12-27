@@ -209,6 +209,7 @@ void main() {
     expect(signText.contains('signtool'), isTrue);
     expect(signText.contains(r'alt_signtool=$q'), isTrue);
     expect(signText.contains(r'$q sign /fd SHA256'), isTrue);
+    expect(signText.contains('Get-FileHash'), isFalse);
   });
 
   if (Platform.isWindows) {
@@ -294,7 +295,11 @@ void main() {
           '-CertSha1',
           '',
         ],
-        environment: const {'ALT_CODESIGN_CERT_SHA1': ''},
+        // Verify script does not rely on PSModulePath auto-loading (pwsh -> powershell CI parity).
+        environment: const {
+          'ALT_CODESIGN_CERT_SHA1': '',
+          'PSModulePath': r'C:\NonExistent\PowerShell\Modules',
+        },
       );
       expect(
         unsignedRun.exitCode,
