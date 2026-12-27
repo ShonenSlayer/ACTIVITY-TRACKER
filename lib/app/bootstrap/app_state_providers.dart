@@ -354,10 +354,12 @@ final class StorageBootstrapNotifier extends Notifier<StorageBootstrapState> {
                   : DbStartupStatus.notApplicable,
             );
       // Defer background auto-backup and scheduled automation until initial metrics are ready.
+      final notificationAdapter = ref.read(notificationAdapterProvider);
       unawaited(
         createBackupRecoveryService(
               db,
               analyticsService: _analyticsService,
+              notificationAdapter: notificationAdapter,
               isDatabaseEncrypted: conn.encryptionActive,
               databaseHexKey256Provider: () => _activeHexKey256,
             )
@@ -365,7 +367,11 @@ final class StorageBootstrapNotifier extends Notifier<StorageBootstrapState> {
             .catchError((_) => null),
       );
       unawaited(
-        createAutomationEngineService(db, analyticsService: _analyticsService)
+        createAutomationEngineService(
+              db,
+              analyticsService: _analyticsService,
+              notificationAdapter: notificationAdapter,
+            )
             .evaluateDueScheduledRulesOnForeground(nowUtc: bootNowUtc)
             .catchError((_) => const <AutomationExecutionRecord>[]),
       );
@@ -586,7 +592,10 @@ final class StorageBootstrapNotifier extends Notifier<StorageBootstrapState> {
     final planningRepo = DriftGoalProjectRepository(db, ids);
     final focusRepo = DriftFocusRepository(db, ids);
     final service = createDomainFoundationService(db);
-    final calService = createCalendarReminderService(db);
+    final calService = createCalendarReminderService(
+      db,
+      platformAdapter: ref.read(notificationAdapterProvider),
+    );
     final focusService = createFocusRoutineService(db);
     final notesService = createNotesJournalService(db);
     final nowUtc = DateTime.now().toUtc();
@@ -876,6 +885,7 @@ BackupRecoveryService createBackupRecoveryService(
   AnalyticsService? analyticsService,
   BackupFileAdapter? fileAdapter,
   AttachmentStorageAdapter? attachmentStorage,
+  NotificationPlatformAdapter? notificationAdapter,
   bool isDatabaseEncrypted = false,
   String? Function()? databaseHexKey256Provider,
 }) {
@@ -888,7 +898,10 @@ BackupRecoveryService createBackupRecoveryService(
     foundationService: createDomainFoundationService(db),
     activityRepo: DriftActivityRepository(db, ids),
     planningRepo: DriftGoalProjectRepository(db, ids),
-    calendarService: createCalendarReminderService(db),
+    calendarService: createCalendarReminderService(
+      db,
+      platformAdapter: notificationAdapter,
+    ),
     notesService: createNotesJournalService(db),
     analyticsService: analyticsService ?? createAnalyticsService(db),
     isDatabaseEncrypted: isDatabaseEncrypted,
@@ -931,12 +944,16 @@ AiAssistantService createAiAssistantService(
 AutomationEngineService createAutomationEngineService(
   AppDatabase db, {
   AnalyticsService? analyticsService,
+  NotificationPlatformAdapter? notificationAdapter,
 }) {
   const ids = UuidV4Generator();
   return AutomationEngineService(
     repo: DriftAiAutomationRepository(db),
     foundation: createDomainFoundationService(db),
-    calendarService: createCalendarReminderService(db),
+    calendarService: createCalendarReminderService(
+      db,
+      platformAdapter: notificationAdapter,
+    ),
     focusService: createFocusRoutineService(db),
     analyticsService: analyticsService ?? createAnalyticsService(db),
     ids: ids,
@@ -960,6 +977,7 @@ Future<void> dispatchAutomationTrigger(
     await createAutomationEngineService(
       db,
       analyticsService: analytics,
+      notificationAdapter: ref.read(notificationAdapterProvider),
     ).dispatchEvent(
       triggerType: triggerType,
       triggerEventId: triggerEventId,

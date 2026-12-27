@@ -1208,12 +1208,18 @@ final class CalendarReminderService {
         );
       }
       final prefs = await calendarRepo.loadPreferences();
-      if (prefs.permissionStatus == ReminderPermissionStatus.granted) {
-        for (final r in remainingOpen) {
-          if (!missedIds.contains(r.id) &&
-              r.effectiveDeliveryUtc.toUtc().isAfter(utc)) {
-            await platformAdapter.scheduleNativeBestEffort(r);
-          }
+      final nativeAllowed =
+          prefs.permissionStatus == ReminderPermissionStatus.granted;
+      for (final r in remainingOpen) {
+        if (missedIds.contains(r.id)) continue;
+        final catEnabled = prefs.enabledCategories.contains(r.category);
+        if (!nativeAllowed || !catEnabled) {
+          await platformAdapter.cancelNative(r.id);
+          continue;
+        }
+        if (r.deliveryStatus != ReminderDeliveryStatus.missed &&
+            r.effectiveDeliveryUtc.toUtc().isAfter(utc)) {
+          await platformAdapter.scheduleNativeBestEffort(r);
         }
       }
       return (

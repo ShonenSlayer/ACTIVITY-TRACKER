@@ -201,7 +201,10 @@ final class FocusRoutineController extends Notifier<FocusRoutineState> {
       learnRepo: DriftLearningRepository(db, _ids),
       planRepo: DriftGoalProjectRepository(db, _ids),
       service: createFocusRoutineService(db),
-      calService: createCalendarReminderService(db),
+      calService: createCalendarReminderService(
+        db,
+        platformAdapter: ref.read(notificationAdapterProvider),
+      ),
     );
   }
 

@@ -377,13 +377,95 @@ void main() {
         2,
       );
 
-      // Headless real plugin degrades gracefully without throwing
+      // Headless real plugin degrades gracefully without throwing (including post-restart cancelNative)
       final realAdapter = PluginNotificationPlatformAdapter();
       expect(
         await realAdapter.queryPermissionStatus(),
         ReminderPermissionStatus.unsupported,
       );
       expect(await realAdapter.scheduleNativeBestEffort(remFuture), isFalse);
+      await realAdapter.cancelNative(remFuture.id);
+    });
+
+    test('permission revocation, disabled categories, privacy redaction, and TZ/DST quiet hours reconcile safely', () async {
+      final db = db_schema.AppDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      final fakeAdapter = _FakeNotificationAdapter()
+        ..currentStatus = ReminderPermissionStatus.granted;
+      final service = createCalendarReminderService(
+        db,
+        platformAdapter: fakeAdapter,
+      );
+      final calRepo = DriftCalendarReminderRepository(db, ids);
+
+      // DST spring-forward date in America/New_York (2026-03-08 02:00 jumps to 03:00;
+      // 2026-03-08 03:30Z is 22:30 EST previous night -> inside 22:00-07:00 quiet hours).
+      final dstNow = DateTime.utc(2026, 3, 7, 18, 0);
+      final targetInQuiet = DateTime.utc(2026, 3, 8, 3, 30);
+      await calRepo.savePreferences(
+        ReminderPreferenceConfig(
+          updatedAtUtc: dstNow,
+          preferredTimezone: 'America/New_York',
+          quietHoursEnabled: true,
+          quietHoursStartMinutes: 22 * 60,
+          quietHoursEndMinutes: 7 * 60,
+          permissionStatus: ReminderPermissionStatus.granted,
+        ),
+      );
+      final evt = CalendarEventEntry(
+        id: ids.nextId(),
+        title: 'DST Study Check',
+        startDate: const LocalDate(2026, 3, 8),
+        endDate: const LocalDate(2026, 3, 8),
+        isAllDay: false,
+        startWallTime: const LocalWallTime(9, 0),
+        endWallTime: const LocalWallTime(10, 0),
+        ianaTimezone: 'America/New_York',
+        lifecycle: LifecycleMetadata.created(dstNow),
+      );
+      await calRepo.saveCalendarEvent(evt);
+
+      final sched = await service.scheduleReminder(
+        title: 'Bearer secret123 confidential sync',
+        category: ReminderCategory.studySession,
+        triggerType: ReminderTriggerType.exactDateTime,
+        targetEventUtc: targetInQuiet,
+        exactScheduledUtc: targetInQuiet,
+        calendarEventId: evt.id,
+        nowUtc: dstNow,
+      );
+      final rem = sched.reminder!;
+      expect(sched.decision.deferredByQuietHours, isTrue);
+      expect(fakeAdapter.scheduledIds, contains(rem.id));
+
+      final masked =
+          PluginNotificationPlatformAdapter.buildSafeNotificationContent(rem);
+      expect(masked.title, 'Reflection Reminder Due');
+      expect(masked.title, isNot(contains('secret123')));
+
+      // Disabling the reminder category cancels its native OS slot without dropping history
+      await calRepo.savePreferences(
+        ReminderPreferenceConfig(
+          updatedAtUtc: dstNow.add(const Duration(minutes: 1)),
+          preferredTimezone: 'America/New_York',
+          permissionStatus: ReminderPermissionStatus.granted,
+          enabledCategories: {ReminderCategory.general},
+        ),
+      );
+      await service.reconcileAndRecover(dstNow.add(const Duration(minutes: 2)));
+      expect(fakeAdapter.cancelledIds, contains(rem.id));
+
+      // Re-enable category, then simulate OS permission revocation -> cancels native slot cleanly
+      await calRepo.savePreferences(
+        ReminderPreferenceConfig(
+          updatedAtUtc: dstNow.add(const Duration(minutes: 3)),
+          preferredTimezone: 'America/New_York',
+          permissionStatus: ReminderPermissionStatus.denied,
+        ),
+      );
+      fakeAdapter.cancelledIds.clear();
+      await service.reconcileAndRecover(dstNow.add(const Duration(minutes: 4)));
+      expect(fakeAdapter.cancelledIds, contains(rem.id));
     });
   });
 

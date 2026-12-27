@@ -3,6 +3,7 @@ import 'package:activity_learning_tracker/app/states/universal_state_widgets.dar
 import 'package:activity_learning_tracker/application/services/calendar_reminder_service.dart';
 import 'package:activity_learning_tracker/core/identifiers/id_generator.dart';
 import 'package:activity_learning_tracker/core/lifecycle/lifecycle_metadata.dart';
+import 'package:activity_learning_tracker/core/security/sensitive_data_redactor.dart';
 import 'package:activity_learning_tracker/core/time/local_date.dart';
 import 'package:activity_learning_tracker/domain/entities/activity.dart';
 import 'package:activity_learning_tracker/domain/entities/calendar_reminder.dart';
@@ -266,7 +267,20 @@ final class CalendarController extends Notifier<CalendarState> {
       final today = LocalDate(nowLocal.year, nowLocal.month, nowLocal.day);
 
       await wired.service.reconcileAndRecover(nowUtc);
-      final prefs = await wired.calRepo.loadPreferences();
+      var prefs = await wired.calRepo.loadPreferences();
+      final livePerm = await ref
+          .read(notificationAdapterProvider)
+          .queryPermissionStatus();
+      if (prefs.permissionStatus == ReminderPermissionStatus.granted &&
+          (livePerm == ReminderPermissionStatus.denied ||
+              livePerm == ReminderPermissionStatus.unsupported)) {
+        prefs = prefs.copyWith(
+          permissionStatus: livePerm,
+          updatedAtUtc: nowUtc,
+        );
+        await wired.calRepo.savePreferences(prefs);
+        await wired.service.reconcileAndRecover(nowUtc);
+      }
       final nextStateBase = state.copyWith(preferences: prefs);
       final window = nextStateBase.activeDateWindow;
 
@@ -309,7 +323,10 @@ final class CalendarController extends Notifier<CalendarState> {
         clearError: true,
       );
     } catch (e) {
-      state = state.copyWith(isLoading: false, errorMessage: e.toString());
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: SensitiveDataRedactor.redactError(e),
+      );
     }
   }
 
@@ -391,11 +408,12 @@ final class CalendarController extends Notifier<CalendarState> {
       storageNotifier.setSavePhase(PersistenceSavePhase.saved);
       return res;
     } catch (e) {
+      final redacted = SensitiveDataRedactor.redactError(e);
       storageNotifier.setSavePhase(
         PersistenceSavePhase.failed,
-        errorDetail: e.toString(),
+        errorDetail: redacted,
       );
-      state = state.copyWith(errorMessage: e.toString());
+      state = state.copyWith(errorMessage: redacted);
       return null;
     }
   }
@@ -717,7 +735,10 @@ final class CalendarController extends Notifier<CalendarState> {
   Future<void> updatePreferences(ReminderPreferenceConfig prefs) async {
     final wired = _wired();
     if (wired == null) return;
-    await _runPersistedWrite(() => wired.calRepo.savePreferences(prefs));
+    await _runPersistedWrite(() async {
+      await wired.calRepo.savePreferences(prefs);
+      await wired.service.reconcileAndRecover(prefs.updatedAtUtc);
+    });
   }
 
   String exportVisibleItemsToIcs() =>
@@ -732,7 +753,9 @@ final class CalendarController extends Notifier<CalendarState> {
         nowUtc: DateTime.now().toUtc(),
       );
     } catch (e) {
-      state = state.copyWith(errorMessage: e.toString());
+      state = state.copyWith(
+        errorMessage: SensitiveDataRedactor.redactError(e),
+      );
       return null;
     }
   }

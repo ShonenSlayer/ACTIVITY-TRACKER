@@ -121,6 +121,7 @@ class DataManagementController extends Notifier<DataManagementState> {
       db,
       analyticsService: notifier.activeAnalyticsService,
       fileAdapter: ref.read(backupFileAdapterOverrideProvider),
+      notificationAdapter: ref.read(notificationAdapterProvider),
       isDatabaseEncrypted: bootstrap.securitySummary.encryptionActive,
       databaseHexKey256Provider: notifier.revealRecoveryHexKeyIfUnlocked,
     );

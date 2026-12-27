@@ -52,10 +52,13 @@ final class PluginNotificationPlatformAdapter
     final isSensitive =
         lowerKey.contains('journal') ||
         lowerKey.contains('private') ||
+        lowerKey.contains('diary') ||
         lowerTitle.contains('journal') ||
         lowerTitle.contains('diary') ||
         lowerTitle.contains('reflection') ||
-        lowerTitle.contains('private');
+        lowerTitle.contains('private') ||
+        lowerTitle.contains('therapy') ||
+        lowerTitle.contains('confidential');
     if (isSensitive) {
       return const (
         title: 'Reflection Reminder Due',
@@ -261,6 +264,9 @@ final class PluginNotificationPlatformAdapter
         iOS: DarwinNotificationDetails(),
         macOS: DarwinNotificationDetails(),
         linux: LinuxNotificationDetails(),
+        windows: WindowsNotificationDetails(
+          duration: WindowsNotificationDuration.short,
+        ),
       );
       await _plugin.zonedSchedule(
         id: slotId,
@@ -282,7 +288,8 @@ final class PluginNotificationPlatformAdapter
   Future<void> cancelNative(String reminderId) async {
     final slotId = stableNotificationId(reminderId);
     _scheduledFingerprints.remove(slotId);
-    if (!_initialized) return;
+    final ready = await _ensureInitialized();
+    if (!ready) return;
     try {
       await _plugin.cancel(id: slotId);
     } catch (_) {}

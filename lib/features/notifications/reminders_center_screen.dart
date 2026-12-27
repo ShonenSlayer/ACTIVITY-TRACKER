@@ -13,11 +13,45 @@ import 'package:material_ui/material_ui.dart';
 /// Phase 07 Reminders & In-App Notification Center.
 /// Manages scheduled reminders, quiet hours deferrals, snooze/dismiss/cancel,
 /// missed-reminder recovery, and immutable delivery history without assuming OS permissions.
-class RemindersCenterScreen extends ConsumerWidget {
+class RemindersCenterScreen extends ConsumerStatefulWidget {
   const RemindersCenterScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<RemindersCenterScreen> createState() =>
+      _RemindersCenterScreenState();
+}
+
+class _RemindersCenterScreenState extends ConsumerState<RemindersCenterScreen> {
+  final FocusNode _missedSectionFocus = FocusNode();
+  final FocusNode _activeSectionFocus = FocusNode();
+  final FocusNode _historySectionFocus = FocusNode();
+
+  @override
+  void dispose() {
+    _missedSectionFocus.dispose();
+    _activeSectionFocus.dispose();
+    _historySectionFocus.dispose();
+    super.dispose();
+  }
+
+  Future<void> _handleReminderMutation(
+    Future<void> Function() action, {
+    required bool fromMissed,
+  }) async {
+    await action();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final target = fromMissed ? _missedSectionFocus : _activeSectionFocus;
+      if (target.canRequestFocus) {
+        target.requestFocus();
+      } else if (_historySectionFocus.canRequestFocus) {
+        _historySectionFocus.requestFocus();
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final storage = ref.watch(storageBootstrapProvider);
     final density = ref.watch(themeSettingsProvider).density;
     final state = ref.watch(calendarControllerProvider);
@@ -168,9 +202,15 @@ class RemindersCenterScreen extends ConsumerWidget {
         const SizedBox(height: AppSpacing.md),
         Semantics(
           header: true,
-          child: Text(
-            'Missed Reminders Requiring Attention',
-            style: Theme.of(context).textTheme.titleMedium,
+          headingLevel: 2,
+          child: Focus(
+            focusNode: _missedSectionFocus,
+            skipTraversal: true,
+            canRequestFocus: true,
+            child: Text(
+              'Missed Reminders Requiring Attention',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
           ),
         ),
         const SizedBox(height: AppSpacing.xs),
@@ -180,21 +220,38 @@ class RemindersCenterScreen extends ConsumerWidget {
           for (final r in missed) ...[
             _ReminderCard(
               reminder: r,
-              onSnooze15m: () =>
-                  notifier.snoozeReminder(r.id, const Duration(minutes: 15)),
-              onSnooze1h: () =>
-                  notifier.snoozeReminder(r.id, const Duration(hours: 1)),
-              onDismiss: () => notifier.dismissReminder(r.id),
-              onCancel: () => notifier.cancelReminder(r.id),
+              onSnooze15m: () => _handleReminderMutation(
+                () =>
+                    notifier.snoozeReminder(r.id, const Duration(minutes: 15)),
+                fromMissed: true,
+              ),
+              onSnooze1h: () => _handleReminderMutation(
+                () => notifier.snoozeReminder(r.id, const Duration(hours: 1)),
+                fromMissed: true,
+              ),
+              onDismiss: () => _handleReminderMutation(
+                () => notifier.dismissReminder(r.id),
+                fromMissed: true,
+              ),
+              onCancel: () => _handleReminderMutation(
+                () => notifier.cancelReminder(r.id),
+                fromMissed: true,
+              ),
             ),
             const SizedBox(height: AppSpacing.xs),
           ],
         const SizedBox(height: AppSpacing.md),
         Semantics(
           header: true,
-          child: Text(
-            'Active, Scheduled & Snoozed Reminders',
-            style: Theme.of(context).textTheme.titleMedium,
+          headingLevel: 2,
+          child: Focus(
+            focusNode: _activeSectionFocus,
+            skipTraversal: true,
+            canRequestFocus: true,
+            child: Text(
+              'Active, Scheduled & Snoozed Reminders',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
           ),
         ),
         const SizedBox(height: AppSpacing.xs),
@@ -214,21 +271,38 @@ class RemindersCenterScreen extends ConsumerWidget {
           for (final r in active) ...[
             _ReminderCard(
               reminder: r,
-              onSnooze15m: () =>
-                  notifier.snoozeReminder(r.id, const Duration(minutes: 15)),
-              onSnooze1h: () =>
-                  notifier.snoozeReminder(r.id, const Duration(hours: 1)),
-              onDismiss: () => notifier.dismissReminder(r.id),
-              onCancel: () => notifier.cancelReminder(r.id),
+              onSnooze15m: () => _handleReminderMutation(
+                () =>
+                    notifier.snoozeReminder(r.id, const Duration(minutes: 15)),
+                fromMissed: false,
+              ),
+              onSnooze1h: () => _handleReminderMutation(
+                () => notifier.snoozeReminder(r.id, const Duration(hours: 1)),
+                fromMissed: false,
+              ),
+              onDismiss: () => _handleReminderMutation(
+                () => notifier.dismissReminder(r.id),
+                fromMissed: false,
+              ),
+              onCancel: () => _handleReminderMutation(
+                () => notifier.cancelReminder(r.id),
+                fromMissed: false,
+              ),
             ),
             const SizedBox(height: AppSpacing.xs),
           ],
         const SizedBox(height: AppSpacing.md),
         Semantics(
           header: true,
-          child: Text(
-            'Reminder Audit History',
-            style: Theme.of(context).textTheme.titleMedium,
+          headingLevel: 2,
+          child: Focus(
+            focusNode: _historySectionFocus,
+            skipTraversal: true,
+            canRequestFocus: true,
+            child: Text(
+              'Reminder Audit History',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
           ),
         ),
         const SizedBox(height: AppSpacing.xs),
@@ -254,7 +328,7 @@ class RemindersCenterScreen extends ConsumerWidget {
                           tone: _deliveryTone(h.status),
                         ),
                         Text(
-                          '${h.occurredAtUtc.toUtc().toIso8601String()} — ${h.summary}',
+                          '${_fmtUtcTimestamp(h.occurredAtUtc)} — ${h.summary}',
                         ),
                       ],
                     ),
@@ -338,16 +412,21 @@ class _MetricCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 210,
-      child: AppCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            AppStatusBadge(label: title, tone: tone, icon: icon),
-            const SizedBox(height: AppSpacing.xs),
-            Text(value, style: Theme.of(context).textTheme.headlineMedium),
-          ],
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minWidth: 210, maxWidth: 320),
+      child: Semantics(
+        container: true,
+        excludeSemantics: true,
+        label: '$title: $value',
+        child: AppCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              AppStatusBadge(label: title, tone: tone, icon: icon),
+              const SizedBox(height: AppSpacing.xs),
+              Text(value, style: Theme.of(context).textTheme.headlineMedium),
+            ],
+          ),
         ),
       ),
     );
@@ -389,7 +468,7 @@ class _ReminderCard extends StatelessWidget {
                 tone: _deliveryTone(reminder.deliveryStatus),
               ),
               AppStatusBadge(
-                label: reminder.category.name,
+                label: _categoryLabel(reminder.category),
                 tone: AppSemanticTone.neutral,
               ),
               if (reminder.deferredByQuietHours)
@@ -402,8 +481,8 @@ class _ReminderCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'Requested UTC: ${reminder.scheduledForUtc.toUtc().toIso8601String()} • '
-            'Effective Delivery UTC: ${reminder.effectiveDeliveryUtc.toUtc().toIso8601String()}',
+            'Requested UTC: ${_fmtUtcTimestamp(reminder.scheduledForUtc)} • '
+            'Effective Delivery UTC: ${_fmtUtcTimestamp(reminder.effectiveDeliveryUtc)}',
           ),
           const SizedBox(height: AppSpacing.xs),
           Wrap(
@@ -412,21 +491,25 @@ class _ReminderCard extends StatelessWidget {
             children: [
               AppSecondaryButton(
                 label: 'Snooze 15m',
+                semanticLabel: 'Snooze 15m — ${reminder.title}',
                 icon: Icons.snooze_outlined,
                 onPressed: onSnooze15m,
               ),
               AppSecondaryButton(
                 label: 'Snooze 1h',
+                semanticLabel: 'Snooze 1h — ${reminder.title}',
                 icon: Icons.schedule_outlined,
                 onPressed: onSnooze1h,
               ),
               AppPrimaryButton(
                 label: 'Dismiss',
+                semanticLabel: 'Dismiss — ${reminder.title}',
                 icon: Icons.done_outlined,
                 onPressed: onDismiss,
               ),
               AppSecondaryButton(
                 label: 'Cancel',
+                semanticLabel: 'Cancel — ${reminder.title}',
                 icon: Icons.cancel_outlined,
                 onPressed: onCancel,
               ),
@@ -455,6 +538,25 @@ AppSemanticTone _deliveryTone(ReminderDeliveryStatus s) => switch (s) {
   ReminderDeliveryStatus.dismissed => AppSemanticTone.neutral,
   ReminderDeliveryStatus.cancelled => AppSemanticTone.neutral,
 };
+
+String _categoryLabel(ReminderCategory c) => switch (c) {
+  ReminderCategory.general => 'General',
+  ReminderCategory.activity => 'Activity',
+  ReminderCategory.learning => 'Learning',
+  ReminderCategory.deadline => 'Deadline',
+  ReminderCategory.milestone => 'Milestone',
+  ReminderCategory.studySession => 'Study Session',
+};
+
+String _fmtUtcTimestamp(DateTime dt) {
+  final u = dt.toUtc();
+  final y = u.year.toString().padLeft(4, '0');
+  final mo = u.month.toString().padLeft(2, '0');
+  final d = u.day.toString().padLeft(2, '0');
+  final h = u.hour.toString().padLeft(2, '0');
+  final mi = u.minute.toString().padLeft(2, '0');
+  return '$y-$mo-$d $h:$mi UTC';
+}
 
 String _fmtMin(int totalMinutes) {
   final h = (totalMinutes ~/ 60).toString().padLeft(2, '0');

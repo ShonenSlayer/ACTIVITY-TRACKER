@@ -526,7 +526,10 @@ final class LearningProController extends Notifier<LearningProState> {
     final db = ref.read(storageBootstrapProvider).database;
     if (db == null) return false;
     try {
-      final cal = createCalendarReminderService(db);
+      final cal = createCalendarReminderService(
+        db,
+        platformAdapter: ref.read(notificationAdapterProvider),
+      );
       final prefs = await cal.calendarRepo.loadPreferences();
       final nowUtc = DateTime.now().toUtc();
       String? calendarEventId;

@@ -150,6 +150,7 @@ final class AiAutomationController extends Notifier<AiAutomationState> {
       automation: createAutomationEngineService(
         db,
         analyticsService: analytics,
+        notificationAdapter: ref.read(notificationAdapterProvider),
       ),
       repo: DriftAiAutomationRepository(db),
       vault: vault,

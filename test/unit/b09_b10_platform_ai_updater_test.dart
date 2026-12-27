@@ -182,7 +182,7 @@ void main() {
     expect(httpRes.kind, equals(UpdateCheckOutcomeKind.invalidManifest));
   });
 
-  test('B10 AppStoragePathProvider sandbox override & Inno Setup installer script validity', () {
+  test('B10 AppStoragePathProvider sandbox override, hardened Inno Setup script & fail-closed signing script', () {
     AppStoragePathProvider.registerSandboxOverridePath('C:\\tmp_sandbox_alt');
     addTearDown(() => AppStoragePathProvider.registerSandboxOverridePath(null));
     expect(
@@ -195,5 +195,120 @@ void main() {
     final issText = iss.readAsStringSync();
     expect(issText.contains('PrivilegesRequired=lowest'), isTrue);
     expect(issText.contains('activity_learning_tracker.exe'), isTrue);
+    expect(issText.contains('VersionInfoVersion={#MyAppVersion}.0'), isTrue);
+    expect(issText.contains('CloseApplications=yes'), isTrue);
+    expect(issText.contains('MinVersion=10.0'), isTrue);
+    expect(issText.contains('UninstallDelete'), isFalse);
+
+    final signScript = File('scripts/sign_and_package_windows.ps1');
+    expect(signScript.existsSync(), isTrue);
+    final signText = signScript.readAsStringSync();
+    expect(signText.contains('AllowUnsigned'), isTrue);
+    expect(signText.contains('Fail-closed:'), isTrue);
+    expect(signText.contains('SIGNING_STATUS=UNSIGNED'), isTrue);
+    expect(signText.contains('signtool'), isTrue);
+    expect(signText.contains(r'alt_signtool=$q'), isTrue);
+    expect(signText.contains(r'$q sign /fd SHA256'), isTrue);
   });
+
+  if (Platform.isWindows) {
+    test('B10 sign_and_package_windows.ps1 enforces fail-closed signing and emits unsigned attestation when authorized', () async {
+      final tempDir = await Directory.systemTemp.createTemp('alt_sign_test_');
+      addTearDown(() async {
+        if (tempDir.existsSync()) {
+          await tempDir.delete(recursive: true);
+        }
+      });
+      final releaseDir = Directory('${tempDir.path}\\release')..createSync();
+      final outDir = Directory('${tempDir.path}\\dist')..createSync();
+      File('${releaseDir.path}\\activity_learning_tracker.exe')
+          .writeAsBytesSync(const <int>[0x4D, 0x5A, 0x00, 0x00]);
+
+      final failClosed = await Process.run(
+        'powershell',
+        [
+          '-NoProfile',
+          '-NonInteractive',
+          '-ExecutionPolicy',
+          'Bypass',
+          '-File',
+          'scripts/sign_and_package_windows.ps1',
+          '-ReleaseDir',
+          releaseDir.path,
+          '-OutputDir',
+          outDir.path,
+          '-CertSha1',
+          '',
+        ],
+        environment: const {'ALT_CODESIGN_CERT_SHA1': ''},
+      );
+      expect(failClosed.exitCode, isNot(0));
+      expect(
+        '${failClosed.stdout}${failClosed.stderr}',
+        contains('Fail-closed:'),
+      );
+
+      final badVersion = await Process.run(
+        'powershell',
+        [
+          '-NoProfile',
+          '-NonInteractive',
+          '-ExecutionPolicy',
+          'Bypass',
+          '-File',
+          'scripts/sign_and_package_windows.ps1',
+          '-AppVersion',
+          'invalid',
+          '-ReleaseDir',
+          releaseDir.path,
+          '-OutputDir',
+          outDir.path,
+          '-AllowUnsigned',
+          '-CertSha1',
+          '',
+        ],
+        environment: const {'ALT_CODESIGN_CERT_SHA1': ''},
+      );
+      expect(badVersion.exitCode, isNot(0));
+      expect(
+        '${badVersion.stdout}${badVersion.stderr}',
+        contains('Fail-closed:'),
+      );
+
+      final unsignedRun = await Process.run(
+        'powershell',
+        [
+          '-NoProfile',
+          '-NonInteractive',
+          '-ExecutionPolicy',
+          'Bypass',
+          '-File',
+          'scripts/sign_and_package_windows.ps1',
+          '-AppVersion',
+          '1.0.0',
+          '-ReleaseDir',
+          releaseDir.path,
+          '-OutputDir',
+          outDir.path,
+          '-AllowUnsigned',
+          '-CertSha1',
+          '',
+        ],
+        environment: const {'ALT_CODESIGN_CERT_SHA1': ''},
+      );
+      expect(
+        unsignedRun.exitCode,
+        0,
+        reason: '${unsignedRun.stdout}\n${unsignedRun.stderr}',
+      );
+      final attestation = File(
+        '${outDir.path}\\WINDOWS_SIGNING_ATTESTATION.txt',
+      );
+      expect(attestation.existsSync(), isTrue);
+      final attestationText = attestation.readAsStringSync();
+      expect(attestationText, contains('SIGNING_STATUS=UNSIGNED'));
+      expect(attestationText, contains('VERSION=1.0.0'));
+      expect(attestationText, contains('activity_learning_tracker.exe'));
+    });
+  }
 }

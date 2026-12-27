@@ -11,12 +11,22 @@
 AppId={{8EFD53F0-0684-469D-B499-C499921411EB}
 AppName=Activity & Learning Tracker
 AppVersion={#MyAppVersion}
+AppVerName=Activity & Learning Tracker {#MyAppVersion}
 AppPublisher=Activity & Learning Tracker Contributors
+VersionInfoVersion={#MyAppVersion}.0
+VersionInfoProductName=Activity & Learning Tracker
+VersionInfoProductVersion={#MyAppVersion}.0
+VersionInfoCompany=Activity & Learning Tracker Contributors
+VersionInfoDescription=Activity & Learning Tracker Windows x64 Installer
 DefaultDirName={localappdata}\Programs\ActivityLearningTracker
 DefaultGroupName=Activity & Learning Tracker
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
+MinVersion=10.0
+CloseApplications=yes
+CloseApplicationsFilter=activity_learning_tracker.exe
+RestartApplications=no
 OutputDir=..\dist
 OutputBaseFilename=activity_learning_tracker-v{#MyAppVersion}-windows-x64-setup
 Compression=lzma2/ultra64
@@ -24,7 +34,12 @@ SolidCompression=yes
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 UninstallDisplayIcon={app}\activity_learning_tracker.exe
+UninstallDisplayName=Activity & Learning Tracker
 LicenseFile=..\LICENSE
+#ifdef SignToolName
+SignTool={#SignToolName}
+SignedUninstaller=yes
+#endif
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"

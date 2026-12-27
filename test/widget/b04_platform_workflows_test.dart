@@ -3,7 +3,10 @@ import 'dart:typed_data';
 
 import 'package:activity_learning_tracker/app/bootstrap/app_state_providers.dart';
 import 'package:activity_learning_tracker/app/design_system/design_tokens.dart';
+import 'package:activity_learning_tracker/app/routing/app_router.dart';
+import 'package:activity_learning_tracker/core/time/local_date.dart';
 import 'package:activity_learning_tracker/domain/entities/calendar_reminder.dart';
+import 'package:activity_learning_tracker/features/calendar/calendar_controller.dart';
 import 'package:activity_learning_tracker/features/data_management/data_management_screen.dart';
 import 'package:activity_learning_tracker/infrastructure/attachments/attachment_storage_adapter.dart';
 import 'package:activity_learning_tracker/infrastructure/attachments/platform_file_picker_adapter.dart';
@@ -252,6 +255,65 @@ void main() {
           find.textContaining('OS/browser notification permission granted'),
           findsOneWidget,
         );
+
+        // Create a calendar event + reminder so _ReminderCard contextual labels & accessibility render cleanly
+        final calNotifier = container.read(calendarControllerProvider.notifier);
+        final futureAt = DateTime.now().toUtc().add(const Duration(hours: 3));
+        final createdEvt = await calNotifier.saveStandaloneEvent(
+          title: 'Evening Focus Slot',
+          description: '',
+          categoryId: null,
+          startDate: LocalDate(futureAt.year, futureAt.month, futureAt.day),
+          endDate: LocalDate(futureAt.year, futureAt.month, futureAt.day),
+          isAllDay: false,
+          startWallTime: const LocalWallTime(18, 0),
+          endWallTime: const LocalWallTime(19, 0),
+          ianaTimezone: 'UTC',
+          recurrenceFrequency: null,
+          recurrenceInterval: 1,
+          untilDate: null,
+          maxOccurrences: null,
+        );
+        await calNotifier.scheduleReminder(
+          title: 'Evening Reminder Label',
+          category: ReminderCategory.studySession,
+          triggerType: ReminderTriggerType.exactDateTime,
+          targetEventUtc: futureAt,
+          exactScheduledUtc: futureAt,
+          calendarEventId: createdEvt!.id,
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.bySemanticsLabel('Snooze 15m — Evening Reminder Label'),
+          findsOneWidget,
+        );
+        expect(
+          find.bySemanticsLabel('Snooze 1h — Evening Reminder Label'),
+          findsOneWidget,
+        );
+        expect(
+          find.bySemanticsLabel('Dismiss — Evening Reminder Label'),
+          findsOneWidget,
+        );
+        expect(
+          find.bySemanticsLabel('Cancel — Evening Reminder Label'),
+          findsOneWidget,
+        );
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+
+        // Verify interactive dismissal updates state, moves focus safely, and preserves WCAG.
+        final dismissBtn = find.bySemanticsLabel(
+          'Dismiss — Evening Reminder Label',
+        );
+        await tester.ensureVisible(dismissBtn);
+        await tester.pumpAndSettle();
+        await tester.tap(dismissBtn);
+        await tester.pumpAndSettle();
+        expect(find.text('No upcoming reminders scheduled'), findsOneWidget);
+        expect(FocusManager.instance.primaryFocus, isNotNull);
 
         // 2. Learning: safe external link modal confirmation & blocked unsafe scheme
         await tester.tap(find.text('Learning').first);
@@ -587,17 +649,22 @@ void main() {
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
           await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
           await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
           await expectLater(tester, meetsGuideline(textContrastGuideline));
         }
 
         tester.view.physicalSize = const Size(390, 844);
         await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull);
-        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-        await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
-        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-        await expectLater(tester, meetsGuideline(textContrastGuideline));
+        for (final path in ['/notifications', '/focus']) {
+          container.read(appRouterProvider).go(path);
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(textContrastGuideline));
+        }
       } finally {
         semanticsHandle.dispose();
       }
