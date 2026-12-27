@@ -60,3 +60,13 @@ Remaining uncompleted items are strictly **external, hardware-blocked, or human-
 | Human Audio AT Walkthrough | `REQ-NFR-08` (`IMPLEMENTED_BUT_NOT_VERIFIED`) | Automated WCAG & AXTree pass, while live listening with Windows `Narrator.exe` + `NVDA` (`NVDA` absent on host) requires human judgment | Run the 12-destination checklist in `PHASE_30_B05_COMPLETION_REPORT.md` |
 | Windows Code Signing & Installer Binary | `REQ-NFR-12` (`PARTIALLY_IMPLEMENTED`) | `0` Authenticode certs & no `iscc.exe` locally (`scripts/windows_installer.iss` ready) | Sign and compile with Inno Setup in release pipeline |
 | Cross-OS Hardware Runtimes | `REQ-NFR-15` (`BLOCKED_BY_PLATFORM`) | Host lacks Android SDK, macOS/Xcode, Linux GTK, Windows ARM64, ChromeOS hardware runners | Add per-OS CI/device runners when provisioned |
+
+---
+
+## 5. Remote CI, Ubuntu Chrome DDC & Dependabot Triage Addendum (`2026-12-27`)
+
+- **Pushed Commits (`5c8ed4c`, `a9d6655`, `ac60dac`):** Fixed the non-DPAPI Linux `FakeAsync` / `db1.close()` teardown deadlock in `test/widget/b01_persistence_and_lock_ui_test.dart` (`ac60dac`).
+- **Remote GitHub Actions Verification on `ac60dac`:**
+  - `CI` (`52067819933`): `Format, Analyze, Tests & Web Release (Ubuntu)` **PASSED** in `5m55s` (`142/142` main suite, **`8/8` Chrome DDC smoke tests** resolving `REQ-NFR-07` to `VERIFIED_COMPLETE`, `encryption_poc` `2/2`, `poc_harness` `15/15`, Web release package + upload); `Windows x64 Release Build & Native Tests` **PASSED** in `5m9s`.
+  - `Security Checks` (`52067819859`): `Gitleaks Secret Scan` (`9s`), `OSV Dependency Vulnerability Scan` (`16s`), and `CodeQL Analysis (GitHub Actions Workflows)` (`35s`) **ALL PASSED**.
+- **Dependabot PR Triage:** Applied `#5` (`actions/checkout` `v7.0.1`), `#4` (`actions/upload-artifact` `v7.0.2`), `#3` (`gitleaks/gitleaks-action` `v3.0.0`), `#10` (`google/osv-scanner-action` `v2.8.1`), `#6` (`material_ui` `1.14.0`), `#8` (`go_router` `18.2.1`), and `#9` (`build_runner` `2.17.2`); kept `#7` (`cupertino_icons` `2.0.0`) intentionally deferred. Post-upgrade local suite (`208` formatted files, `0` analyzer issues, **`142/142` tests**) passed cleanly.
