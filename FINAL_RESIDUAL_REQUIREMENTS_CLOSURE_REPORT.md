@@ -1,9 +1,9 @@
 # Final Residual Requirements Closure Report
 
 **Date:** 2026-12-27  
-**Starting Baseline Commit (`main` / `origin/main`):** `3df77389109c2e8e33ea11e3b26fdd5ceb387c98`  
+**Commit Progression (`main` / `origin/main`):** `3df77389109c2e8e33ea11e3b26fdd5ceb387c98` -> `4f8d64e585a896beb95e31338cf075867a811b6d` (closure pass) -> `cb800faed1953af5dcd3d15e307d3f2d7b31264a` (`fix(windows): make installer hashing PowerShell 5.1 compatible`)  
 **Preserved Release Tag:** `v1.0.0+1` -> `be6cabfdbe642043f8c102de944298bff15c7545` (`0` GitHub Releases published)  
-**Scope:** Authorized local residual-closure commit & push + CI verification + optional unsigned Windows installer dispatch (`workflow_dispatch`).
+**Scope:** Residual closure commit, Windows CI PowerShell 5.1 fix, green CI + Security verification, and `workflow_dispatch` unsigned Windows installer build.
 
 ---
 
@@ -73,4 +73,10 @@
 - **Web Release Build & Chrome Runtime:** `flutter build web --release --no-pub` rebuilt cleanly after all Dart edits (`78.0s`, `Wasm dry run succeeded`); headless `Chrome/159.0.8154.113` CDP smoke check verified boot (`hasFlutterView: true`), active Service Worker (`alt-app-shell-v5`), `focus_chime.wav` cached (`24,300` bytes), hash navigation (`#/notifications`, `#/calendar`, `#/focus`), offline reload (`24,300` B WAV), and `0` console errors / `0` CSP violations / `0` external requests.
 - **PowerShell AST Parse (`scripts/sign_and_package_windows.ps1`):** `PS_PARSE_ERRORS=0`.
 - **Requirements Traceability (`REQUIREMENTS_TRACEABILITY_MATRIX.csv`):** **`73/73` unique IDs** -> `69 VERIFIED_COMPLETE`, `2 PARTIALLY_IMPLEMENTED` (`REQ-NTF-02`, `REQ-NFR-12`), `1 IMPLEMENTED_BUT_NOT_VERIFIED` (`REQ-NFR-08`), `1 BLOCKED_BY_PLATFORM` (`REQ-NFR-15`).
-- **Git & Release Integrity:** Starting baseline `HEAD` = `origin/main` = `3df77389109c2e8e33ea11e3b26fdd5ceb387c98` on `main`, annotated tag `v1.0.0+1` intact -> `be6cabfdbe642043f8c102de944298bff15c7545`, `0` GitHub Releases.
+- **Git & Release Integrity:** Pushed closure commit `4f8d64e585a896beb95e31338cf075867a811b6d` and follow-up Windows CI fix `cb800faed1953af5dcd3d15e307d3f2d7b31264a` on `main`; annotated tag `v1.0.0+1` intact -> `be6cabfdbe642043f8c102de944298bff15c7545`; `0` GitHub Releases published.
+- **Remote CI & Security Verification (`cb800faed1953af5dcd3d15e307d3f2d7b31264a`):**
+  - `Security Checks` (`52095798300`): **PASSED** (OSV `17s`, Gitleaks `7s`, CodeQL).
+  - `CI` (`52095798380`): **PASSED** (Ubuntu `161084957710`: full suite, Chrome DDC `8/8`, `encryption_poc`, `poc_harness`, `web-pwa-release-bundle` ID `17971270866` `15,899,153` B `sha256:989ff20bd7b4bdfb734afbdbdf607ad6e58b87432244ee5b65c798deecb22baa`; Windows `161084958104`: native/security/B06–B10 tests incl. `.NET SHA256` & `PSModulePath`-isolated test, release build, `windows-x64-portable-bundle` ID `17971291001` `16,894,057` B `sha256:7568e019182bae414a5dd99cdf933838ccb2c7f28ba0ddaf982a989bb6fa9128`). *(Resolved the earlier `Get-FileHash` failure observed in `4f8d64e` CI `52093974389` / `161079113807`.)*
+- **Windows Installer Dispatch (`52096701607` on `cb800faed1953af5dcd3d15e307d3f2d7b31264a`):**
+  - `Windows x64 Release Build & Native Tests` (`161087916262`): **PASSED** (Inno Setup `6.7.1`, `SIGNING_STATUS=UNSIGNED`, compiled `activity_learning_tracker-v1.0.0-windows-x64-setup.exe`, uploaded `windows-x64-installer-unsigned` artifact ID `17971281295`, `13,208,289` bytes, `sha256:a8f0c9e44b211ea448e256553d08483a6ab8c7aa2de90aac224d4f848763f5b7` alongside `windows-x64-portable-bundle` ID `17971176519`, `16,894,071` B).
+  - `Ubuntu` job (`161087915898`) on dispatch `52096701607` passed main tests (`143/143`), Chrome DDC (`8/8`), & `encryption_poc`, hitting a transient `poc_harness` `poc01` WAL lock flake (passed cleanly on push `52095798380`).
